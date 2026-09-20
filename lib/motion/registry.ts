@@ -91,11 +91,59 @@ export type MotionTemplate = {
   }>;
 };
 
+type GlobalMotionSettings = TemplateSettings & {
+  motionOut?: boolean;
+  motionOutStyle?: "fade-slide" | "fade-scale" | "fade-only";
+  motionBlur?: number;
+};
+
+function enhanceClips(clips: Clip[], settings: GlobalMotionSettings): Clip[] {
+  if (settings.motionOut === false) return clips;
+  const style = settings.motionOutStyle ?? "fade-slide";
+  const blurAmount = Number(settings.motionBlur ?? 10);
+  return clips.map((clip) => ({
+    ...clip,
+    tracks: clip.tracks.map((track) => {
+      const keyframes = [...track.keyframes].sort((a, b) => a.time - b.time);
+      const last = keyframes[keyframes.length - 1];
+      if (!last || typeof last.value !== "number" || last.time < 0.98) return track;
+      const exitValue = (() => {
+        if (track.property === "opacity") return 0;
+        if (track.property === "blur") return Number(last.value) + blurAmount;
+        if (track.property === "scale") return Number(last.value) * (style === "fade-scale" ? 0.94 : 0.98);
+        if (style === "fade-slide" && track.property === "x") return Number(last.value) + 18;
+        if (style === "fade-slide" && track.property === "y") return Number(last.value) - 18;
+        if (track.property === "rotation") return Number(last.value) + 2;
+        return last.value;
+      })();
+      const hold = { ...last, time: 0.82, easing: "linear" as const };
+      const exit = { ...last, time: 1, value: exitValue, easing: "cubicIn" as const };
+      return { ...track, keyframes: [...keyframes.filter((frame) => frame.time < 0.82), hold, exit] };
+    }),
+  }));
+}
+
+function withPremiumMotion(template: MotionTemplate): MotionTemplate {
+  const globalControls: ControlDefinition[] = [
+    { key: "motionOut", label: "Smooth component exit", type: "toggle", group: "Animation", default: true },
+    { key: "motionOutStyle", label: "Exit choreography", type: "select", group: "Animation", default: "fade-slide", options: [{ label: "Fade + slide", value: "fade-slide" }, { label: "Fade + scale", value: "fade-scale" }, { label: "Fade only", value: "fade-only" }] },
+    { key: "motionBlur", label: "Exit motion blur", type: "slider", group: "Animation", default: 10, min: 0, max: 32, step: 1 },
+  ];
+  return {
+    ...template,
+    controls: [...template.controls, ...globalControls.filter((control) => !template.controls.some((existing) => existing.key === control.key))],
+    render: (settings, canvasSize) => {
+      const rendered = template.render(settings, canvasSize);
+      return { clips: enhanceClips(rendered.clips, settings), totalDuration: Math.max(5, rendered.totalDuration) };
+    },
+  };
+}
+
 const registry = new Map<string, MotionTemplate>();
 
 /** Adding a template only ever requires this call (spec §75) — nothing else changes. */
 export function registerTemplate(template: MotionTemplate) {
-  registry.set(template.id, template);
+  registry.set(template.id, withPremiumMotion(template));
 }
 
 export function getTemplate(id: string): MotionTemplate | undefined {
