@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js / Vercel build output
+.next/
+out/
+.vercel/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# TypeScript generated files
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs and diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / coverage output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Local-only generated media and project exports
+*.motion.json
+*.webm
+*.mp4
+*.mov
+*.png-sequence/
+
+# Temporary files and caches
+*.tmp
+*.temp
+.cache/
+.turbo/
