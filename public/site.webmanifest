@@ -1,5 +1,5 @@
 {
-  "name": "WELL Motion Graphics Template — Motion Graphics & Video Tools",
+  "name": "WELL Motion Graphics Template — Premium Motion Presets",
   "short_name": "WELL Motion Graphics Template",
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
@@ -7,5 +7,7 @@
   ],
   "theme_color": "#0B0C0F",
   "background_color": "#0B0C0F",
-  "display": "standalone"
+  "display": "standalone",
+  "description": "Open-source Liquid Glass and kinetic motion graphics templates by Samuel Extehines Heydemans.",
+  "author": "Samuel Extehines Heydemans"
 }

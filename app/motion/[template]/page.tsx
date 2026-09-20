@@ -28,7 +28,7 @@ export default function TemplateDetailPage() {
   useEffect(() => { const projectId = new URLSearchParams(window.location.search).get("project"); if (!projectId) return; getProject(projectId).then((project) => { if (!project) return; setFormat(project.canvas); setSettings(project.settings); }); }, []);
   const canvasSize = useMemo(() => CANVAS_PRESETS[format] ?? { width: 1080, height: 1920 }, [format]);
   const baseRender = useMemo(() => template!.render(settings, canvasSize), [template, settings, canvasSize]);
-  const duration = durationOverride ?? baseRender.totalDuration;
+  const duration = durationOverride ?? Math.max(5, baseRender.totalDuration);
   const clips = useMemo(() => stretchClips(baseRender.clips, duration / Math.max(0.1, baseRender.totalDuration)), [baseRender, duration]);
   const { bind, play, pause, seek, restart, currentTime, state } = useMotionPlayer(clips, duration, true);
   useEffect(() => { play(); }, [play, duration]);

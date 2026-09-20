@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://well-motion-graphics-template.vercel.app";
+const siteUrl = "https://wellmotiongraphicstemplate.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return ["/", "/motion", "/studio", "/video", "/audio", "/tools", "/projects"].map((path) => ({
+  return ["/", "/motion", "/studio", "/projects"].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: now,
     changeFrequency: path === "/motion" || path === "/studio" ? "weekly" : "monthly",

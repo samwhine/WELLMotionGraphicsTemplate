@@ -12,7 +12,7 @@ export type Project = {
   updatedAt: number;
 };
 
-interface WellToolsDB extends DBSchema {
+interface WellMotionProjectsDB extends DBSchema {
   projects: {
     key: string;
     value: Project;
@@ -20,11 +20,11 @@ interface WellToolsDB extends DBSchema {
   };
 }
 
-let dbPromise: Promise<IDBPDatabase<WellToolsDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<WellMotionProjectsDB>> | null = null;
 
 function getDB() {
   if (!dbPromise) {
-    dbPromise = openDB<WellToolsDB>("well-motion-graphics-template", 1, {
+    dbPromise = openDB<WellMotionProjectsDB>("well-motion-graphics-template", 1, {
       upgrade(db) {
         const store = db.createObjectStore("projects", { keyPath: "id" });
         store.createIndex("by-updated", "updatedAt");

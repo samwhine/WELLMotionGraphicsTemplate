@@ -7,12 +7,12 @@ import { GlassNavbar } from "@/components/glass/GlassNavbar";
 // (canonical link, OG/Twitter image URLs, JSON-LD) is resolved against this,
 // so leaving it as a placeholder means previews/search results will point
 // at the wrong place until it's updated.
-const SITE_URL = "https://well-motion-graphics-template.vercel.app";
+const SITE_URL = "https://wellmotiongraphicstemplate.vercel.app";
 const SITE_NAME = "WELL Motion Graphics Template";
 const AUTHOR_NAME = "Samuel Extehines Heydemans";
-const TITLE = "WELL Motion Graphics Template — AE-style motion tools";
+const TITLE = "WELL Motion Graphics Template — Premium motion presets";
 const DESCRIPTION =
-  "An open-source, browser-based motion graphics template library with Apple Liquid Glass, iOS notifications, smooth cubic easing, motion blur, flexible duration, and 60fps export controls.";
+  "An open-source motion graphics template library for Liquid Glass UI, iOS notifications, kinetic type, social overlays, smooth easing, flexible timing, and editor-ready browser previews.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
   keywords: [
     "WELL Motion Graphics Template",
     "motion graphics",
-    "video editing tools",
     "animation templates",
-    "browser video editor",
-    "remove silence",
+    "motion graphics templates",
+    "Liquid Glass templates",
+    "iOS notification animation",
     "kinetic typography",
-    "free video tools",
+    "social media motion templates",
   ],
-  authors: [{ name: AUTHOR_NAME }],
+  authors: [{ name: AUTHOR_NAME, url: "https://github.com/samwhine" }],
   creator: AUTHOR_NAME,
   publisher: "WELL",
   alternates: { canonical: SITE_URL },
