@@ -13,6 +13,11 @@ export type ProjectState = {
   duration: number;
   fps: number;
   speed: number;
+  scale: number;
+  positionX: number;
+  positionY: number;
+  rotation: number;
+  opacity: number;
   seed: number;
   imageUrl?: string;
 };
@@ -109,6 +114,37 @@ export function renderFrame(ctx: CanvasRenderingContext2D, project: ProjectState
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
+  const scale = project.scale || 1;
+  const posX = project.positionX ?? 0;
+  const posY = project.positionY ?? 0;
+  const rotation = project.rotation ?? 0;
+  const opacity = project.opacity ?? 1;
+
+  // Terapkan zoom/scale pada konten scene (seperti Transform/Scale di After Effects).
+  // Background & glow tetap memenuhi layar; hanya elemen animasi yang diskalakan dari tengah.
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-width / 2, -height / 2);
+
+  // Offset posisi seluruh scene (seperti Position di After Effects).
+  if (posX !== 0 || posY !== 0) {
+    ctx.translate(posX, posY);
+  }
+
+  // Rotasi seputar tengah (seperti Rotation di After Effects).
+  if (rotation !== 0) {
+    const rad = (rotation * Math.PI) / 180;
+    ctx.translate(width / 2, height / 2);
+    ctx.rotate(rad);
+    ctx.translate(-width / 2, -height / 2);
+  }
+
+  // Opacity seluruh scene (seperti Opacity di After Effects).
+  if (opacity < 1) {
+    ctx.globalAlpha *= opacity;
+  }
+
   const kind = template.kind;
   if (kind === "background") drawBackground(ctx, template.id, width, height, progress, accent, accent2, project.seed);
   else if (kind === "text") drawTextScene(ctx, template.id, project, template, progress, width, height);
@@ -119,6 +155,8 @@ export function renderFrame(ctx: CanvasRenderingContext2D, project: ProjectState
   else if (kind === "logo") drawLogo(ctx, project, template, progress, width, height);
   else if (kind === "image") drawImageScene(ctx, template.id, project, progress, width, height);
   else drawDataScene(ctx, template.id, project, progress, width, height);
+
+  ctx.restore();
 
   ctx.save();
   ctx.globalAlpha = 0.55;
@@ -184,6 +222,63 @@ function drawTextScene(ctx: CanvasRenderingContext2D, id: string, project: Proje
     ctx.fillText(text, 0, 0);
   }
   ctx.restore();
+
+  if (id === "headline-slide") {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = enter;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 clamp(40px, 8vw, 72px) Inter, sans-serif";
+    ctx.fillText(project.text || "Make it move.", centerX, centerY - 20);
+    ctx.restore();
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = easeOut(clamp((progress - 0.2) / 0.4));
+    ctx.fillStyle = project.accent;
+    ctx.font = "600 16px Inter, sans-serif";
+    ctx.fillText(template.category.toUpperCase(), centerX, centerY + 44);
+    ctx.restore();
+    return;
+  }
+
+  if (id === "lower-third") {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = enter;
+    const barW = width * 0.6;
+    const barH = 12;
+    const bx = (width - barW) / 2;
+    const by = height * 0.62;
+    ctx.fillStyle = project.accent2;
+    roundRect(ctx, bx, by, barW, barH, 6); ctx.fill();
+    ctx.fillStyle = project.accent;
+    roundRect(ctx, bx, by, barW * clamp(progress / 0.6), barH, 6); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "700 20px Inter, sans-serif";
+    ctx.fillText(project.text || "Lower Third", centerX, by - 24);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "500 14px Inter, sans-serif";
+    ctx.fillText(template.category.toUpperCase(), centerX, by + 34);
+    ctx.restore();
+    return;
+  }
+
+  if (id === "apple-title") {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = enter;
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "600 clamp(32px, 6vw, 56px) Inter, sans-serif";
+    ctx.fillText(project.text || "Designed for motion", centerX, centerY - 10);
+    ctx.restore();
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = easeOut(clamp((progress - 0.3) / 0.5));
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "400 15px Inter, sans-serif";
+    ctx.fillText("Apple-style motion template", centerX, centerY + 40);
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.textAlign = "center";
   ctx.globalAlpha = 0.6 * enter;
@@ -251,6 +346,81 @@ function drawChat(ctx: CanvasRenderingContext2D, id: string, project: ProjectSta
   const replyY = height * 0.58 + (1 - enter2) * 22;
   ctx.fillStyle = project.accent2; roundRect(ctx, replyX, replyY, replyW, 66, 20); ctx.fill();
   ctx.fillStyle = "#08111f"; ctx.fillText(fitText(ctx, project.text || "Ship it.", replyW - 40, 16), replyX + 20, replyY + 37);
+
+  if (id === "messages-group") {
+    ctx.restore();
+    const pad = Math.min(width * 0.1, 74);
+    const enter = easeOut(clamp(progress / 0.4));
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    ctx.fillStyle = "rgba(15, 23, 42, .72)";
+    roundRect(ctx, pad, height * 0.2, width - pad * 2, height * 0.58, 28); ctx.fill();
+    const bubbles = [
+      { from: "left", text: "Hey, did you see the new cut?", time: "2:14 PM" },
+      { from: "right", text: "Yeah, it looks great!", time: "2:15 PM" },
+      { from: "left", text: "Send it to the client?", time: "2:16 PM" },
+    ];
+    let by = height * 0.34;
+    bubbles.forEach((b, i) => {
+      const bEnter = easeOut(clamp((progress - i * 0.12) / 0.35));
+      if (bEnter <= 0) return;
+      const isRight = b.from === "right";
+      const bw = Math.min(width * 0.55, 300);
+      const bx = isRight ? width - pad - bw : pad + 22;
+      const alpha = bEnter;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = isRight ? project.accent2 : "#263248";
+      roundRect(ctx, bx, by, bw, 52, isRight ? 16 : 16); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "500 14px Inter, sans-serif";
+      ctx.fillText(fitText(ctx, b.text, bw - 32, 14), bx + 16, by + 26);
+      ctx.fillStyle = isRight ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.5)";
+      ctx.font = "400 11px Inter, sans-serif";
+      ctx.fillText(b.time, bx + bw - 30, by + 44);
+      ctx.restore();
+      by += 62;
+    });
+    ctx.restore();
+    return;
+  }
+
+  if (id === "typing-indicator") {
+    ctx.restore();
+    const enter = easeOut(clamp(progress / 0.5));
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Alex is typing", width / 2, height * 0.42);
+    const dotY = height * 0.5;
+    for (let i = 0; i < 3; i++) {
+      const dotEnter = Math.sin(progress * Math.PI * 2 + i * 0.8) * 0.5 + 0.5;
+      ctx.fillStyle = project.accent2;
+      ctx.globalAlpha = dotEnter * enter;
+      ctx.beginPath(); ctx.arc(width / 2 - 16 + i * 16, dotY + Math.sin(progress * Math.PI * 3 + i) * 4, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (id === "voice-message") {
+    ctx.restore();
+    const enter = easeOut(clamp(progress / 0.5));
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    const cardW = Math.min(width * 0.7, 400); const cardH = 88;
+    const cx = (width - cardW) / 2; const cy = height * 0.42 - cardH / 2;
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, cx, cy, cardW, cardH, 20); ctx.fill();
+    ctx.fillStyle = project.accent2; ctx.beginPath(); ctx.arc(cx + 34, cy + cardH / 2, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.fillText("Voice Message", cx + 68, cy + 30);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "400 13px Inter, sans-serif"; ctx.fillText("0:42 / 2:15", cx + 68, cy + 52);
+    for (let i = 0; i < 20; i++) {
+      const h = 4 + Math.sin(progress * Math.PI * 4 + i * 0.5) * 10;
+      ctx.fillStyle = i % 2 === 0 ? project.accent : "#334155";
+      ctx.fillRect(cx + 120 + i * 10, cy + cardH / 2 - h / 2, 6, h);
+    }
+    ctx.restore();
+    return;
+  }
+
   ctx.restore();
 }
 function drawNotification(ctx: CanvasRenderingContext2D, project: ProjectState, progress: number, width: number, height: number, accent: string, accent2: string) {
@@ -265,6 +435,73 @@ function drawNotification(ctx: CanvasRenderingContext2D, project: ProjectState, 
   ctx.fillStyle = "#0f172a"; ctx.font = "700 16px Inter, sans-serif"; ctx.fillText("WELL Motion", x + 82, y + 42);
   ctx.fillStyle = "#475569"; ctx.font = "500 14px Inter, sans-serif"; ctx.fillText(fitText(ctx, project.text || "Your animation is ready to preview.", cardW - 108, 14), x + 82, y + 66);
   ctx.fillStyle = accent; roundRect(ctx, x + 24, y + 82, 80, 5, 3); ctx.fill();
+
+  if (id === "control-center") {
+    ctx.restore();
+    const toggleW = 140; const toggleH = 36; const gap = 24;
+    const totalW = toggleW * 3 + gap * 2;
+    const startX = (width - totalW) / 2;
+    const ty = height * 0.55;
+    const labels = ["Wi‑Fi", "Bluetooth", "Dark Mode"];
+    const states = [true, false, true];
+    for (let i = 0; i < 3; i++) {
+      const tx = startX + i * (toggleW + gap);
+      const on = states[i];
+      ctx.save();
+      ctx.globalAlpha = clamp(enter);
+      ctx.fillStyle = on ? accent2 : "rgba(148,163,184,.2)"; roundRect(ctx, tx, ty, toggleW, toggleH, 18); ctx.fill();
+      const thumbX = tx + toggleH / 2 + (on ? toggleW - toggleH : 0) - (1 - enter) * 12;
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(thumbX, ty + toggleH / 2, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "600 14px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(labels[i], tx + toggleW / 2, ty - 14);
+      ctx.restore();
+    }
+    return;
+  }
+
+  if (id === "faceid") {
+    ctx.restore();
+    const ringR = 64; const cx = width / 2; const cy = height * 0.42;
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    ctx.strokeStyle = accent2; ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2.8); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 18px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Face ID", cx, cy + ringR + 24);
+    ctx.restore();
+    return;
+  }
+
+  if (id === "airdrop") {
+    ctx.restore();
+    const cx = width / 2; const cy = height * 0.42;
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    for (let i = 0; i < 3; i++) {
+      const r = 20 + progress * 60 * (i + 1);
+      const a = 0.6 * (1 - i * 0.25) * (1 - progress * 0.5);
+      ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = accent2; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("AirDrop", cx, cy + 52);
+    ctx.restore();
+    return;
+  }
+
+  if (id === "siri-wave") {
+    ctx.restore();
+    const cx = width / 2; const cy = height * 0.42;
+    ctx.save();
+    ctx.globalAlpha = clamp(enter);
+    ctx.strokeStyle = accent2; ctx.lineWidth = 5; ctx.lineCap = "round";
+    for (let i = -3; i <= 3; i++) {
+      const h = 12 + Math.sin(progress * Math.PI * 4 + i) * 24;
+      ctx.beginPath(); ctx.moveTo(cx + i * 16, cy - h); ctx.lineTo(cx + i * 16, cy + h); ctx.stroke();
+    }
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Siri", cx, cy + 56);
+    ctx.restore();
+    return;
+  }
+
   ctx.restore();
 }
 function drawUIScene(ctx: CanvasRenderingContext2D, id: string, project: ProjectState, progress: number, width: number, height: number) {
@@ -275,6 +512,39 @@ function drawUIScene(ctx: CanvasRenderingContext2D, id: string, project: Project
     ctx.fillStyle = "#1e293b"; roundRect(ctx, x, y, width * 0.56, 100, 50); ctx.fill();
     ctx.fillStyle = project.accent2; ctx.beginPath(); ctx.arc(x + width * 0.56 - 50 - (1 - enter) * 22, y + 50, 36, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#f8fafc"; ctx.font = "700 18px Inter, sans-serif"; ctx.fillText("Enable motion", x, y - 28);
+  } else if (id === "switch") {
+    const trackW = width * 0.44; const trackH = 32; const trackX = (width - trackW) / 2; const trackY = height / 2 - 16;
+    ctx.fillStyle = enter ? project.accent2 : "rgba(148,163,184,.2)"; roundRect(ctx, trackX, trackY, trackW, trackH, 16); ctx.fill();
+    const thumbX = trackX + trackH / 2 + (enter ? trackW - trackH : 0) - (1 - enter) * 16;
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(thumbX, trackY + trackH / 2, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(enter ? "On" : "Off", width / 2, trackY - 18);
+  } else if (id === "slider") {
+    const trackW = width * 0.56; const trackH = 6; const trackX = (width - trackW) / 2; const trackY = height / 2 - 3;
+    ctx.fillStyle = "rgba(148,163,184,.2)"; roundRect(ctx, trackX, trackY, trackW, trackH, 3); ctx.fill();
+    const fillW = trackW * clamp(progress / 0.8);
+    ctx.fillStyle = project.accent2; roundRect(ctx, trackX, trackY, fillW, trackH, 3); ctx.fill();
+    const thumbX = trackX + fillW - 10;
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(thumbX, trackY + trackH / 2, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = project.accent; ctx.beginPath(); ctx.arc(thumbX, trackY + trackH / 2, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 16px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(Math.round(progress * 100) + "%", width / 2, trackY - 20);
+  } else if (id === "stepper") {
+    const btnW = 70; const btnH = 44; const gap = 16;
+    const totalW = btnW * 2 + gap;
+    const startX = (width - totalW) / 2;
+    const y = height / 2 - btnH / 2;
+    ctx.fillStyle = "rgba(148,163,184,.1)"; roundRect(ctx, startX, y, btnW, btnH, 10); ctx.fill();
+    ctx.fillStyle = "rgba(148,163,184,.1)"; roundRect(ctx, startX + btnW + gap, y, btnW, btnH, 10); ctx.fill();
+    ctx.fillStyle = project.accent2; ctx.font = "700 20px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("-", startX + btnW / 2, y + btnH / 2 + 7); ctx.fillText("+", startX + btnW + gap + btnW / 2, y + btnH / 2 + 7);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "600 18px Inter, sans-serif"; ctx.fillText("42", width / 2, y - 20);
+  } else if (id === "segmented") {
+    const itemW = 110; const itemH = 40; const items = 3; const totalW = itemW * items + 12 * (items - 1);
+    const startX = (width - totalW) / 2; const y = height / 2 - itemH / 2;
+    for (let i = 0; i < items; i++) {
+      const ix = startX + i * (itemW + 12);
+      const active = i === Math.floor(progress * items);
+      ctx.fillStyle = active ? project.accent2 : "rgba(148,163,184,.15)"; roundRect(ctx, ix, y, itemW, itemH, 10); ctx.fill();
+      ctx.fillStyle = active ? "#ffffff" : "#94a3b8"; ctx.font = "600 15px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(["Photo", "Video", "Audio"][i], ix + itemW / 2, y + itemH / 2 + 5);
+    }
   } else if (id === "loading") {
     ctx.strokeStyle = "rgba(148,163,184,.2)"; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(width / 2, height / 2, 68, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = project.accent2; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(width / 2, height / 2, 68, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2.4); ctx.stroke();

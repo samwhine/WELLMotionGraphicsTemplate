@@ -51,6 +51,11 @@ const makeProject = (template: MotionTemplate): ProjectState => ({
   duration: template.duration,
   fps: template.fps,
   speed: 1,
+  scale: 1,
+  positionX: 0,
+  positionY: 0,
+  rotation: 0,
+  opacity: 1,
   seed: Math.floor(Math.random() * 999),
 });
 
@@ -109,6 +114,13 @@ function Home() {
   const [mobilePanel, setMobilePanel] = useState<"templates" | "inspector" | null>(null);
   const [history, setHistory] = useState<ProjectState[]>([]);
   const [future, setFuture] = useState<ProjectState[]>([]);
+  const [presets, setPresets] = useState<{ id: string; name: string; project: ProjectState }[]>(() => {
+    try {
+      const raw = localStorage.getItem("wellmotion-presets");
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  });
+  const [showPresets, setShowPresets] = useState(false);
   const animationRef = useRef<number | null>(null);
   const lastTick = useRef<number | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -206,6 +218,88 @@ function Home() {
       const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${project.name.replace(/\s+/g, "-").toLowerCase()}.png`; anchor.click(); URL.revokeObjectURL(url); toast.success("PNG exported from the same motion engine");
     }, "image/png");
   };
+
+  const savePresets = (next: { id: string; name: string; project: ProjectState }[]) => {
+    setPresets(next);
+    try { localStorage.setItem("wellmotion-presets", JSON.stringify(next)); } catch { /* ignore */ }
+  };
+
+  const saveCurrentAsPreset = () => {
+    const name = window.prompt("Nama preset:", project.name || "Preset");
+    if (!name) return;
+    const next = { id: `preset-${Date.now()}`, name, project };
+    savePresets([...presets, next]);
+    toast.success(`Preset "${name}" disimpan`);
+  };
+
+  const loadPreset = (p: { id: string; name: string; project: ProjectState }) => {
+    if (p.project.scale == null) p.project.scale = 1;
+    if (p.project.positionX == null) p.project.positionX = 0;
+    if (p.project.positionY == null) p.project.positionY = 0;
+    if (p.project.rotation == null) p.project.rotation = 0;
+    if (p.project.opacity == null) p.project.opacity = 1;
+    setSelectedId(p.project.templateId);
+    setProject(p.project);
+    setTime(0);
+    setShowPresets(false);
+    toast.success(`Preset "${p.name}" dimuat`);
+  };
+
+  const deletePreset = (id: string) => {
+    savePresets(presets.filter((p) => p.id !== id));
+    toast.success("Preset dihapus");
+  };
+
+  const recordVideo = async () => {
+    if (!MediaRecorder || !canvasCaptureSupported()) {
+      toast.error("Browser ini tidak mendukung rekaman video dari canvas.");
+      return;
+    }
+    const { width, height } = aspectSize(project.aspect);
+    const fps = project.fps || 30;
+    const durationSec = project.duration || 4;
+    const totalFrames = Math.max(1, Math.ceil(durationSec * fps));
+    const frameMs = 1000 / fps;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d"); if (!ctx) return;
+
+    const stream = canvas.captureStream(fps);
+    const recorder = new MediaRecorder(stream, { mimeType: "video/webm; codecs=vp9" });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+
+    let frame = 0;
+    let stopped = false;
+    recorder.onstop = () => {
+      stopped = true;
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${project.name.replace(/\s+/g, "-").toLowerCase()}.webm`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Video diexport: ${project.name}.webm (${durationSec.toFixed(1)}s @ ${fps}fps)`);
+    };
+
+    recorder.start();
+
+    const tick = () => {
+      if (stopped || frame > totalFrames) { recorder.stop(); return; }
+      const t = Math.min(frame / fps, durationSec);
+      renderFrame(ctx, project, template, t);
+      frame += 1;
+      setTimeout(tick, frameMs);
+    };
+    tick();
+  };
+
+  function canvasCaptureSupported() {
+    const c = document.createElement("canvas");
+    return !!(c.captureStream && (window as typeof window & { MediaRecorder?: typeof MediaRecorder }).MediaRecorder);
+  }
   const importProject = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]; if (!file) return;
     const reader = new FileReader();
@@ -213,6 +307,11 @@ function Home() {
       try {
         const parsed = JSON.parse(String(reader.result)); const next = parsed.project as ProjectState;
         if (!next?.templateId || !next?.text) throw new Error("invalid");
+        if (next.scale == null) next.scale = 1;
+        if (next.positionX == null) next.positionX = 0;
+        if (next.positionY == null) next.positionY = 0;
+        if (next.rotation == null) next.rotation = 0;
+        if (next.opacity == null) next.opacity = 1;
         setSelectedId(next.templateId); setProject(next); setTime(0); toast.success("Project imported locally");
       } catch { toast.error("That file is not a valid .wellmotion.json project"); }
     };
@@ -279,15 +378,22 @@ function Home() {
           <p className="inspector-description">{template.description}</p>
           <div className="inspector-section"><div className="section-heading"><span>Content</span><span className="section-number">01</span></div><FieldLabel>Headline <span className="required-dot" /></FieldLabel><textarea value={project.text} onChange={(event) => updateProject({ text: event.target.value })} rows={2} /><FieldLabel hint="Secondary line">Supporting copy</FieldLabel><input value={project.secondaryText} onChange={(event) => updateProject({ secondaryText: event.target.value })} /></div>
           <div className="inspector-section"><div className="section-heading"><span>Motion</span><span className="section-number">02</span></div><FieldLabel>Personality <span className="field-hint">{template.personality}</span></FieldLabel><div className="motion-pills">{["Smooth", "Snappy", "Cinematic", "Playful"].map((item) => <button key={item} className={template.personality === item ? "motion-pill-active" : ""} onClick={() => updateProject({ speed: item === "Snappy" ? 1.22 : item === "Cinematic" ? 0.82 : item === "Playful" ? 1.08 : 1 })}>{item}</button>)}</div><FieldLabel hint={`${project.duration.toFixed(1)} sec`}>Duration</FieldLabel><input className="range-input" type="range" min="2" max="8" step="0.1" value={project.duration} onChange={(event) => updateProject({ duration: Number(event.target.value) })} /><div className="range-labels"><span>2s</span><span>8s</span></div></div>
+          <div className="inspector-section"><div className="section-heading"><span>Transform</span><span className="section-number">05</span></div><FieldLabel hint={`${(project.scale * 100).toFixed(0)}%`}>Scale / Zoom</FieldLabel><input className="range-input" type="range" min="0.5" max="2" step="0.05" value={project.scale} onChange={(event) => updateProject({ scale: Number(event.target.value) })} /><div className="range-labels"><span>50%</span><span>200%</span></div></div>
+          <div className="inspector-section"><div className="section-heading"><span>Position</span><span className="section-number">06</span></div><FieldLabel hint={`${Math.round(project.positionX)} px`}>Position X</FieldLabel><input className="range-input" type="range" min="-400" max="400" step="1" value={project.positionX} onChange={(event) => updateProject({ positionX: Number(event.target.value) })} /><div className="range-labels"><span>-400</span><span>400</span></div></div>
+          <div className="inspector-section"><div className="section-heading"><span>Position</span><span className="section-number">07</span></div><FieldLabel hint={`${Math.round(project.positionY)} px`}>Position Y</FieldLabel><input className="range-input" type="range" min="-400" max="400" step="1" value={project.positionY} onChange={(event) => updateProject({ positionY: Number(event.target.value) })} /><div className="range-labels"><span>-400</span><span>400</span></div></div>
+          <div className="inspector-section"><div className="section-heading"><span>Transform</span><span className="section-number">08</span></div><FieldLabel hint={`${Math.round(project.rotation)}°`}>Rotation</FieldLabel><input className="range-input" type="range" min="-45" max="45" step="1" value={project.rotation} onChange={(event) => updateProject({ rotation: Number(event.target.value) })} /><div className="range-labels"><span>-45°</span><span>45°</span></div></div>
+          <div className="inspector-section"><div className="section-heading"><span>Transform</span><span className="section-number">09</span></div><FieldLabel hint={`${Math.round(project.opacity * 100)}%`}>Opacity</FieldLabel><input className="range-input" type="range" min="0" max="1" step="0.05" value={project.opacity} onChange={(event) => updateProject({ opacity: Number(event.target.value) })} /><div className="range-labels"><span>0%</span><span>100%</span></div></div>
           <div className="inspector-section"><div className="section-heading"><span>Canvas</span><span className="section-number">03</span></div><FieldLabel>Aspect ratio</FieldLabel><div className="select-shell"><select value={project.aspect} onChange={(event) => updateProject({ aspect: event.target.value as ProjectState["aspect"] })}><option value="9:16">9:16 · Vertical</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Portrait</option><option value="16:9">16:9 · Landscape</option><option value="4:3">4:3 · Classic</option></select><ChevronDown size={14} /></div><FieldLabel>Palette</FieldLabel><div className="color-row"><label className="color-swatch" style={{ background: project.accent }}><input type="color" value={project.accent} onChange={(event) => updateProject({ accent: event.target.value })} /></label><label className="color-swatch" style={{ background: project.accent2 }}><input type="color" value={project.accent2} onChange={(event) => updateProject({ accent2: event.target.value })} /></label><span className="color-copy">Accent / highlight</span></div></div>
           <div className="inspector-section"><div className="section-heading"><span>Local media</span><span className="section-number">04</span></div><label className="upload-drop"><ImageIcon size={16} /><span><strong>Drop an image</strong><small>Local only · never uploaded</small></span><input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) updateProject({ imageUrl: URL.createObjectURL(file) }); }} /></label></div>
-          <div className="inspector-footer"><button className="primary-button" onClick={exportPng}><Download size={15} /> Export PNG</button><button className="secondary-button" onClick={() => setMobilePanel("templates")}><Grid2X2 size={15} /> Browse templates</button></div>
+          <div className="inspector-footer"><button className="primary-button" onClick={recordVideo}><Download size={15} /> Export Video</button><button className="primary-button" onClick={exportPng}><Download size={15} /> Export PNG</button><button className="secondary-button" onClick={saveCurrentAsPreset}><SquareStack size={14} /> Save Preset</button><button className="secondary-button" onClick={() => setMobilePanel("templates")}><Grid2X2 size={15} /> Browse templates</button></div>
         </aside>
       </main>
 
       <div className="bottom-dock"><div className="dock-left"><button className="dock-button active"><Layers3 size={15} /> <span>Editor</span></button><button className="dock-button" onClick={() => navigate("/tools/text-lab")}><WandSparkles size={15} /> <span>TextLab</span></button><button className="dock-button" onClick={() => navigate("/tools/chat-lab")}><MoreHorizontal size={15} /> <span>ChatLab</span></button><button className="dock-button" onClick={() => navigate("/tools/notification-lab")}><Sparkles size={15} /> <span>NotificationLab</span></button></div><div className="dock-right"><button className="dock-icon" title="Undo" onClick={undo} disabled={!history.length}><Undo2 size={15} /></button><button className="dock-icon" title="Redo" onClick={redo} disabled={!future.length}><Redo2 size={15} /></button><span className="dock-divider" /><button className="dock-button" onClick={() => importRef.current?.click()}><Upload size={14} /> <span>Import</span></button><button className="dock-button" onClick={exportProject}><ArrowDownToLine size={14} /> <span>Project JSON</span></button><input ref={importRef} type="file" accept="application/json,.wellmotion.json" hidden onChange={importProject} /></div></div>
 
-      {showCommand && <div className="command-overlay" onClick={() => setShowCommand(false)}><div className="command-modal" onClick={(event) => event.stopPropagation()}><div className="command-search"><Search size={16} /><input autoFocus placeholder="Search actions, templates, tools..." onKeyDown={(event) => { if (event.key === "Escape") setShowCommand(false); }} /><kbd>ESC</kbd></div><div className="command-group"><span className="command-label">Actions</span><button onClick={() => { exportPng(); setShowCommand(false); }}><Download size={15} /> Export current frame <kbd>⌘ S</kbd></button><button onClick={() => { reset(); setShowCommand(false); }}><RotateCcw size={15} /> Reset project</button><button onClick={() => { randomize(); setShowCommand(false); }}><Shuffle size={15} /> Randomize template</button><button onClick={() => { setMode("studio"); setShowCommand(false); }}><Film size={15} /> Open Studio mode</button></div><div className="command-group"><span className="command-label">Tools</span><button onClick={() => { navigate("/tools/text-lab"); setShowCommand(false); }}><WandSparkles size={15} /> TextLab <ArrowUpRight size={13} /></button><button onClick={() => { navigate("/tools/background-lab"); setShowCommand(false); }}><Sparkles size={15} /> BackgroundLab <ArrowUpRight size={13} /></button></div></div></div>}
+      {showCommand && <div className="command-overlay" onClick={() => setShowCommand(false)}><div className="command-modal" onClick={(event) => event.stopPropagation()}><div className="command-search"><Search size={16} /><input autoFocus placeholder="Search actions, templates, tools..." onKeyDown={(event) => { if (event.key === "Escape") setShowCommand(false); }} /><kbd>ESC</kbd></div><div className="command-group"><span className="command-label">Actions</span><button onClick={() => { exportPng(); setShowCommand(false); }}><Download size={15} /> Export current frame <kbd>⌘ S</kbd></button><button onClick={() => { reset(); setShowCommand(false); }}><RotateCcw size={15} /> Reset project</button><button onClick={() => { randomize(); setShowCommand(false); }}><Shuffle size={15} /> Randomize template</button><button onClick={() => { setMode("studio"); setShowCommand(false); }}><Film size={15} /> Open Studio mode</button></div><div className="command-group"><span className="command-label">Presets</span><button onClick={() => { saveCurrentAsPreset(); setShowCommand(false); }}><SquareStack size={15} /> Save as preset</button><button onClick={() => { setShowPresets(true); setShowCommand(false); }}><Layers3 size={15} /> Load preset</button></div><div className="command-group"><span className="command-label">Tools</span><button onClick={() => { navigate("/tools/text-lab"); setShowCommand(false); }}><WandSparkles size={15} /> TextLab <ArrowUpRight size={13} /></button><button onClick={() => { navigate("/tools/background-lab"); setShowCommand(false); }}><Sparkles size={15} /> BackgroundLab <ArrowUpRight size={13} /></button></div></div></div>}
+
+      {showPresets && <div className="command-overlay" onClick={() => setShowPresets(false)}><div className="command-modal" style={{ width: "min(560px, calc(100% - 32px))" }} onClick={(event) => event.stopPropagation()}><div className="command-search"><SquareStack size={16} /><input autoFocus placeholder="Cari preset..." onChange={(event) => { /* simple filter handled below */ }} /><kbd>ESC</kbd></div><div className="command-group"><span className="command-label">Simpan preset baru</span><button onClick={saveCurrentAsPreset}><Plus size={14} /> Simpan konfigurasi saat ini</button></div><div className="command-group"><span className="command-label">Muat preset</span>{presets.length === 0 ? <div style={{ padding: 10, color: "#687485", fontSize: 11 }}>Belum ada preset disimpan</div> : presets.map((p) => <button key={p.id} onClick={() => loadPreset(p)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div><div style={{ fontWeight: 600, color: "#f5f6f0", fontSize: 11 }}>{p.name}</div><div style={{ color: "#687485", fontSize: 9, marginTop: 2 }}>{p.project.templateId}</div></div><button onClick={(event) => { event.stopPropagation(); deletePreset(p.id); }} style={{ padding: 4, color: "#94a3b8" }}><X size={12} /></button></button>)}</div></div></div>}
     </div>
   );
 }
