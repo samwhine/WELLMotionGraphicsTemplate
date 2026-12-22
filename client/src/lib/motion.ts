@@ -150,7 +150,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, project: ProjectState
   else if (kind === "text") drawTextScene(ctx, template.id, project, template, progress, width, height);
   else if (kind === "social") drawSocial(ctx, template.id, project, progress, width, height);
   else if (kind === "chat") drawChat(ctx, template.id, project, progress, width, height);
-  else if (kind === "notification") drawNotification(ctx, project, progress, width, height, accent, accent2);
+  else if (kind === "notification") drawNotification(ctx, template.id, project, progress, width, height, accent, accent2);
   else if (kind === "ui") drawUIScene(ctx, template.id, project, progress, width, height);
   else if (kind === "logo") drawLogo(ctx, project, template, progress, width, height);
   else if (kind === "image") drawImageScene(ctx, template.id, project, progress, width, height);
@@ -423,7 +423,7 @@ function drawChat(ctx: CanvasRenderingContext2D, id: string, project: ProjectSta
 
   ctx.restore();
 }
-function drawNotification(ctx: CanvasRenderingContext2D, project: ProjectState, progress: number, width: number, height: number, accent: string, accent2: string) {
+function drawNotification(ctx: CanvasRenderingContext2D, id: string, project: ProjectState, progress: number, width: number, height: number, accent: string, accent2: string) {
   const enter = spring(clamp(progress / 0.55), 6, 8);
   const cardW = Math.min(width * 0.8, 520);
   const x = (width - cardW) / 2;
