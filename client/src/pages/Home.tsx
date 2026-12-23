@@ -214,8 +214,8 @@ function Home() {
     }, "image/png");
   };
   const recordVideo = async () => {
-    if (!MediaRecorder || !canvasCaptureSupported()) {
-      toast.error("Browser ini tidak mendukung rekaman video dari canvas.");
+    if (!MediaRecorder) {
+      toast.error("Browser ini tidak mendukung rekaman video.");
       return;
     }
     const { width, height } = aspectSize(project.aspect);
@@ -228,7 +228,13 @@ function Home() {
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext("2d"); if (!ctx) return;
 
-    const stream = canvas.captureStream(fps);
+    let stream: MediaStream;
+    try {
+      stream = canvas.captureStream(fps);
+    } catch {
+      toast.error("Browser ini tidak mendukung rekaman canvas.");
+      return;
+    }
     const recorder = new MediaRecorder(stream, { mimeType: "video/webm; codecs=vp9" });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
