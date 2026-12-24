@@ -21,6 +21,7 @@ interface AppState extends EngineState, EditorState {
   addTrack: (track: StudioTrack) => void
   removeTrack: (trackId: string) => void
   updateTrack: (trackId: string, updates: Partial<StudioTrack>) => void
+  reorderTracks: (fromIndex: number, toIndex: number) => void
   addClip: (trackId: string, clip: StudioClip) => void
   removeClip: (clipId: string) => void
   updateClip: (clipId: string, updates: Partial<StudioClip>) => void
@@ -203,6 +204,22 @@ export const useAppStore = create<AppState>()(
           const updated = {
             ...project,
             tracks: project.tracks.map(t => t.id === trackId ? { ...t, ...updates } : t),
+            updatedAt: Date.now()
+          }
+          get().pushHistory(updated)
+          set({ studioProject: updated })
+        }
+      },
+      
+      reorderTracks: (fromIndex, toIndex) => {
+        const project = get().studioProject
+        if (project && fromIndex !== toIndex) {
+          const newTracks = [...project.tracks]
+          const [removed] = newTracks.splice(fromIndex, 1)
+          newTracks.splice(toIndex, 0, removed)
+          const updated = {
+            ...project,
+            tracks: newTracks,
             updatedAt: Date.now()
           }
           get().pushHistory(updated)

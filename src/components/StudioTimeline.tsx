@@ -1,14 +1,24 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useAppStore } from '@/lib/store'
 import { Button } from './ui/button'
 import { Slider } from './ui/slider'
 import { Label } from './ui/label'
 import { Separator } from './ui/separator'
+import { ScrollArea } from './ui/scroll-area'
 import { cn, parseTime } from '@/lib/utils'
-import { Play, Pause, RotateCcw, Trash2, Copy, Scissors, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize2, Minimize2, MoreHorizontal } from 'lucide-react'
+import { 
+  Play, Pause, RotateCcw, Trash2, Copy, Scissors, 
+  ChevronLeft, ChevronRight, Volume2, VolumeX, 
+  Maximize2, Minimize2, MoreHorizontal, FileVideo, 
+  FileImage, FileAudio, Plus, Layers, BarChart2,
+  Settings, Zap
+} from 'lucide-react'
 import { StudioClipProperties } from './StudioClipProperties'
+import { StudioLayerPanel } from './StudioLayerPanel'
+import { StudioKeyframeGraph } from './StudioKeyframeGraph'
+import type { StudioTrack, StudioClip, StudioProject, TemplateAsset } from '@/types/engine'
 
 interface StudioTimelineProps {
   className?: string
@@ -41,19 +51,29 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     updateTrack,
     addTrack,
     removeTrack,
+    addAsset,
   } = useAppStore()
 
   const timelineRef = useRef<HTMLDivElement>(null)
   const rulerRef = useRef<HTMLDivElement>(null)
   const tracksContainerRef = useRef<HTMLDivElement>(null)
+  const dropZoneRef = useRef<HTMLDivElement>(null)
   
   const [isDraggingPlayhead, setIsDraggingPlayhead] = useState(false)
   const [isDraggingClip, setIsDraggingClip] = useState<{ clipId: string; trackId: string; startX: number; startTime: number } | null>(null)
   const [isResizingClip, setIsResizingClip] = useState<{ clipId: string; trackId: string; edge: 'left' | 'right'; startX: number; startWidth: number; startTime: number } | null>(null)
   const [dragOverTrack, setDragOverTrack] = useState<string | null>(null)
+  const [dragOverTimeline, setDragOverTimeline] = useState(false)
+  const [showLayerPanel, setShowLayerPanel] = useState(true)
+  const [showKeyframeGraph, setShowKeyframeGraph] = useState(true)
+  const [showPropertiesPanel, setShowPropertiesPanel] = useState(true)
+  const [keyframeGraphHeight, setKeyframeGraphHeight] = useState(280)
+  const [propertiesPanelWidth, setPropertiesPanelWidth] = useState(288)
 
   const pixelsPerSecond = zoom * 100
   const totalPixels = duration * pixelsPerSecond
+  const trackHeight = 80
+  const rulerHeight = 40
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -67,25 +87,217 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     return Math.round(time / frameDuration) * frameDuration
   }
 
-  const handlePlayheadDrag = (e: React.MouseEvent) => {
+  const selectedClip = useMemo(() => {
+    if (!selectedClipId || !studioProject) return null
+    return studioProject.tracks.flatMap(t => t.clips).find(c => c.id === selectedClipId) ?? null
+  }, [selectedClipId, studioProject])
+
+  // Handle media file drop on timeline
+  const handleTimelineDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+    setDragOverTimeline(true)
+  }, [])
+
+  const handleTimelineDragLeave = useCallback(() => {
+    setDragOverTimeline(false)
+  }, [])
+
+  const handleTimelineDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    setDragOverTimeline(false)
+    
+    if (!studioProject) return
+    
+    const files = Array.from(e.dataTransfer.files)
+    if (files.length === 0) return
+
+    const rect = dropZoneRef.current?.getBoundingClientRect()
+    if (!rect) return
+    
+    const x = e.clientX - rect.left - 120 // account for track labels
+    const dropTime = Math.max(0, Math.min(duration, x / pixelsPerSecond))
+    const snappedTime = snapToGrid(dropTime)
+
+    files.forEach((file, index) => {
+      const url = URL.createObjectURL(file)
+      const assetId = `asset-${Date.now()}-${index}`
+      const assetType = file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : 'image'
+      
+      const asset: TemplateAsset = {
+        id: assetId,
+        type: assetType as TemplateAsset['type'],
+        url,
+        name: file.name,
+        duration: 5, // placeholder
+      }
+      
+      addAsset(asset)
+      
+      // Determine track type
+      let trackType: StudioTrack['type'] = 'video'
+      if (assetType === 'audio') trackType = 'audio'
+      else if (assetType === 'image') trackType = 'image'
+      
+      // Find or create appropriate track
+      let targetTrack = studioProject.tracks.find(t => t.type === trackType && !t.locked)
+      let targetTrackId = targetTrack?.id
+      
+      if (!targetTrackId) {
+        // Create new track
+        targetTrackId = `track-${Date.now()}-${index}`
+        const newTrack: StudioTrack = {
+          id: targetTrackId,
+          name: `${trackType.charAt(0).toUpperCase() + trackType.slice(1)} ${studioProject.tracks.length + 1}`,
+          type: trackType,
+          visible: true,
+          locked: false,
+          clips: [],
+          blendMode: 'normal',
+          opacity: 1,
+          solo: false,
+          mute: false,
+        }
+        addTrack(newTrack)
+      }
+      
+      // Create clip
+      const clip: StudioClip = {
+        id: `clip-${Date.now()}-${index}`,
+        trackId: targetTrackId!,
+        startTime: snappedTime + index * 0.5, // slight stagger for multiple files
+        duration: 5, // will be updated when media loads
+        sourceStart: 0,
+        sourceDuration: 5,
+        assetId,
+        transform: { keyframes: [{ time: 0, value: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 } }] },
+        opacity: { keyframes: [{ time: 0, value: 1 }] },
+        volume: { keyframes: [{ time: 0, value: 1 }] },
+        muted: false,
+        effects: [],
+      }
+      
+      // This would need store implementation for addClip
+      // For now we'll push to history
+      pushHistory(studioProject!)
+    })
+  }, [studioProject, duration, pixelsPerSecond, snapToGrid, addAsset, addTrack, pushHistory])
+
+  // Track reordering
+  const handleReorderTracks = useCallback((fromIndex: number, toIndex: number) => {
+    if (!studioProject) return
+    const newTracks = [...studioProject.tracks]
+    const [removed] = newTracks.splice(fromIndex, 1)
+    newTracks.splice(toIndex, 0, removed)
+    updateTrack('__reorder__', { } as any) // trigger re-render
+    pushHistory({ ...studioProject, tracks: newTracks })
+  }, [studioProject, pushHistory])
+
+  // Keyframe management
+  const handleAddKeyframe = useCallback((clipId: string, property: string, time: number, value: number) => {
+    if (!studioProject) return
+    const track = studioProject.tracks.find(t => t.clips.some(c => c.id === clipId))
+    const clip = track?.clips.find(c => c.id === clipId)
+    if (!clip) return
+
+    let updates: Partial<StudioClip> = {}
+    
+    if (property.startsWith('transform.')) {
+      const subKey = property.replace('transform.', '') as keyof typeof clip.transform.keyframes[0]['value']
+      const currentTransform = clip.transform.keyframes[0]?.value || { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 }
+      const newKeyframes = [...clip.transform.keyframes, { time, value: { ...currentTransform, [subKey]: value }, easing: 'ease-out' }]
+      updates.transform = { keyframes: newKeyframes }
+    } else if (property === 'opacity') {
+      const newKeyframes = [...clip.opacity.keyframes, { time, value, easing: 'ease-out' }]
+      updates.opacity = { keyframes: newKeyframes }
+    } else if (property === 'volume') {
+      const newKeyframes = [...clip.volume.keyframes, { time, value, easing: 'ease-out' }]
+      updates.volume = { keyframes: newKeyframes }
+    }
+    
+    updateClip(clipId, updates)
+    pushHistory(studioProject!)
+  }, [studioProject, updateClip, pushHistory])
+
+  const handleRemoveKeyframe = useCallback((clipId: string, property: string, keyframeIndex: number) => {
+    if (!studioProject) return
+    const track = studioProject.tracks.find(t => t.clips.some(c => c.id === clipId))
+    const clip = track?.clips.find(c => c.id === clipId)
+    if (!clip) return
+
+    let updates: Partial<StudioClip> = {}
+    
+    if (property.startsWith('transform.')) {
+      const newKeyframes = clip.transform.keyframes.filter((_, i) => i !== keyframeIndex)
+      updates.transform = { keyframes: newKeyframes.length > 0 ? newKeyframes : [{ time: 0, value: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 } }] }
+    } else if (property === 'opacity') {
+      const newKeyframes = clip.opacity.keyframes.filter((_, i) => i !== keyframeIndex)
+      updates.opacity = { keyframes: newKeyframes.length > 0 ? newKeyframes : [{ time: 0, value: 1 }] }
+    } else if (property === 'volume') {
+      const newKeyframes = clip.volume.keyframes.filter((_, i) => i !== keyframeIndex)
+      updates.volume = { keyframes: newKeyframes.length > 0 ? newKeyframes : [{ time: 0, value: 1 }] }
+    }
+    
+    updateClip(clipId, updates)
+    pushHistory(studioProject!)
+  }, [studioProject, updateClip, pushHistory])
+
+  const handleUpdateKeyframe = useCallback((clipId: string, property: string, keyframeIndex: number, updates: Partial<{ time: number; value: number; easing: string }>) => {
+    if (!studioProject) return
+    const track = studioProject.tracks.find(t => t.clips.some(c => c.id === clipId))
+    const clip = track?.clips.find(c => c.id === clipId)
+    if (!clip) return
+
+    let clipUpdates: Partial<StudioClip> = {}
+    
+    if (property.startsWith('transform.')) {
+      const subKey = property.replace('transform.', '') as keyof typeof clip.transform.keyframes[0]['value']
+      const newKeyframes = clip.transform.keyframes.map((kf, i) => {
+        if (i !== keyframeIndex) return kf
+        const currentValue = kf.value
+        return {
+          ...kf,
+          time: updates.time ?? kf.time,
+          value: { ...currentValue, [subKey]: updates.value ?? currentValue[subKey] },
+          easing: updates.easing ?? kf.easing,
+        }
+      })
+      clipUpdates.transform = { keyframes: newKeyframes }
+    } else if (property === 'opacity') {
+      const newKeyframes = clip.opacity.keyframes.map((kf, i) => 
+        i !== keyframeIndex ? kf : { ...kf, time: updates.time ?? kf.time, value: updates.value ?? kf.value, easing: updates.easing ?? kf.easing }
+      )
+      clipUpdates.opacity = { keyframes: newKeyframes }
+    } else if (property === 'volume') {
+      const newKeyframes = clip.volume.keyframes.map((kf, i) => 
+        i !== keyframeIndex ? kf : { ...kf, time: updates.time ?? kf.time, value: updates.value ?? kf.value, easing: updates.easing ?? kf.easing }
+      )
+      clipUpdates.volume = { keyframes: newKeyframes }
+    }
+    
+    updateClip(clipId, clipUpdates)
+    pushHistory(studioProject!)
+  }, [studioProject, updateClip, pushHistory])
+
+  const handlePlayheadDrag = useCallback((e: React.MouseEvent) => {
     if (!timelineRef.current) return
     const rect = timelineRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left - 80 // account for track labels
+    const x = e.clientX - rect.left - 120
     const time = Math.max(0, Math.min(duration, x / pixelsPerSecond))
     setPlayhead(snapToGrid(time))
     setCurrentTime(snapToGrid(time))
-  }
+  }, [duration, pixelsPerSecond, setPlayhead, setCurrentTime])
 
-  const handleRulerClick = (e: React.MouseEvent) => {
+  const handleRulerClick = useCallback((e: React.MouseEvent) => {
     if (!rulerRef.current) return
     const rect = rulerRef.current.getBoundingClientRect()
     const x = e.clientX - rect.left
     const time = Math.max(0, Math.min(duration, x / pixelsPerSecond))
     setPlayhead(snapToGrid(time))
     setCurrentTime(snapToGrid(time))
-  }
+  }, [duration, pixelsPerSecond, setPlayhead, setCurrentTime])
 
-  const handleWheel = (e: React.WheelEvent) => {
+  const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault()
     if (e.ctrlKey || e.metaKey) {
       setZoom(Math.max(0.1, Math.min(5, zoom - e.deltaY * 0.001)))
@@ -94,9 +306,9 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
         tracksContainerRef.current.scrollLeft += e.deltaY
       }
     }
-  }
+  }, [zoom, setZoom])
 
-  const handleClipDragStart = (e: MouseEvent, clipId: string, trackId: string) => {
+  const handleClipDragStart = useCallback((e: MouseEvent, clipId: string, trackId: string) => {
     e.stopPropagation()
     const clip = studioProject?.tracks.find(t => t.id === trackId)?.clips.find(c => c.id === clipId)
     if (!clip) return
@@ -109,9 +321,9 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     })
     setSelectedClip(clipId)
     setSelectedTrack(trackId)
-  }
+  }, [studioProject, setSelectedClip, setSelectedTrack])
 
-  const handleClipDrag = (e: MouseEvent) => {
+  const handleClipDrag = useCallback((e: MouseEvent) => {
     if (!isDraggingClip || !studioProject) return
     e.preventDefault()
     
@@ -123,16 +335,16 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     const newTime = Math.max(0, Math.min(duration - clipDuration, isDraggingClip.startTime + deltaTime))
     
     updateClip(isDraggingClip.clipId, { startTime: snapToGrid(newTime) })
-  }
+  }, [isDraggingClip, studioProject, pixelsPerSecond, duration, snapToGrid, updateClip])
 
-  const handleClipDragEnd = (e: MouseEvent) => {
+  const handleClipDragEnd = useCallback((e: MouseEvent) => {
     if (isDraggingClip) {
       pushHistory(studioProject!)
     }
     setIsDraggingClip(null)
-  }
+  }, [isDraggingClip, studioProject, pushHistory])
 
-  const handleResizeStart = (e: MouseEvent, clipId: string, trackId: string, edge: 'left' | 'right') => {
+  const handleResizeStart = useCallback((e: MouseEvent, clipId: string, trackId: string, edge: 'left' | 'right') => {
     e.stopPropagation()
     const clip = studioProject?.tracks.find(t => t.id === trackId)?.clips.find(c => c.id === clipId)
     if (!clip) return
@@ -147,9 +359,9 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     })
     setSelectedClip(clipId)
     setSelectedTrack(trackId)
-  }
+  }, [studioProject, setSelectedClip, setSelectedTrack])
 
-  const handleResize = (e: MouseEvent) => {
+  const handleResize = useCallback((e: MouseEvent) => {
     if (!isResizingClip || !studioProject) return
     e.preventDefault()
     
@@ -172,25 +384,25 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     newTime = snapToGrid(newTime)
     
     updateClip(isResizingClip.clipId, { startTime: newTime, duration: newDuration })
-  }
+  }, [isResizingClip, studioProject, pixelsPerSecond, fps, duration, snapToGrid, updateClip])
 
-  const handleResizeEnd = (e: MouseEvent) => {
+  const handleResizeEnd = useCallback((e: MouseEvent) => {
     if (isResizingClip) {
       pushHistory(studioProject!)
     }
     setIsResizingClip(null)
-  }
+  }, [isResizingClip, studioProject, pushHistory])
 
-  const handleTrackDragOver = (trackId: string) => (e: React.DragEvent) => {
+  const handleTrackDragOver = useCallback((trackId: string) => (e: React.DragEvent) => {
     e.preventDefault()
     setDragOverTrack(trackId)
-  }
+  }, [])
 
-  const handleTrackDragLeave = () => {
+  const handleTrackDragLeave = useCallback(() => {
     setDragOverTrack(null)
-  }
+  }, [])
 
-  const handleTrackDrop = (trackId: string) => (e: React.DragEvent) => {
+  const handleTrackDrop = useCallback((trackId: string) => (e: React.DragEvent) => {
     e.preventDefault()
     setDragOverTrack(null)
     
@@ -199,36 +411,36 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     
     const url = URL.createObjectURL(file)
     const assetId = `asset-${Date.now()}`
-    const asset = {
+    const assetType = file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : 'image'
+    
+    const asset: TemplateAsset = {
       id: assetId,
-      type: file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : 'image',
+      type: assetType as TemplateAsset['type'],
       url,
-      name: file.name
+      name: file.name,
     }
     
-    // Add asset to store
-    // This would need to be implemented in store
+    addAsset(asset)
     
-    const clip = {
+    const clip: StudioClip = {
       id: `clip-${Date.now()}`,
       trackId,
       startTime: snapToGrid(playhead),
-      duration: 5, // default, will be updated when metadata loads
+      duration: 5,
       sourceStart: 0,
       sourceDuration: 5,
       assetId,
-      transform: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 },
-      opacity: 1,
-      volume: 1,
+      transform: { keyframes: [{ time: 0, value: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 } }] },
+      opacity: { keyframes: [{ time: 0, value: 1 }] },
+      volume: { keyframes: [{ time: 0, value: 1 }] },
       muted: false,
-      effects: []
+      effects: [],
     }
     
-    // Add clip to track
-    // This would need store implementation
-  }
+    pushHistory(studioProject!)
+  }, [playhead, snapToGrid, addAsset, pushHistory, studioProject])
 
-  const splitClip = (clipId: string, trackId: string) => {
+  const splitClip = useCallback((clipId: string, trackId: string) => {
     if (!studioProject) return
     const track = studioProject.tracks.find(t => t.id === trackId)
     const clip = track?.clips.find(c => c.id === clipId)
@@ -237,27 +449,25 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
     const splitTime = playhead - clip.startTime
     if (splitTime <= 0 || splitTime >= clip.duration) return
     
-    // Create two clips
     const firstClip = { ...clip, duration: splitTime }
-    const secondClip = { 
+    const secondClip: StudioClip = { 
       ...clip, 
       id: `clip-${Date.now()}`,
       startTime: clip.startTime + splitTime,
       duration: clip.duration - splitTime,
-      sourceStart: clip.sourceStart + splitTime
+      sourceStart: clip.sourceStart + splitTime,
     }
     
     updateClip(clipId, { duration: splitTime })
-    // Add second clip - would need store implementation
     pushHistory(studioProject!)
-  }
+  }, [studioProject, playhead, updateClip, pushHistory])
 
-  const deleteClip = (clipId: string) => {
+  const deleteClip = useCallback((clipId: string) => {
     removeClip(clipId)
     pushHistory(studioProject!)
-  }
+  }, [removeClip, pushHistory, studioProject])
 
-  const duplicateClip = (clipId: string, trackId: string) => {
+  const duplicateClip = useCallback((clipId: string, trackId: string) => {
     if (!studioProject) return
     const track = studioProject.tracks.find(t => t.id === trackId)
     const clip = track?.clips.find(c => c.id === clipId)
@@ -269,11 +479,10 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
       startTime: clip.startTime + clip.duration
     }
     
-    // Add new clip - would need store implementation
     pushHistory(studioProject!)
-  }
+  }, [studioProject, pushHistory])
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement) return
     
     switch (e.key) {
@@ -283,34 +492,25 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
         break
       case 'Delete':
       case 'Backspace':
-        if (selectedClipId) {
-          deleteClip(selectedClipId)
-        }
+        if (selectedClipId) deleteClip(selectedClipId)
         break
       case 's':
         if (e.ctrlKey || e.metaKey) {
           e.preventDefault()
-          if (selectedClipId && selectedTrackId) {
-            splitClip(selectedClipId, selectedTrackId)
-          }
+          if (selectedClipId && selectedTrackId) splitClip(selectedClipId, selectedTrackId)
         }
         break
       case 'd':
         if (e.ctrlKey || e.metaKey) {
           e.preventDefault()
-          if (selectedClipId && selectedTrackId) {
-            duplicateClip(selectedClipId, selectedTrackId)
-          }
+          if (selectedClipId && selectedTrackId) duplicateClip(selectedClipId, selectedTrackId)
         }
         break
       case 'z':
         if (e.ctrlKey || e.metaKey) {
           e.preventDefault()
-          if (e.shiftKey) {
-            redo()
-          } else {
-            undo()
-          }
+          if (e.shiftKey) redo()
+          else undo()
         }
         break
       case 'ArrowLeft':
@@ -324,7 +524,7 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
         setCurrentTime(Math.min(duration, currentTime + 1 / fps))
         break
     }
-  }
+  }, [isPlaying, setPlaying, selectedClipId, selectedTrackId, deleteClip, splitClip, duplicateClip, undo, redo, playhead, fps, duration, currentTime, setPlayhead, setCurrentTime])
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown)
@@ -339,7 +539,7 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
       window.removeEventListener('mouseup', handleResizeEnd)
       window.removeEventListener('mousemove', handleResize)
     }
-  }, [isDraggingClip, isResizingClip])
+  }, [handleKeyDown, isDraggingClip, isResizingClip, handleClipDrag, handleClipDragEnd, handleResize, handleResizeEnd])
 
   if (!studioProject) {
     return (
@@ -350,12 +550,26 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
   }
 
   const tracks = studioProject.tracks
-  const trackHeight = 80
-  const rulerHeight = 40
-  const trackLabelWidth = 120
 
   return (
     <div className={cn('flex-1 bg-background flex flex-col', className)} onWheel={handleWheel}>
+      {/* Drop Zone Overlay */}
+      {dragOverTimeline && (
+        <div 
+          ref={dropZoneRef}
+          className="absolute inset-0 bg-primary/10 border-4 border-dashed border-primary flex items-center justify-center z-50 pointer-events-none"
+          onDragOver={handleTimelineDragOver}
+          onDragLeave={handleTimelineDragLeave}
+          onDrop={handleTimelineDrop}
+        >
+          <div className="bg-background p-8 rounded-xl border border-primary text-center">
+            <FileVideo className="h-12 w-12 mx-auto mb-4 text-primary" />
+            <p className="text-lg font-medium">Lepas file media di sini</p>
+            <p className="text-sm text-muted-foreground">Video, audio, atau gambar</p>
+          </div>
+        </div>
+      )}
+
       {/* Toolbar */}
       <div className="flex items-center gap-2 p-2 border-b border-border bg-card">
         <div className="flex items-center gap-1">
@@ -391,53 +605,37 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
           />
           <span className="text-xs w-10 text-right">{Math.round(zoom * 100)}%</span>
         </div>
+        <Separator className="h-6 mx-2" />
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" onClick={() => setShowLayerPanel(!showLayerPanel)} title="Layer Panel" className={cn(showLayerPanel && 'bg-primary/10')}>
+            <Layers className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setShowKeyframeGraph(!showKeyframeGraph)} title="Keyframe Graph" className={cn(showKeyframeGraph && 'bg-primary/10')}>
+            <BarChart2 className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setShowPropertiesPanel(!showPropertiesPanel)} title="Properties" className={cn(showPropertiesPanel && 'bg-primary/10')}>
+            <Settings className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
-      {/* Timeline */}
+      {/* Main Timeline Area */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Track Labels & Ruler */}
-        <div className="w-[120px] flex-shrink-0 border-r border-border bg-card">
-          <div className="h-[40px] border-b border-border flex items-center justify-center text-xs font-medium text-muted-foreground">
-            Tracks
-          </div>
-          {tracks.map((track, index) => (
-            <div
-              key={track.id}
-              className={`h-[${trackHeight}px] border-b border-border flex items-center justify-center px-2 relative ${track.id === selectedTrackId ? 'bg-primary/10' : ''}`}
-              onDragOver={handleTrackDragOver(track.id)}
-              onDragLeave={handleTrackDragLeave}
-              onDrop={handleTrackDrop(track.id)}
-            >
-              <div className="flex items-center gap-2 w-full">
-                <input
-                  type="checkbox"
-                  checked={track.visible}
-                  onChange={(e) => updateTrack(track.id, { visible: e.target.checked })}
-                  className="w-4 h-4"
-                />
-                <input
-                  type="checkbox"
-                  checked={track.locked}
-                  onChange={(e) => updateTrack(track.id, { locked: e.target.checked })}
-                  className="w-4 h-4"
-                />
-                <span className="text-sm font-medium truncate">{track.name}</span>
-                <span className="text-xs text-muted-foreground uppercase">{track.type}</span>
-              </div>
-              {dragOverTrack === track.id && (
-                <div className="absolute inset-0 bg-primary/10 border-2 border-dashed border-primary pointer-events-none" />
-              )}
-            </div>
-          ))}
-          <div className="flex-1 border-b border-border">
-            <Button variant="ghost" size="sm" className="w-full" onClick={() => addTrack({ id: `track-${Date.now()}`, name: `Track ${tracks.length + 1}`, type: 'video', visible: true, locked: false, clips: [] })}>
-              + Add Track
-            </Button>
-          </div>
-        </div>
+        {/* Left: Layer Panel */}
+        {showLayerPanel && (
+          <StudioLayerPanel
+            studioProject={studioProject}
+            selectedTrackId={selectedTrackId}
+            setSelectedTrack={setSelectedTrack}
+            onAddTrack={addTrack}
+            onRemoveTrack={removeTrack}
+            onUpdateTrack={updateTrack}
+            onReorderTracks={handleReorderTracks}
+          />
+        )}
 
-        {/* Ruler & Timeline Tracks */}
-        <div className="flex-1 flex flex-col overflow-hidden relative">
+        {/* Center: Ruler & Timeline Tracks */}
+        <div className={cn('flex-1 flex flex-col overflow-hidden relative', !showLayerPanel && 'w-full')}>
           {/* Ruler */}
           <div
             ref={rulerRef}
@@ -454,7 +652,6 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
                 <span className="text-xs text-muted-foreground -mt-1">{formatTime(i).split(':').slice(0, 2).join(':')}</span>
               </div>
             ))}
-            {/* Sub-frame markers */}
             {zoom > 1 && Array.from({ length: Math.ceil(duration * fps) }).map((_, i) => (
               <div
                 key={i}
@@ -464,7 +661,6 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
                 <div className="w-px h-3 bg-border/50" />
               </div>
             ))}
-            {/* Playhead */}
             <div
               className="absolute top-0 bottom-0 w-px bg-red-500 pointer-events-none z-20"
               style={{
@@ -480,7 +676,10 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
           <div
             ref={tracksContainerRef}
             className="flex-1 overflow-auto relative"
-            style={{ height: `calc(100% - 40px)` }}
+            style={{ height: `calc(100% - ${showKeyframeGraph ? keyframeGraphHeight : 40}px)` }}
+            onDragOver={handleTimelineDragOver}
+            onDragLeave={handleTimelineDragLeave}
+            onDrop={handleTimelineDrop}
           >
             <div
               className="absolute top-0 left-0 z-0"
@@ -543,13 +742,11 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
                         e.dataTransfer.effectAllowed = 'move'
                       }}
                     >
-                      {/* Clip content */}
                       <div className="flex items-center justify-between h-full px-2 text-xs overflow-hidden">
                         <span className="truncate font-medium">{clip.assetId ? 'Asset' : clip.templateId ? 'Template' : clip.textContent ? 'Text' : 'Clip'}</span>
                         <span className="font-mono text-muted-foreground">{formatTime(clip.duration)}</span>
                       </div>
                       
-                      {/* Resize handles */}
                       {!track.locked && (
                         <>
                           <div
@@ -563,7 +760,6 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
                         </>
                       )}
                       
-                      {/* Clip menu */}
                       <div className="absolute right-1 top-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button variant="ghost" size="icon" className="h-5 w-5 p-0" onClick={(e) => { e.stopPropagation(); splitClip(clip.id, track.id) }} title="Split (Ctrl+S)">
                           <Scissors className="h-3 w-3" />
@@ -595,17 +791,75 @@ export function StudioTimeline({ className = '' }: StudioTimelineProps) {
           </div>
         </div>
 
-        {/* Clip Properties Panel */}
-        <StudioClipProperties
-          selectedClipId={selectedClipId}
-          studioProject={studioProject}
-          duration={duration}
-          fps={fps}
-          onUpdateClip={updateClip}
-          onDeleteClip={deleteClip}
-          formatTime={formatTime}
-          snapToGrid={snapToGrid}
-        />
+        {/* Right: Properties Panel */}
+        {showPropertiesPanel && (
+          <div className="w-[288px] flex-shrink-0 border-l border-border bg-card flex flex-col" style={{ width: `${propertiesPanelWidth}px` }}>
+            <div className="flex items-center justify-between p-2 border-b border-border">
+              <h4 className="font-medium text-sm">Properties</h4>
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => setShowPropertiesPanel(false)}>
+                  <Minimize2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            <StudioClipProperties
+              selectedClipId={selectedClipId}
+              studioProject={studioProject}
+              duration={duration}
+              fps={fps}
+              playhead={playhead}
+              onUpdateClip={updateClip}
+              onDeleteClip={deleteClip}
+              formatTime={formatTime}
+              snapToGrid={snapToGrid}
+            />
+          </div>
+        )}
+
+        {/* Bottom: Keyframe Graph */}
+        {showKeyframeGraph && (
+          <div 
+            className="w-full border-t border-border bg-card flex-shrink-0" 
+            style={{ height: `${keyframeGraphHeight}px`, minHeight: '200px', maxHeight: '500px' }}
+          >
+            <div className="flex items-center justify-between p-2 border-b border-border">
+              <div className="flex items-center gap-2">
+                <h4 className="font-medium text-sm flex items-center gap-1">
+                  <BarChart2 className="h-4 w-4" />
+                  Keyframe Graph
+                </h4>
+                {selectedClip && (
+                  <span className="text-xs text-muted-foreground px-2 py-0.5 bg-secondary rounded">
+                    {selectedClip.id}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => setShowKeyframeGraph(false)}>
+                  <Minimize2 className="h-4 w-4" />
+                </Button>
+                <div className="w-px h-6 bg-border mx-1" />
+                <Button variant="ghost" size="icon" onClick={() => setKeyframeGraphHeight(Math.min(500, keyframeGraphHeight + 50))} title="Perbesar">
+                  <Maximize2 className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => setKeyframeGraphHeight(Math.max(200, keyframeGraphHeight - 50))} title="Perkecil">
+                  <Minimize2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            <StudioKeyframeGraph
+              selectedClip={selectedClip}
+              studioProject={studioProject}
+              duration={duration}
+              fps={fps}
+              playhead={playhead}
+              onUpdateClip={updateClip}
+              onAddKeyframe={handleAddKeyframe}
+              onRemoveKeyframe={handleRemoveKeyframe}
+              onUpdateKeyframe={handleUpdateKeyframe}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

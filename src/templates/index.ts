@@ -32,6 +32,15 @@ import backgroundLoopTemplate from './additional/BackgroundLoop'
 
 import socialTemplates from './social/SocialTemplates'
 
+// Device templates
+import iPhoneTemplate from './device/iPhone'
+import macBookTemplate from './device/MacBook'
+import cameraTemplate from './device/Camera'
+import folderTemplate from './device/Folder'
+
+// Background templates
+import { GradientMeshTemplate, GridBackgroundTemplate, DotWaveTemplate } from './background/BackgroundCollection'
+
 export function registerAllTemplates(): void {
   clearRegistry()
   
@@ -64,6 +73,17 @@ export function registerAllTemplates(): void {
   registerTemplate(titleTemplate)
   registerTemplate(tutorialTemplate)
   registerTemplate(backgroundLoopTemplate)
+  
+  // Device templates
+  registerTemplate(iPhoneTemplate)
+  registerTemplate(macBookTemplate)
+  registerTemplate(cameraTemplate)
+  registerTemplate(folderTemplate)
+  
+  // Background templates
+  registerTemplate(GradientMeshTemplate)
+  registerTemplate(GridBackgroundTemplate)
+  registerTemplate(DotWaveTemplate)
   
   socialTemplates.forEach(t => registerTemplate(t))
 }
