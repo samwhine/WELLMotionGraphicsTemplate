@@ -1,0 +1,181 @@
+import { clamp01, ease, segment } from "../../../engine/easing";
+import { drawText, fontString, wrapLines } from "../../../engine/draw";
+import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { textColor } from "../../../engine/theme";
+import { contentTiming } from "../../../engine/timing";
+import type { TemplateDef } from "../../../engine/types";
+
+interface Unit {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  accent: boolean;
+}
+
+function normalizeWord(word: string): string {
+  return word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+function measureText(ctx: CanvasRenderingContext2D, text: string, size: number, weight: number): number {
+  ctx.save();
+  ctx.font = fontString(size, weight);
+  const w = ctx.measureText(text).width;
+  ctx.restore();
+  return w;
+}
+
+export const textReveal: TemplateDef = defineTemplate({
+  id: "text-reveal",
+  name: "Text reveal",
+  category: "text-social",
+  categoryLabel: "Teks & sosmed",
+  description: "Teks muncul bertahap per huruf, kata, atau baris: naik lembut dengan blur yang menajam.",
+  schema: [
+    { key: "text", label: "Teks", type: "textarea", group: "Konten", placeholder: "Tulis teks utama" },
+    {
+      key: "mode",
+      label: "Mode reveal",
+      type: "select",
+      group: "Konten",
+      options: [
+        { value: "letters", label: "Per huruf" },
+        { value: "words", label: "Per kata" },
+        { value: "lines", label: "Per baris" },
+      ],
+    },
+    { key: "highlight", label: "Kata aksen (opsional)", type: "text", group: "Konten", placeholder: "Kata yang diberi warna aksen" },
+  ],
+  defaults: {
+    text: "Setiap ide layak bergerak.",
+    mode: "words",
+    highlight: "bergerak",
+    duration: 4,
+    enter: "fade",
+    exit: "fade",
+    enterDur: 0.4,
+    exitDur: 0.35,
+    delay: 0.15,
+    spring: "lembut",
+  },
+  getDuration: simpleDuration,
+  render(c) {
+    const { ctx, safe, theme, u } = c;
+    const fs = num(c.params, "fontSize", 100) / 100;
+    const primary = textColor(c.params, theme);
+    const accent = theme.accent;
+    const { local, avail } = contentTiming(c);
+    if (local < 0) return;
+
+    const text = str(c.params, "text", "Setiap ide layak bergerak.").trim();
+    if (!text) return;
+    const modeRaw = str(c.params, "mode", "words");
+    const mode = modeRaw === "letters" || modeRaw === "lines" ? modeRaw : "words";
+    const highlightSet = new Set(
+      str(c.params, "highlight", "")
+        .split(/\s+/)
+        .map(normalizeWord)
+        .filter((w) => w.length > 0),
+    );
+
+    const landscape = safe.w > safe.h;
+    const maxWidth = landscape ? Math.min(safe.w * 0.82, 1500 * u) : safe.w * 0.84;
+    const maxHeight = safe.h * 0.78;
+    let size = (landscape ? 132 : 104) * u * fs;
+    const weight = 760;
+    const lineFactor = 1.14;
+
+    let lines: string[] = [];
+    // Shrink until every wrapped line fits horizontally and the block fits vertically.
+    for (let iter = 0; iter < 18; iter++) {
+      lines = wrapLines(ctx, text, maxWidth, size, weight);
+      const widest = Math.max(0, ...lines.map((l) => measureText(ctx, l, size, weight)));
+      const totalH = lines.length * size * lineFactor;
+      if (widest <= maxWidth + 0.5 && totalH <= maxHeight) break;
+      size *= 0.91;
+      if (size < 24 * u) break;
+    }
+    lines = wrapLines(ctx, text, maxWidth, size, weight);
+    const lineH = size * lineFactor;
+    const totalH = lines.length * lineH;
+    const cx = safe.x + safe.w / 2;
+    const firstLineMid = safe.y + safe.h / 2 - totalH / 2 + lineH / 2;
+
+    const units: Unit[] = [];
+    const spaceW = measureText(ctx, " ", size, weight);
+
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li];
+      const y = firstLineMid + li * lineH;
+      if (!line.trim()) continue;
+
+      if (mode === "lines") {
+        const w = measureText(ctx, line, size, weight);
+        const words = line.split(/\s+/).filter(Boolean);
+        const lineAccent = words.some((w0) => highlightSet.has(normalizeWord(w0)));
+        units.push({ text: line, x: cx - w / 2, y, w, accent: lineAccent });
+        continue;
+      }
+
+      const words = line.split(/\s+/).filter(Boolean);
+      let lineW = 0;
+      const wordWidths: number[] = [];
+      for (const word of words) {
+        const w = measureText(ctx, word, size, weight);
+        wordWidths.push(w);
+        lineW += w;
+      }
+      lineW += spaceW * Math.max(0, words.length - 1);
+      let cursor = cx - lineW / 2;
+
+      for (let wi = 0; wi < words.length; wi++) {
+        const word = words[wi];
+        const wordAccent = highlightSet.has(normalizeWord(word));
+        if (mode === "words") {
+          units.push({ text: word, x: cursor, y, w: wordWidths[wi], accent: wordAccent });
+          cursor += wordWidths[wi] + spaceW;
+        } else {
+          const chars = Array.from(word);
+          let charX = cursor;
+          for (const ch of chars) {
+            const cw = measureText(ctx, ch, size, weight);
+            units.push({ text: ch, x: charX, y, w: cw, accent: wordAccent });
+            charX += cw;
+          }
+          cursor += wordWidths[wi] + spaceW;
+        }
+      }
+    }
+    if (units.length === 0) return;
+
+    const fadeDur = 0.6;
+    const windowEnd = Math.max(0.35, Math.min(avail * 0.58, 2.8));
+    const lastStart = Math.max(0.05, windowEnd - fadeDur);
+    const step = units.length > 1 ? Math.max(0.016, Math.min(0.09, lastStart / (units.length - 1))) : 0;
+
+    const blurOn = typeof ctx.filter === "string";
+
+    for (let i = 0; i < units.length; i++) {
+      const unit = units[i];
+      const start = 0.06 + i * step;
+      const raw = segment(local, start, start + fadeDur);
+      if (raw <= 0) continue;
+      const p = ease("expo-out", raw);
+      const alpha = clamp01(p * 1.8);
+      const rise = (1 - p) * size * 0.62;
+      const blur = (1 - p) * (1 - p) * size * 0.13;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      if (blurOn && blur > 0.25) ctx.filter = `blur(${blur.toFixed(2)}px)`;
+      drawText(ctx, unit.text, unit.x, unit.y + rise, {
+        size,
+        weight,
+        color: unit.accent ? accent : primary,
+        align: "left",
+        baseline: "middle",
+        maxWidth: Math.max(unit.w + 4, 8),
+      });
+      ctx.restore();
+    }
+  },
+});

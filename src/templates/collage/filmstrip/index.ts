@@ -1,0 +1,146 @@
+import { clamp01 } from "../../../engine/easing";
+import { drawPhotoCover, fillRR, roundRectPath, withAlpha } from "../../../engine/draw";
+import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
+import { contentTiming } from "../../../engine/timing";
+import type { TemplateDef } from "../../../engine/types";
+import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
+
+export const collageFilmstrip: TemplateDef = defineTemplate({
+  id: "filmstrip",
+  name: "Film strip berjalan",
+  category: "collage",
+  categoryLabel: "Foto: kolase",
+  description: "Strip film 3–12 foto berjalan mulus tanpa henti dengan lubang perforasi dan crop per foto.",
+  minPhotos: 3,
+  maxPhotos: 12,
+  schema: [
+    ...photoFields(12, 3),
+    { key: "speed", label: "Kecepatan strip", type: "slider", group: "Gerak", min: 0.4, max: 2.5, step: 0.05 },
+    {
+      key: "tilt",
+      label: "Kemiringan strip (derajat)",
+      type: "slider",
+      group: "Gaya",
+      min: -8,
+      max: 8,
+      step: 0.5,
+    },
+  ],
+  defaults: photoBaseDefaults(6, {
+    duration: 6,
+    enter: "fade",
+    exit: "fade",
+    radius: 10,
+    gap: 18,
+    speed: 1,
+    tilt: -2,
+    photoTransition: "crossfade",
+    spring: "lembut",
+  }),
+  getDuration: simpleDuration,
+  render(c) {
+    const { ctx, safe, params, assets, u, width: W } = c;
+    const photos = photosOf(params).slice(0, 12);
+    if (photos.length === 0) return;
+    const timing = contentTiming(c);
+    const local = Math.max(0, timing.local);
+    const speed = num(params, "speed", 1);
+    const kb = bool(params, "kenBurns", false) ? clamp01(timing.local / Math.max(0.2, timing.avail)) : 0;
+    const gap = num(params, "gap", 18) * u;
+
+    const stripH = Math.min(safe.h * 0.56, safe.w * 0.5);
+    const stripW = Math.max(W * 1.25, safe.w * 1.2);
+    const holeBand = stripH * 0.11;
+    const framePadY = holeBand + stripH * 0.045;
+    const frameH = stripH - framePadY * 2;
+    const frameW = frameH * 1.42;
+    const period = frameW + gap * 2;
+    const offset = (local * 130 * u * speed) % period;
+    const stripRadius = 18 * u;
+    const tilt = (num(params, "tilt", -2) * Math.PI) / 180;
+
+    ctx.save();
+    ctx.translate(W / 2, safe.y + safe.h * 0.47);
+    ctx.rotate(tilt);
+
+    // Film base with sprocket holes
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.4)";
+    ctx.shadowBlur = 40 * u;
+    ctx.shadowOffsetY = 18 * u;
+    fillRR(ctx, -stripW / 2, -stripH / 2, stripW, stripH, stripRadius, "#101014");
+    ctx.restore();
+    fillRR(ctx, -stripW / 2, -stripH / 2, stripW, stripH, stripRadius, "#101014");
+    // subtle sheen on film base
+    const sheen = ctx.createLinearGradient(0, -stripH / 2, 0, stripH / 2);
+    sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+    sheen.addColorStop(0.35, "rgba(255,255,255,0)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.03)");
+    fillRR(ctx, -stripW / 2, -stripH / 2, stripW, stripH, stripRadius, sheen);
+
+    // Sprocket holes (two bands)
+    const holeW = frameH * 0.105;
+    const holeH = holeBand * 0.52;
+    const holeStep = Math.max(holeW * 2.1, 34 * u);
+    const holeOffset = offset % holeStep;
+    for (let band = 0; band < 2; band++) {
+      const hy = band === 0 ? -stripH / 2 + holeBand * 0.28 : stripH / 2 - holeBand * 0.28 - holeH;
+      for (let x = -stripW / 2 - holeStep; x < stripW / 2 + holeStep; x += holeStep) {
+        fillRR(ctx, x - holeOffset, hy, holeW, holeH, holeW * 0.22, withAlpha(c.theme.bgPreset[0], 0.92));
+        // Slight inner highlight
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = Math.max(1, u);
+        roundRectPath(ctx, x - holeOffset, hy, holeW, holeH, holeW * 0.22);
+        ctx.stroke();
+      }
+    }
+
+    // Frames travelling leftwards
+    const startShift = -(offset % period) - period;
+    const endX = stripW / 2 + period;
+    let k = 0;
+    for (let x = startShift; x < endX; x += period, k++) {
+      // Find which photo maps to this repeating slot so the visual stays continuous.
+      const slot = ((k % photos.length) + photos.length) % photos.length;
+      const photo = photos[slot];
+      const fx = x + gap;
+      const fy = -frameH / 2;
+      ctx.save();
+      roundRectPath(ctx, fx, fy, frameW, frameH, 6 * u);
+      ctx.clip();
+      drawPhotoCover(ctx, assets.getImage(photo.src), fx, fy, frameW, frameH, {
+        zoom: (photo.zoom ?? 1) * (1 + 0.06 * kb),
+        panX: photo.panX,
+        panY: photo.panY,
+        radius: 0,
+      });
+      // film grade: subtle contrast + vignette per frame
+      const grad = ctx.createLinearGradient(fx, fy, fx, fy + frameH);
+      grad.addColorStop(0, "rgba(255,255,255,0.06)");
+      grad.addColorStop(0.5, "rgba(0,0,0,0)");
+      grad.addColorStop(1, "rgba(0,0,0,0.22)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(fx, fy, frameW, frameH);
+      ctx.restore();
+      // Frame edge highlight
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = Math.max(1, 1.2 * u);
+      roundRectPath(ctx, fx, fy, frameW, frameH, 6 * u);
+      ctx.stroke();
+      // tiny frame number
+      const numLabel = String(((slot + 1) % 100).toString().padStart(2, "0"));
+      ctx.fillStyle = "rgba(255,180,90,0.75)";
+      ctx.font = `600 ${Math.max(10, frameH * 0.06)}px "Inter Variable", sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(numLabel, fx + frameW * 0.03, fy + frameH * 0.035);
+    }
+    // Strip edge border
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.lineWidth = Math.max(1, 1.5 * u);
+    roundRectPath(ctx, -stripW / 2 + 1, -stripH / 2 + 1, stripW - 2, stripH - 2, stripRadius);
+    ctx.stroke();
+    ctx.restore();
+    void str;
+  },
+});

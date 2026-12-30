@@ -1,0 +1,266 @@
+﻿import { describe, expect, it } from "vitest";
+import { BASE_SCHEMA, ENTER_EXIT, TEXT_EFFECTS, LOOK_EFFECTS, OVERLAY_EFFECTS, PHOTO_TRANSITION_OPTIONS } from "@/engine/schema";
+import { FONT } from "@/engine/draw";
+import { RATIOS } from "@/engine/types";
+import { TEMPLATES, TEMPLATE_BY_ID, getTemplate, listCategories, validateRegistry } from "@/templates/registry";
+
+const EXPECTED_COUNTS: Record<string, number> = {
+  chat: 3,
+  notification: 4,
+  "text-social": 4,
+  collage: 20,
+  chart: 5,
+  mockup: 4,
+  title: 5,
+  tutorial: 4,
+  background: 5,
+  social: 22,
+};
+
+const REQUIRED_IDS = [
+  // Chat
+  "imessage-style",
+  "whatsapp-style",
+  "dm-sosmed",
+  // Notifikasi
+  "banner",
+  "bertumpuk",
+  "incoming-call",
+  "now-playing",
+  // Teks & sosmed
+  "lower-third",
+  "text-reveal",
+  "follow-subscribe",
+  "counter",
+  // Kolase + carousel
+  "grid",
+  "bento",
+  "polaroid",
+  "filmstrip",
+  "carousel-3d",
+  "swipe-cards",
+  "loop-marquee",
+  "carousel-feed",
+  // Kolase tambahan
+  "slide-left",
+  "slide-right",
+  "slide-up",
+  "slide-down",
+  "card-stack",
+  "flip-deck",
+  "photo-tunnel",
+  "split-duo",
+  "triptych",
+  "orbit-ring",
+  "editorial-collage",
+  "scrapbook",
+  // Chart
+  "bar-chart",
+  "line-chart",
+  "donut-chart",
+  "candlestick-chart",
+  "progress-ring",
+  // Mockup
+  "phone-mockup",
+  "laptop-mockup",
+  "browser-mockup",
+  "card-3d",
+  // Judul
+  "kinetic-typography",
+  "quote-card",
+  "countdown",
+  "year-change",
+  "end-credits",
+  // Tutorial
+  "callout",
+  "hand-arrow",
+  "highlight",
+  "magnifier",
+  // Background
+  "gradient-mesh",
+  "background-grid",
+  "dot-wave",
+  "aurora",
+  "particles",
+  // Sosmed
+  "ig-profile-card",
+  "ig-follow",
+  "ig-comment",
+  "ig-story",
+  "ig-post-popup",
+  "ig-dm",
+  "ios-chat",
+  "ios-notification",
+  "ios-incoming-call",
+  "yt-subscribe",
+  "yt-channel-card",
+  "yt-comment",
+  "yt-progress-chapter",
+  "x-post-card",
+  "x-profile-card",
+  "x-follow",
+  "tiktok-comment",
+  "tiktok-like-counter",
+  "tiktok-caption",
+  "wa-chat",
+  "discord-notification",
+  "reddit-post",
+];
+
+describe("registry template", () => {
+  it("berisi 76 template unik tanpa error validasi", () => {
+    expect(TEMPLATES).toHaveLength(76);
+    expect(TEMPLATE_BY_ID.size).toBe(76);
+    expect(validateRegistry()).toEqual([]);
+  });
+
+  it("jumlah per kategori sesuai PRD dan TEMPLATES.md", () => {
+    const counts: Record<string, number> = {};
+    for (const t of TEMPLATES) counts[t.category] = (counts[t.category] ?? 0) + 1;
+    expect(counts).toEqual(EXPECTED_COUNTS);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(76);
+  });
+
+  it("10 kategori tampil dengan label Indonesia", () => {
+    const cats = listCategories();
+    expect(cats.map((c) => c.id)).toEqual(Object.keys(EXPECTED_COUNTS));
+    for (const c of cats) expect(c.label.length).toBeGreaterThan(1);
+  });
+
+  it("semua id template dari TEMPLATES.md tersedia", () => {
+    // Background grid memakai id "background-grid" agar tidak bentrok dengan kolase "grid".
+    expect(REQUIRED_IDS).toHaveLength(76);
+    const ids = new Set(TEMPLATES.map((t) => t.id));
+    for (const id of REQUIRED_IDS) {
+      expect(ids.has(id), `template ${id} ada`).toBe(true);
+    }
+    expect(getTemplate("background-grid")).toBeDefined();
+    expect(getTemplate("grid")?.category).toBe("collage");
+    expect(getTemplate("tidak-ada")).toBeUndefined();
+  });
+
+  it("setiap template punya identitas lengkap", () => {
+    for (const t of TEMPLATES) {
+      expect(t.name.length, `${t.id} name`).toBeGreaterThan(1);
+      expect(t.description.length, `${t.id} description`).toBeGreaterThan(8);
+      expect(t.categoryLabel.length, `${t.id} categoryLabel`).toBeGreaterThan(1);
+      expect(typeof t.render, `${t.id} render`).toBe("function");
+      expect(typeof t.getDuration, `${t.id} getDuration`).toBe("function");
+    }
+  });
+
+  it("setiap template mewarisi seluruh parameter umum dari BASE_SCHEMA", () => {
+    const baseKeys = BASE_SCHEMA.map((f) => f.key);
+    for (const t of TEMPLATES) {
+      const keys = new Set(t.schema.map((f) => f.key));
+      for (const k of baseKeys) expect(keys.has(k), `${t.id} punya field ${k}`).toBe(true);
+      // Tidak ada key ganda dalam satu schema.
+      expect(keys.size, `${t.id} key unik`).toBe(t.schema.length);
+    }
+  });
+
+  it("setiap template punya default untuk semua field non-effects", () => {
+    for (const t of TEMPLATES) {
+      for (const f of t.schema) {
+        if (f.type === "effects") continue;
+        expect(Object.prototype.hasOwnProperty.call(t.defaults, f.key), `${t.id}.${f.key}`).toBe(true);
+      }
+      // Base defaults lengkap.
+      for (const k of baseKeysOf()) {
+        expect(Object.prototype.hasOwnProperty.call(t.defaults, k), `${t.id} default ${k}`).toBe(true);
+      }
+    }
+  });
+
+  it("setiap template mendukung 3 preset gaya: Light, Dark, Glass", () => {
+    for (const t of TEMPLATES) {
+      const style = t.schema.find((f) => f.key === "style");
+      expect(style?.type, `${t.id} style select`).toBe("select");
+      expect((style?.options ?? []).map((o) => o.value)).toEqual(["light", "dark", "glass"]);
+      expect((style?.options ?? []).map((o) => o.label)).toEqual(["Light", "Dark", "Glass"]);
+      expect(typeof t.defaults.style, `${t.id} default style`).toBe("string");
+    }
+  });
+
+  it("setiap template punya durasi default yang wajar dan getDuration deterministik", () => {
+    for (const t of TEMPLATES) {
+      const d1 = t.getDuration(t.defaults);
+      const d2 = t.getDuration({ ...t.defaults });
+      expect(Number.isFinite(d1), `${t.id} durasi finite`).toBe(true);
+      expect(d1, `${t.id} durasi`).toBeGreaterThanOrEqual(0.5);
+      expect(d1, `${t.id} durasi maks`).toBeLessThanOrEqual(20);
+      expect(d2, `${t.id} getDuration deterministik`).toBe(d1);
+    }
+  });
+
+  it("field durasi slider ada di semua template", () => {
+    for (const t of TEMPLATES) {
+      const field = t.schema.find((f) => f.key === "duration");
+      expect(field?.type, `${t.id} duration`).toBe("slider");
+      expect(field?.min).toBe(0.5);
+      expect(field?.max).toBe(20);
+    }
+  });
+
+  it("pilihan select hanya berisi opsi yang valid", () => {
+    const valid: Record<string, string[]> = {
+      enter: ENTER_EXIT.map((o) => o.value),
+      exit: ENTER_EXIT.map((o) => o.value),
+      style: ["light", "dark", "glass"],
+      ratio: Object.keys(RATIOS),
+      fps: ["30", "60"],
+    };
+    for (const t of TEMPLATES) {
+      for (const f of t.schema) {
+        if (f.type !== "select") continue;
+        expect(f.options && f.options.length > 0, `${t.id}.${f.key} punya opsi`).toBe(true);
+        for (const o of f.options ?? []) expect(o.label.length, `${t.id}.${f.key} label`).toBeGreaterThan(0);
+        if (valid[f.key]) {
+          const values = (f.options ?? []).map((o) => o.value);
+          for (const v of values) expect(valid[f.key], `${t.id}.${f.key}=${v}`).toContain(v);
+          if (t.ratios && f.key === "ratio") {
+            for (const v of values) expect(t.ratios, `${t.id} rasio ${v}`).toContain(v);
+          }
+        }
+      }
+    }
+  });
+
+  it("hanya carousel-feed yang berekspor feed dengan rasio 4:5 dan 1:1", () => {
+    const feeds = TEMPLATES.filter((t) => t.exportKind === "feed");
+    expect(feeds.map((t) => t.id)).toEqual(["carousel-feed"]);
+    expect(feeds[0].ratios).toEqual(["4:5", "1:1"]);
+    for (const t of TEMPLATES) {
+      if (t.exportKind !== "feed") expect(t.ratios, `${t.id} rasio`).toBeUndefined();
+    }
+  });
+
+  it("semua effect dari TEMPLATES.md terdaftar", () => {
+    expect(TEXT_EFFECTS.map((e) => e.value)).toEqual(["typewriter", "stagger", "glitch", "gradient-sweep"]);
+    expect(LOOK_EFFECTS.map((e) => e.value)).toEqual(["glass", "glow", "shadow", "grain", "vignette", "motion-blur"]);
+    expect(OVERLAY_EFFECTS.map((e) => e.value)).toEqual(["confetti", "light-sweep", "sparkle"]);
+    expect(PHOTO_TRANSITION_OPTIONS.map((e) => e.value)).toEqual(["crossfade", "zoom", "push", "page-curl"]);
+    expect(ENTER_EXIT.map((e) => e.value)).toEqual([
+      "none",
+      "fade",
+      "slide-up",
+      "slide-down",
+      "slide-left",
+      "slide-right",
+      "scale",
+      "pop",
+      "blur",
+      "wipe",
+      "mask-reveal",
+      "flip-3d",
+    ]);
+  });
+
+  it("engine memakai font Inter untuk canvas", () => {
+    expect(FONT).toContain("Inter Variable");
+  });
+});
+
+function baseKeysOf(): string[] {
+  return BASE_SCHEMA.map((f) => f.key);
+}
