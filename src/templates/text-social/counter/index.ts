@@ -4,7 +4,8 @@ import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
-import { tsFormatInt } from "../../_shared/textsocial-ui";
+import { counterSlots, counterValueAt } from "../../_shared/counter-motion";
+import { counterDigitWidth, counterNumberWidth, drawCounterNumber } from "../../_shared/counter-ui";
 
 export const counter: TemplateDef = defineTemplate({
   id: "counter",
@@ -115,7 +116,7 @@ export const counter: TemplateDef = defineTemplate({
 
     // Label
     const labelSize = Math.max(18 * u, Math.min(cardW * 0.036, 34 * u)) * fs;
-    const numberSize = Math.max(56 * u, Math.min(cardW * 0.145, cardH * 0.36, 200 * u)) * fs;
+    let numberSize = Math.max(56 * u, Math.min(cardW * 0.145, cardH * 0.36, 200 * u)) * fs;
     const labelY = cy - numberSize * 0.62;
     if (label) {
       drawText(ctx, label.toUpperCase(), cx, labelY, {
@@ -128,100 +129,58 @@ export const counter: TemplateDef = defineTemplate({
       });
     }
 
-    // Count progress
-    const dur = Math.max(0.5, Math.min(avail * 0.72, 2.6 / speed));
-    const rawP = clamp01((local - 0.25) / dur);
-    const eased = ease("expo-out", rawP);
-    const value = from + (to - from) * eased;
-    const targetText = tsFormatInt(to, separator);
-    const prefixW = prefix ? measureWidth(ctx, prefix, numberSize, 700) : 0;
-    const suffixW = suffix ? measureWidth(ctx, suffix, numberSize, 700) : 0;
-    const digitW = numberSize * 0.6;
-    const sepW = numberSize * 0.3;
-    const chars = targetText.split("");
-    const totalNumW = chars.reduce((acc, ch) => acc + (ch === "." ? sepW : digitW), 0);
-    const gap = numberSize * 0.08;
-    const startX = cx - (prefixW + (prefix ? gap : 0) + totalNumW + (suffix ? gap : 0) + suffixW) / 2;
-    const baseY = cy + numberSize * 0.2;
+    // Count progress: integer values, smooth ease-out, lands exactly on the requested number.
+    const dur = Math.max(0.6, Math.min(Math.max(0.4, avail - 0.24), 2.8 / speed));
+    const rawP = clamp01((local - 0.2) / dur);
+    const value = counterValueAt(Math.round(from), Math.round(to), ease("ease-out", rawP));
+    const fromR = Math.round(from);
+    const toR = Math.round(to);
+    const slots = counterSlots(Math.max(Math.abs(fromR), Math.abs(toR)), separator);
+    const weight = 700;
+    const baseDigitW = counterDigitWidth(ctx, numberSize, weight);
+    const baseSepW = baseDigitW * 0.48;
+    const baseNumW = counterNumberWidth(slots, baseDigitW, baseSepW);
+    const baseAuxSize = numberSize * 0.58;
+    const basePrefixW = prefix ? measureWidth(ctx, prefix, baseAuxSize, weight) : 0;
+    const baseSuffixW = suffix ? measureWidth(ctx, suffix, baseAuxSize, weight) : 0;
+    const baseGap = numberSize * 0.1;
+    const baseTotalW =
+      basePrefixW + (prefix ? baseGap : 0) + baseNumW + (suffix ? baseGap : 0) + baseSuffixW;
+    const fit = Math.min(1, (cardW * 0.84) / Math.max(1, baseTotalW));
+    numberSize *= fit;
+    const digitW = baseDigitW * fit;
+    const sepW = baseSepW * fit;
+    const numW = baseNumW * fit;
+    const auxSize = baseAuxSize * fit;
+    const prefixW = basePrefixW * fit;
+    const gap = baseGap * fit;
+    const totalW = baseTotalW * fit;
+    const startX = cx - totalW / 2;
+    const numberCx = startX + prefixW + (prefix ? gap : 0) + numW / 2;
+    const numberCy = cy + numberSize * 0.06;
 
-    // Prefix / suffix fade in with the card
     if (prefix) {
-      drawText(ctx, prefix, startX, baseY, {
-        size: numberSize * 0.62,
-        weight: 700,
-        color: muted,
-        baseline: "alphabetic",
-      });
+      drawText(ctx, prefix, startX, numberCy, { size: auxSize, weight, color: muted, baseline: "middle" });
     }
     if (suffix) {
-      drawText(ctx, suffix, startX + prefixW + (prefix ? gap : 0) + totalNumW + gap, baseY, {
-        size: numberSize * 0.62,
-        weight: 700,
+      drawText(ctx, suffix, startX + prefixW + (prefix ? gap : 0) + numW + gap, numberCy, {
+        size: auxSize,
+        weight,
         color: accent,
-        baseline: "alphabetic",
+        baseline: "middle",
       });
     }
-
-    // Odometer digits
-    const digitsRight = chars.filter((ch) => ch !== ".");
-    const places = digitsRight.length;
-    let x = startX + prefixW + (prefix ? gap : 0);
-    const cellH = numberSize * 1.02;
-    const goingUp = to >= from;
-    let placeIndex = places - 1;
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (const ch of chars) {
-      if (ch === ".") {
-        drawText(ctx, ".", x + sepW * 0.5, baseY - numberSize * 0.02, {
-          size: numberSize,
-          weight: 700,
-          color: muted,
-          align: "center",
-          baseline: "alphabetic",
-        });
-        x += sepW;
-        continue;
-      }
-      const place = Math.pow(10, placeIndex);
-      placeIndex -= 1;
-      const scaled = Math.abs(value) / place;
-      const dir = goingUp === value >= from ? 1 : -1;
-      const whole = Math.floor(scaled + 1e-9);
-      const fracRaw = scaled - Math.floor(scaled);
-      // Roll only while animating; settle exactly on the final digit at the end.
-      const animating = rawP < 1;
-      const shifted = animating ? (dir > 0 ? scaled : scaled) : Math.round(scaled);
-      const cur = ((Math.floor(shifted) % 10) + 10) % 10;
-      const frac = animating ? (dir > 0 ? shifted - Math.floor(shifted) : 1 - (shifted - Math.floor(shifted))) : 0;
-      const next = (cur + (dir > 0 ? 1 : 9)) % 10;
-      const prev = (cur + (dir > 0 ? 9 : 1)) % 10;
-      void whole;
-      void prev;
-      const cellX = x + digitW / 2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - 2, baseY - cellH * 0.56, digitW + 4, cellH * 1.06);
-      ctx.clip();
-      const rollDir = rawP >= 1 ? 0 : goingUp ? 1 : -1;
-      const fade = 1 - Math.min(0.55, Math.max(0, frac - 0.5) * 1.1);
-      const yCur = baseY - cellH * 0.03 - frac * rollDir * cellH;
-      const yNext = yCur + rollDir * cellH;
-      const colorTop = rawP >= 1 ? primary : withAlpha(primary.startsWith("#") ? primary : "#ffffff", 1);
-      ctx.font = `700 ${numberSize}px "Inter Variable", Inter, sans-serif`;
-      ctx.fillStyle = colorTop;
-      ctx.globalAlpha *= rawP >= 1 ? 1 : fade;
-      ctx.fillText(String(cur), cellX, yCur);
-      if (rawP < 1 && frac > 0.001) {
-        ctx.globalAlpha /= fade;
-        ctx.globalAlpha *= 1 - fade + 0.42;
-        ctx.fillText(String(rawP >= 1 ? cur : next), cellX, yNext);
-      }
-      ctx.restore();
-      x += digitW;
-    }
-    ctx.restore();
+    drawCounterNumber(ctx, {
+      slots,
+      value,
+      cx: numberCx,
+      cy: numberCy,
+      size: numberSize,
+      digitW,
+      sepW,
+      direction: toR >= fromR ? 1 : -1,
+      style: { color: primary, separatorColor: muted, weight },
+    });
 
     // Accent underline growing after the label
     const lineP = ease("expo-out", clamp01((local - 0.2) / 0.6));

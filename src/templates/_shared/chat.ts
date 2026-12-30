@@ -18,7 +18,7 @@ import { clamp01, ease, segment } from "../../engine/easing";
 import { drawPlatformIcon, type PlatformId } from "../../engine/icons";
 import { num, str } from "../../engine/schema";
 import { springProgress } from "../../engine/spring";
-import { contentTiming, type ContentTiming } from "../../engine/timing";
+import { contentTiming } from "../../engine/timing";
 import type { RenderContext, Theme } from "../../engine/types";
 
 export interface ChatMessage {
@@ -73,18 +73,58 @@ interface BubbleLayout {
   lines: string[];
   textH: number;
   photoH: number;
+  metaRowH: number;
   w: number;
   h: number;
+}
+
+export interface ChatBubbleBoxInput {
+  lines: number;
+  lineH: number;
+  fontSize: number;
+  contentW: number;
+  photoH?: number;
+  /** Total width of the WhatsApp meta row (time + checks); 0 when the bubble has no meta. */
+  metaW?: number;
+  metaSize?: number;
+  maxBubbleW: number;
+}
+
+export interface ChatBubbleBox {
+  padX: number;
+  padY: number;
+  metaRowH: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Bubble box arithmetic shared by the layout and regression tests.
+ * A bubble with a meta row reserves a dedicated row under the text/photo, so the
+ * time and checks can never land on top of the message content.
+ */
+export function chatBubbleBox(i: ChatBubbleBoxInput): ChatBubbleBox {
+  const padX = i.fontSize * 0.62;
+  const padY = i.fontSize * 0.42;
+  const metaW = i.metaW ?? 0;
+  const metaSize = i.metaSize ?? 0;
+  const metaRowH = metaW > 0 ? metaSize * 1.4 : 0;
+  const w = Math.min(i.maxBubbleW, Math.max(i.contentW + padX * 2, i.fontSize * 3.2, metaW + padX * 2));
+  const h = padY * 2 + (i.photoH ?? 0) + i.lines * i.lineH + metaRowH;
+  return { padX, padY, metaRowH, w, h };
 }
 
 function measureBubble(
   ctx: CanvasRenderingContext2D,
   msg: ChatMessage,
+  maxBubbleW: number,
   maxTextW: number,
   fontSize: number,
   lineH: number,
   photoW: number,
   photoH: number,
+  metaW: number,
+  metaSize: number,
 ): BubbleLayout {
   const lines = msg.text ? wrap(ctx, msg.text, maxTextW, fontSize) : [];
   let maxLineW = 0;
@@ -93,15 +133,24 @@ function measureBubble(
   for (const l of lines) maxLineW = Math.max(maxLineW, ctx.measureText(l).width);
   ctx.restore();
   const contentW = msg.photo ? Math.max(maxLineW, photoW) : maxLineW;
-  const padX = fontSize * 0.62;
-  const padY = fontSize * 0.42;
   const photoHTotal = msg.photo ? photoH + (msg.text ? fontSize * 0.4 : 0) : 0;
+  const box = chatBubbleBox({
+    lines: lines.length,
+    lineH,
+    fontSize,
+    contentW,
+    photoH: photoHTotal,
+    metaW,
+    metaSize,
+    maxBubbleW,
+  });
   return {
     lines,
     textH: lines.length * lineH,
     photoH: photoHTotal,
-    w: Math.min(maxTextW + padX * 2, Math.max(contentW + padX * 2, fontSize * 3.2)),
-    h: padY * 2 + photoHTotal + lines.length * lineH,
+    metaRowH: box.metaRowH,
+    w: box.w,
+    h: box.h,
   };
 }
 
@@ -404,7 +453,28 @@ export function renderChatScene(p: ChatSceneProps): void {
   const lineH = font * 1.26;
   const padX = font * 0.62;
   const padY = font * 0.42;
-  const layouts = msgs.map((m) => measureBubble(ctx, m, maxBubbleW - padX * 2, font, lineH, photoW, photoH));
+  const metaSize = small * 0.9;
+  const metaTextFor = (m: ChatMessage, isMe: boolean): string =>
+    variant === "whatsapp" ? m.time || (isMe ? "09:41" : "") : "";
+  const metaWFor = (m: ChatMessage, isMe: boolean): number => {
+    const meta = metaTextFor(m, isMe);
+    if (!meta) return 0;
+    return measure(ctx, meta, metaSize, 500) + (isMe && p.showChecks ? metaSize * 1.55 : 0);
+  };
+  const layouts = msgs.map((m) =>
+    measureBubble(
+      ctx,
+      m,
+      maxBubbleW,
+      maxBubbleW - padX * 2,
+      font,
+      lineH,
+      photoW,
+      photoH,
+      metaWFor(m, m.from === "me"),
+      metaSize,
+    ),
+  );
   const bubbleGap = font * 0.34;
   const tops: number[] = [];
   const bottoms: number[] = [];
@@ -417,8 +487,6 @@ export function renderChatScene(p: ChatSceneProps): void {
     bottoms.push(yAcc + layouts[i].h);
     yAcc += layouts[i].h;
   }
-  const contentH = yAcc + font * 0.6;
-
   // Scroll target as each message lands
   const scrollTargetFor = (count: number): number => {
     if (count <= 0) return 0;
@@ -526,21 +594,23 @@ export function renderChatScene(p: ChatSceneProps): void {
     for (let l = 0; l < lay.lines.length; l++) {
       ctx.fillText(lay.lines[l], bx + padX, textTop + l * lineH);
     }
-    // time + checks inside bubble
-    const metaSize = small * 0.9;
-    const meta = m.time || (variant === "whatsapp" && isMe ? "09:41" : "");
+    // time + checks on their own reserved row at the bottom-right of the bubble
+    const meta = metaTextFor(m, isMe);
     if (variant === "whatsapp" && meta) {
-      const metaW = measure(ctx, meta, metaSize, 500) + (isMe && p.showChecks ? metaSize * 1.55 : 0) + font * 0.5;
-      const mx = bx + lay.w - metaW + font * 0.3;
-      const my = by + lay.h - metaSize * 0.85;
+      const metaTextW = measure(ctx, meta, metaSize, 500);
+      const totalMetaW = metaTextW + (isMe && p.showChecks ? metaSize * 1.55 : 0);
+      const rowTop = by + lay.h - padY - lay.metaRowH;
+      const my = rowTop + lay.metaRowH * 0.78;
+      const mx = bx + lay.w - padX - totalMetaW;
+      ctx.save();
       ctx.globalAlpha *= 0.72;
       drawText(ctx, meta, mx, my, { size: metaSize, weight: 500, color: fg, baseline: "alphabetic" });
-      ctx.globalAlpha /= 0.72;
+      ctx.restore();
       if (isMe && p.showChecks) {
         const seenAt = enterAt[Math.min(n - 1, i + 1)] + 0.35;
         const read = local >= seenAt;
         const checkColor = read ? "#53bdeb" : withAlpha(fg, 0.72);
-        drawDoubleCheck(ctx, mx + measure(ctx, meta, metaSize, 500) + metaSize * 0.9, my - metaSize * 0.25, metaSize * 0.85, checkColor, 1.8 * u);
+        drawDoubleCheck(ctx, mx + metaTextW + metaSize * 0.78, my - metaSize * 0.28, metaSize * 0.85, checkColor, 1.8 * u);
       }
     }
     // reaction badge

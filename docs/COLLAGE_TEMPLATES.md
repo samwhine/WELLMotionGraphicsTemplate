@@ -1,7 +1,7 @@
 # Template Kolase Foto (12 template baru)
 
 Dokumen ini mencatat 12 template kolase yang ditambahkan di kategori `collage` (label "Foto: kolase").
-Dengan tambahan ini kategori `collage` berisi 20 template dan total registry menjadi 76 template.
+Dengan tambahan ini kategori `collage` berisi 20 template; total registry saat itu menjadi 76 template (kini 92 setelah batch berikutnya).
 Semua template memakai `photoFields(...)` dari `src/templates/_shared/collage-layout.ts` sehingga
 mendukung unggah multi-foto, drag-drop, replace per foto, urutkan ulang, zoom/pan, transisi foto,
 Ken Burns, jarak, radius, dan jeda antar foto dengan perilaku yang sama seperti template kolase lama.
@@ -69,7 +69,7 @@ Di Windows stiker ✨ tampil berwarna; di platform tanpa font emoji berwarna, em
   caption tiap polaroid tidak tertutup kartu lain dan semua kartu muat di bidang untuk 16:9, 1:1, 4:5,
   dan 9:16 dengan 2–6 foto.
 - `tests/unit/collage.test.ts`, `registry.test.ts`, `determinism.test.ts`: batas jumlah foto, jumlah
-  registry (76 template, 20 kolase), validasi registry, dan determinisme render.
+  registry (saat itu 76 template, 20 kolase; kini 92), validasi registry, dan determinisme render.
 - `tests/e2e/templates.spec.ts`: ke-12 template dibuka, parameter diubah, screenshot awal/tengah/akhir,
   dan export PNG diperiksa.
 - `tests/e2e/collage-upload.spec.ts`: unggah multi-foto, drag-drop, urutkan ulang, replace, zoom/pan,

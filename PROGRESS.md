@@ -4,17 +4,28 @@ Status project WELLMotionGraphicsTemplate. Diperbarui koordinator di akhir penge
 Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **belum terverifikasi** di bagian akhir.
 
 ## Ringkasan verifikasi akhir (dijalankan dari folder `SOURCE CODE/`, 30 Des 2026)
-- `npm run lint` → exit 0 (16 warning `no-unused-vars` lama, 0 error; tidak ada warning baru di file template kolase baru)
+- `npm run lint` → exit 0 (13 warning `no-unused-vars` lama di file non-batch, 0 error; tidak ada warning di template/helper baru)
 - `npm run typecheck` → exit 0
-- `npm test` → 10 file, 168 test lulus
+- `npm test` → 12 file, 186 test lulus (168 test sesi kolase + 5 test `chat.test.ts` + 13 test `counter-motion.test.ts`)
 - `npm run build` → exit 0 (static export ke `out/`, route `/`, `/studio`, `/check`, `/icon.png`, `/_not-found`)
-- `npm run test:e2e` (Chromium Playwright, 2 worker, server `127.0.0.1:4871`) → **94 lulus, 0 gagal, 0 flaky** (77 test template termasuk cek registry, 6 galeri & editor, 4 export, 3 Studio, 2 `/check`, 2 unggah kolase)
-- Audit integritas kode (30 Des 2026): 170 file dicek (162 TS/TSX di-parse dengan TypeScript API), 0 masalah; semua file berakhir newline, tanpa U+FFFD, tidak ada file kosong/terpotong.
-- Registry: 76 template, 10 kategori, 20 kolase, `validateRegistry()` = `[]`.
-- Screenshot QA visual: 76 template × 3 fase (228 file di `test-results/screenshots/`); 12 template kolase baru diperiksa lewat contact sheet start/mid/end + beberapa frame penuh (`scrapbook`, `card-stack`, `split-duo`, `slide-left-upload`). Fase awal = frame t=0 (latar saja untuk template beranimasi masuk), fase tengah & akhir menampilkan konten. Tidak ada teks terpotong/tumpang tindih.
+- `npm run test:e2e` (Chromium Playwright, 2 worker, server `127.0.0.1:4871`) → **110 lulus, 0 gagal, 0 flaky** (93 test template termasuk cek registry, 6 galeri & editor, 4 export, 3 Studio, 2 `/check`, 2 unggah kolase)
+- Audit integritas kode sesi kolase (30 Des 2026): 170 file dicek (162 TS/TSX di-parse dengan TypeScript API), 0 masalah; semua file berakhir newline, tanpa U+FFFD, tidak ada file kosong/terpotong.
+- Registry: 92 template, 10 kategori, 20 kolase, `validateRegistry()` = `[]`.
+- Screenshot QA visual: 92 template × 3 fase (276 file di `test-results/screenshots/`); 16 template baru + 2 template yang diperbaiki (`counter`, `whatsapp-style`) diperiksa lewat contact sheet start/mid/end + frame penuh, ditambah frame zoom pra-cut `match-cut-news`/`match-cut-book` dan beberapa frame waktu `counter`/`green-counter`/`yt-like-counter`/`x-repost`. Fase awal = frame t=0 (latar saja untuk template beranimasi masuk), fase tengah & akhir menampilkan konten. Dua hal yang tampak "terpotong" adalah disengaja: digit odometer yang sedang bergulir terklip rapi di jendela roda (frame akhir selalu angka utuh), dan pil label live `ticker-tape` menempel solid di atas strip. Selain itu tidak ada teks terpotong/tumpang tindih.
 - Lokasi: seluruh aplikasi di subfolder `SOURCE CODE/` (lihat bagian "Lokasi & repo"). Root workspace hanya menyimpan brief asli (`AGENTS.md`, `BAHAN.md`, `PRD.md`, `STUDIO.md`, `TEMPLATES.md`, `SKILL-WORKFLOW.md`), `.opencode/`, `logo.png`, `favicon.png`, dan `.gitignore` root.
 
-## Pekerjaan terbaru (29–30 Des 2026): 12 template kolase, branding WELL, UI Glisse
+## Pekerjaan terbaru (30 Des 2026): 16 template baru, fix hitung counter, fix waktu WhatsApp
+- [x] **Bug waktu chat WhatsApp** (`src/templates/_shared/chat.ts`): waktu + centang menimpa teks/emoji/foto karena tidak ada baris yang dipesan. Ditambahkan fungsi murni `chatBubbleBox` (kotak gelembung + baris meta + lebar minimum) dan `measureBubble` menerima `metaW`/`metaSize`; meta digambar di baris yang sudah dipesan. Hanya `variant === "whatsapp"` yang berubah. Regression test: `tests/unit/chat.test.ts` (5 test).
+- [x] **Bug hitung `text-social/counter`**: `Math.round` per digit saat diam membuat angka salah (`12480` → `12·580`, `1999` → `2.000`), pemisah ribuan salah posisi, dan snap di akhir membuat lompatan. Ditulis ulang memakai `_shared/counter-motion.ts` (`counterSlots`, `counterValueAt`, `counterDigit` roda odometer mekanis) + `_shared/counter-ui.ts` (`drawCounterNumber`), easing `ease-out`, lebar auto-fit, jendela roda setinggi ±1.02× font; angka mendarat tepat di target. Regression test: `tests/unit/counter-motion.test.ts` (13 test).
+- [x] **Green screen counter** (2 template): `text-social/green-counter` (polos: angka putih outline hijau tua, label, prefix/suffix, garis aksen) dan `text-social/green-counter-pop` (sinar berputar, pil label kuning, confetti, pantulan). Latar `bg: "solid"` `#00B140` default, field `chroma` (default `#00B140`) mengganti warna; `_shared/green-counter.ts` (`paintGreenScreen`, `greenChroma`, `layoutGreenNumber`, `outlinedLabel`). Latar selalu solid penuh kecuali `bg` diset `transparent`.
+- [x] **Match cut koran & buku** (2 template): `title/match-cut-news` dan `title/match-cut-book` memakai `_shared/match-cut.ts` (`layoutPhrase`, `fitPhrase`, `drawPhrase`, `cutSettle`). Halaman koran/buku digambar langsung, kamera zoom ke frasa `highlight` yang ditandai, lalu hard cut (`cutAt = max(0.5, min(avail*0.5, 2.1))`) ke teks layar penuh. Semua kata bisa diubah lewat field.
+- [x] **12 template campuran**: `title/chapter-card`, `title/question-reveal`, `title/promo-flash`, `notification/toast-alert`, `notification/follower-alert`, `notification/order-ticket`, `social/ig-story-share`, `social/yt-like-counter`, `social/x-repost`, `text-social/dynamic-caption`, `text-social/ticker-tape`, `chart/area-chart`. Detail ada di `docs/NEW_TEMPLATES_92.md`.
+- [x] **Kategori & registry**: `title` 5→10, `notification` 4→7, `social` 22→25, `text-social` 4→8, `chart` 5→6; total 76→**92 template**. `carousel-feed` tetap satu-satunya `exportKind: "feed"` dengan rasio `["4:5","1:1"]`.
+- [x] **Test**: `tests/unit/chat.test.ts` (+5), `tests/unit/counter-motion.test.ts` (+13), `registry.test.ts` (92 total, kategori & `REQUIRED_IDS`), `determinism.test.ts` (92), `templates.spec.ts`/`gallery-editor.spec.ts`/`check.spec.ts` (76→92). Total unit 186 test/12 file; E2E 110 lulus.
+- Keputusan: odometer memakai roda digit mekanis penuh (semua tempat bergulir saat carry) karena paling "mulus" dan angka selalu konsisten; `x-repost` memakai rasio 1.12, `yt-like-counter` 1.18; `ig-story-share` 9:16; `green-counter` memaksa latar solid meski tema diganti agar siap di-key.
+- Catatan/batasan: export alpha (`forceTransparent`) untuk template green screen masih mendapat lapisan hijau bila `params.bg` bukan `transparent` (RenderContext belum punya flag transparan); `docs/NEW_TEMPLATES_92.md` mencatat detailnya.
+
+## Pekerjaan sebelumnya (29–30 Des 2026): 12 template kolase, branding WELL, UI Glisse
 - [x] 12 template kolase baru di kategori `collage` (label "Foto: kolase"): `slide-left`, `slide-right`, `slide-up`, `slide-down`, `card-stack`, `flip-deck`, `photo-tunnel`, `split-duo`, `triptych`, `orbit-ring`, `editorial-collage`, `scrapbook`. Kategori `collage` kini 20 template, total registry 76.
 - [x] Empat template slide dibuat dari satu pabrik kode `_shared/collage-slide.ts` (satu kartu galeri per arah); field foto bersama memakai `photoFields`/`photoBaseDefaults` yang sudah ada.
 - [x] Helper murni deterministik di `_shared/collage-motion.ts` (`trackStep`, `loopStep`, `wrapIndex`, `slideOffset`, `flipAngle`, `flipScaleX`, `tunnelScale`, `tunnelAlpha`, `tunnelItems`, `splitDuoGeometry`, `duoState`, `orbitPlacements`, `editorialLayout`, `scrapbookPlacements`, `scrapbookMetrics`). Detail di `docs/COLLAGE_TEMPLATES.md`.
@@ -76,24 +87,31 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] Overlay: `confetti`, `light-sweep`, `sparkle`
 - [x] Transisi foto: `crossfade`, `zoom`, `push`, `page-curl`
 
-## Template (76/76) — semua lulus E2E buka → ubah parameter → screenshot 3 fase → export PNG
+## Template (92/92) — semua lulus E2E buka → ubah parameter → screenshot 3 fase → export PNG
 
 ### Chat (3/3)
 - [x] `chat/dm-sosmed` (DM sosmed)
 - [x] `chat/imessage-style` (iMessage-style)
 - [x] `chat/whatsapp-style` (WhatsApp-style)
 
-### Notifikasi (4/4)
+### Notifikasi (7/7)
 - [x] `notification/banner`
 - [x] `notification/bertumpuk`
 - [x] `notification/incoming-call`
 - [x] `notification/now-playing`
+- [x] `notification/toast-alert` (toast bawah ala Android, bilah hitung mundur, tombol aksi)
+- [x] `notification/follower-alert` (kartu turun dari atas, avatar + lencana plus, tombol ikuti balik)
+- [x] `notification/order-ticket` (tiket perforasi, nomor pesanan, total, pil status)
 
-### Teks & sosmed (4/4)
+### Teks & sosmed (8/8)
 - [x] `text-social/lower-third`
 - [x] `text-social/text-reveal`
 - [x] `text-social/follow-subscribe`
-- [x] `text-social/counter`
+- [x] `text-social/counter` (diperbaiki: odometer mulus, angka & pemisah benar, mendarat tepat di target)
+- [x] `text-social/green-counter` (green screen polos, chroma `#00B140`, `from`/`to`/`prefix`/`suffix`/`separator`/`speed`/`chroma`)
+- [x] `text-social/green-counter-pop` (green screen + sinar, pil kuning, confetti)
+- [x] `text-social/dynamic-caption` (chip kata muncul satu per satu, sorot kata aktif + kata kunci, bilah progres)
+- [x] `text-social/ticker-tape` (1–4 strip berjalan miring dua arah, label live berdenyut)
 
 ### Foto: kolase + carousel (20/20)
 - [x] `collage/grid` (grid rapi 1-9)
@@ -117,9 +135,10 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] `collage/editorial-collage` (3-5; foto besar + 2-4 kartu kecil miring; `subtitle`, `tilt`)
 - [x] `collage/scrapbook` (2-6; polaroid + selotip + caption + stiker emoji; tabel lanskap dan susunan baris untuk potret/persegi)
 
-### Chart (5/5)
+### Chart (6/6)
 - [x] `chart/bar-chart`
 - [x] `chart/line-chart`
+- [x] `chart/area-chart` (area gradient, scan line, titik data memantul, pil puncak)
 - [x] `chart/donut-chart`
 - [x] `chart/candlestick-chart`
 - [x] `chart/progress-ring`
@@ -130,12 +149,17 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] `mockup/browser-mockup`
 - [x] `mockup/card-3d`
 
-### Judul (5/5)
+### Judul (10/10)
 - [x] `title/kinetic-typography`
 - [x] `title/quote-card`
 - [x] `title/countdown`
 - [x] `title/year-change`
 - [x] `title/end-credits`
+- [x] `title/chapter-card` (nomor bayangan, reveal bermask, label bab, garis aksen)
+- [x] `title/question-reveal` (pilihan A–D, jawaban benar disapu aksen + centang)
+- [x] `title/promo-flash` (pita miring, nilai diskon memantul, kupon putus-putus)
+- [x] `title/match-cut-news` (halaman koran → zoom kata highlight → match cut teks layar penuh)
+- [x] `title/match-cut-book` (halaman buku serif → zoom kata highlight → match cut teks layar penuh)
 
 ### Tutorial (4/4)
 - [x] `tutorial/callout`
@@ -150,11 +174,12 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] `background/aurora`
 - [x] `background/particles`
 
-### Sosmed (22/22)
+### Sosmed (25/25)
 - [x] `social/ig-profile-card`
 - [x] `social/ig-follow`
 - [x] `social/ig-comment`
 - [x] `social/ig-story`
+- [x] `social/ig-story-share` (story 9:16, foto, stiker repost, pil mention, kolom balasan)
 - [x] `social/ig-post-popup`
 - [x] `social/ig-dm`
 - [x] `social/ios-chat`
@@ -164,9 +189,11 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] `social/yt-channel-card`
 - [x] `social/yt-comment`
 - [x] `social/yt-progress-chapter`
+- [x] `social/yt-like-counter` (pil Suka/Tidak suka/Bagikan, klik kursor, odometer)
 - [x] `social/x-post-card`
 - [x] `social/x-profile-card`
 - [x] `social/x-follow`
+- [x] `social/x-repost` (post X, klik repost berputar + chip +1, total repost odometer)
 - [x] `social/tiktok-comment`
 - [x] `social/tiktok-like-counter`
 - [x] `social/tiktok-caption`
@@ -204,14 +231,14 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - [x] Tombol "Tampilkan semua template" di keadaan kosong galeri memakai `Button` Glisse (`variant="filled"`, `size="md"`)
 
 ## Test
-- [x] Unit (168 test, 10 file): easing, spring, chart-utils, audio, layout kolase + batas jumlah foto, gerak/tata letak kolase baru (`collage-motion.test.ts`, 37 test termasuk uji caption scrapbook tidak tertutup), preset, timeline (termasuk batas 180 dtk), registry (14 test), determinisme render (76 template)
-- [x] E2E template: 76 template dibuka, parameter diubah, screenshot awal/tengah/akhir, export PNG diperiksa (hash berubah di fase tengah) + cek registry
-- [x] E2E galeri/editor: 76 template, kategori, pencarian, kosong; buka/kembali; ubah parameter, undo/redo, reset, Space, preset simpan/buka/error, preset lintas template; Buka di Studio; mobile tanpa overflow; logo WELL termuat dan favicon terpasang
+- [x] Unit (186 test, 12 file): easing, spring, chart-utils, audio, layout kolase + batas jumlah foto, gerak/tata letak kolase baru (`collage-motion.test.ts`, 37 test termasuk uji caption scrapbook tidak tertutup), preset, timeline (termasuk batas 180 dtk), registry (14 test, 92 total), determinisme render (92 template), `chat.test.ts` (5 test: kotak gelembung WhatsApp memesan baris meta), `counter-motion.test.ts` (13 test: slot digit, nilai target, roda odometer, 12480 → "12.480", 1999 → "1.999", naik/turun monoton, tanpa lompatan akhir)
+- [x] E2E template: 92 template dibuka, parameter diubah, screenshot awal/tengah/akhir, export PNG diperiksa (hash berubah di fase tengah) + cek registry
+- [x] E2E galeri/editor: 92 template, kategori, pencarian, kosong; buka/kembali; ubah parameter, undo/redo, reset, Space, preset simpan/buka/error, preset lintas template; Buka di Studio; mobile tanpa overflow; logo WELL termuat dan favicon terpasang
 - [x] E2E unggah kolase (`collage-upload.spec.ts`): `slide-left` menerima multi-upload 4→6, drag-drop, urutkan ulang, zoom/pan, replace per foto, export PNG 1920×1080 `well-slide-left.png`; `scrapbook` menolak foto ke-7 dan tetap bisa hapus
 - [x] E2E export nyata: ZIP PNG transparan, WebM VP9 alpha (decode + piksel kosong transparan), MP4 H.264 (verifikasi ffprobe/ffmpeg), JPG, unduh ulang; batal export; `carousel-feed` ZIP PNG & JPG semua slide + still slide aktif; batas 60 dtk
 - [x] E2E Studio: impor video+audio, template, teks, transform+keyframe, timeline, export MP4 ber-audio & ZIP PNG transparan (cek durasi/posisi/audio); teks saja → PNG & JPG; drag-drop gambar, tolak `.txt`, hapus aset
 - [x] E2E `/check`: diagnostik dan mobile
-- [x] QA visual awal/tengah/akhir 76 template (contact sheet) dan perbaikan temuan; 12 template kolase baru diperiksa ulang setelah perbaikan scrapbook/card-stack/split-duo
+- [x] QA visual awal/tengah/akhir 92 template (contact sheet) dan perbaikan temuan; 12 template kolase baru diperiksa ulang setelah perbaikan scrapbook/card-stack/split-duo; 16 template baru + `counter` + `whatsapp-style` diperiksa ulang lewat contact sheet + frame penuh + frame zoom pra-cut match cut
 
 ## Masalah yang ditemukan & perbaikan
 - Kebocoran save/restore canvas di beberapa template → `ctx.save()/restore()` diseimbangkan; audit render tidak menemukan underflow.
@@ -241,12 +268,19 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - `split-duo` frame akhir (t≈5.5 dtk) jatuh di tengah transisi panel kanan → `hold` default 0.95 → 1.05 dtk; `split-duo-end.png` kini menampilkan dua panel yang sudah tenang.
 - Header `/check` di 390×844 berisiko terpotong (logo + judul) → logo `h-5 sm:h-7`, judul `min-w-0 text-[13px] leading-tight sm:text-base`; label "/check · lokal" disembunyikan di mobile; diuji tanpa overflow.
 - Hitungan test E2E/unit yang masih 64/131/80 setelah penambahan 12 template → diperbarui ke 76/168/94; satu typo `ToHaveLength` di `registry.test.ts` diperbaiki (bukan melonggarkan test).
+- **Waktu + centang WhatsApp menimpa teks/emoji/foto**: gelembung `whatsapp` tidak memesan baris untuk metadata. Diperbaiki di `_shared/chat.ts` dengan `chatBubbleBox` (baris meta + lebar minimum) dan `measureBubble(metaW, metaSize)`; regression test `tests/unit/chat.test.ts` (5 test: baris meta di bawah teks, lebar minimum untuk jam + centang, bubble tanpa meta tetap ringkas, tinggi foto + teks + meta, lebar tidak melebihi maksimum).
+- **Penghitung tidak mulus/meleset** (`text-social/counter`): `Math.round` per tempat saat diam menghasilkan digit salah (`12480` → `12·580`, `1999` → `2.000`), pemisah ribuan bergeser, snap akhir melompat. Diperbaiki dengan `counter-motion.ts` + `counter-ui.ts` (slot tetap, pemisah tiap 3 dari kanan, nilai interpolasi target bulat, roda odometer mekanis, easing `ease-out`); regression test `tests/unit/counter-motion.test.ts` (13 test).
+- Odometer versi awal memakai jendela klip 1.3× font sehingga digit yang bergulir tampak melayang jauh dari garis dan terlihat membesar → jendela dirapatkan ke 1.02× font dan `pop`/warna digit masuk dihapus di `yt-like-counter`/`x-repost`; digit kini bergulir rapi di dalam baris.
+- `match-cut-news`: teks isi default masih berisi instruksi meta ("Tulis kalimat pendukung di sini…") yang ikut terlihat di halaman koran → diganti contoh berita biasa yang enak dibaca.
+- `ticker-tape`: label live sengaja dipasang sebagai pil solid di atas strip (gaya bug siaran); tidak dianggap tumpang tindih karena pil menutup penuh teks di belakangnya.
+- Hitungan test setelah penambahan 16 template → diperbarui ke 92/186/110 (registry, determinisme, `gallery-editor`, `check`, `templates.spec`).
 
 ## Artefak test
-- `test-results/screenshots/<id>-{start,mid,end}.png` (76 template, 228 file)
-- `test-results/exports/` (file export nyata: PNG/ZIP/WebM/MP4/JPG)
-- `test-results/studio/` (artefak E2E Studio)
-- Log E2E terakhir: `.tmp/e2e-full.log` (dibersihkan saat hygiene akhir; ringkasan: `94 passed (3.7m)`)
+- `test-results/screenshots/<id>-{start,mid,end}.png` (92 template, 276 file)
+- `test-results/exports/` (108 file: PNG tiap template, ZIP/WebM/MP4/JPG dari test export nyata)
+- `test-results/studio/` (6 file, artefak E2E Studio)
+- `contact-collage-new-{1,2}.png` (contact sheet sesi kolase)
+- Log E2E terakhir: `.tmp/e2e-full.log` (dibersihkan saat hygiene akhir; ringkasan: `110 passed (4.3m)`)
 
 ## Belum terverifikasi / batasan
 - **H.264 di browser tanpa encoder H.264** — di mesin ini Chromium bawaan Playwright berhasil encode MP4 H.264 (diverifikasi `ffprobe` → `codec_name=h264`, durasi 0.4–0.95 dtk, tanpa audio). Perilaku di browser yang tidak menyediakan encoder H.264 (opsi MP4 dinonaktifkan dengan alasan di dialog export) belum diuji langsung.
@@ -258,11 +292,15 @@ Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **be
 - **Emoji berwarna di platform tanpa font emoji sistem** — di Windows stiker scrapbook tampil berwarna; tampilan emoji di Linux headless/CI atau browser tanpa font emoji berwarna belum diuji (jatuh ke `Noto Color Emoji`).
 - **Tampilan favicon di tab bar browser nyata** — diverifikasi lewat `link[rel~="icon"]` → `/favicon.png` dan file PNG 512×512 transparan; tampilan tab bar / ikon home screen tidak bisa diperiksa dari Chromium headless.
 - **12 template kolase di rasio selain 16:9** — E2E template memakai rasio default 16:9; scrapbook sudah diuji visual di 1:1, 4:5, 9:16 dan gerak/tata letak 11 template lain diuji lewat helper murni, tetapi screenshot E2E 1:1/4:5/9:16 untuk 11 template itu belum diambil (sebagian perilakunya dicakup unit test helper murni).
+- **Green screen + export alpha (`forceTransparent`)** — `green-counter`/`green-counter-pop` melukis latar chroma penuh selama `params.bg` bukan `transparent`; export WebM alpha/ZIP PNG transparan untuk template ini tetap berisi lapisan hijau (belum ada flag transparan di `RenderContext`). Untuk keying pakai latar hijau; untuk alpha set `bg` ke transparan.
+- **Keying di software video (OBS/Premiere/CapCut)** — tidak diuji; yang diverifikasi hanya bahwa latar solid seragam `#00B140` (atau `chroma` pilihan) dan semua konten berada di depan.
+- **16 template baru di rasio selain default** — screenshot E2E diambil pada kanvas 16:9 (default tiap template); tata letak mengikuti `openScene`/`chartFrame` yang menyesuaikan tinggi, tetapi belum diperiksa satu per satu di 1:1, 4:5, 9:16, 21:9.
+- **Mid-roll odometer di screenshot** — digit yang sedang bergulir tampak terpotong rapi oleh jendela roda (disengaja, seperti odometer mekanis); frame akhir selalu angka target utuh.
 
 ## Server & port
 - Port terlarang tidak pernah dipakai: 3000, 5555, 8000, 8080, 8090, 8443, 9999.
-- Dev server memakai 4870 (tidak dijalankan pada sesi final 29–30 Des 2026).
-- E2E memakai 4871 (Playwright `webServer` start/stop sendiri per run, `reuseExistingServer: false`).
-- Pemeriksaan UI manual sesi sebelumnya memakai port sementara 4893 (PID 15108, sudah dihentikan dengan `taskkill /PID 15108 /T /F`); setelah penghentian port 4893 tidak LISTENING.
-- Verifikasi akhir 30 Des 2026 setelah E2E final dan pembersihan `.tmp`: `netstat -ano | findstr ":4870 :4871 :4893"` tidak mengembalikan satu baris pun (tidak ada yang LISTENING); tidak ada proses `node.exe` dengan command line `serve-out`, `playwright`, `next dev`, atau `next-server` yang tersisa. Proses `node.exe` lain yang sudah ada sebelumnya tidak disentuh.
-- Isi `SOURCE CODE/.tmp/` sudah dibersihkan (0 item). `test-results/` berisi artefak sah: `screenshots/` (228 PNG), `exports/` (92 file), `studio/`, dan `contact-collage-new-{1,2}.png`.
+- Dev server memakai 4870 (tidak dijalankan pada sesi final 30 Des 2026).
+- E2E memakai 4871 (Playwright `webServer` start/stop sendiri per run, `reuseExistingServer: false`; dua run: filter 18 template lalu full suite 110 test).
+- Pemeriksaan visual manual sesi ini memakai server static sementara di 4871 (PID 20908, child 20536) dan sudah dihentikan dengan `taskkill /PID 20908 /T /F`; setelah penghentian port 4871 tidak LISTENING.
+- Verifikasi akhir 30 Des 2026 setelah E2E final dan pembersihan `.tmp`: `netstat -ano | findstr ":4870 :4871 :4893"` tidak mengembalikan baris LISTENING; tidak ada proses `node.exe` dengan command line `serve-out`, `playwright`, `next dev`, atau `next-server` yang tersisa (yang tersisa hanya proses lain milik mesin: `node server.js`, `meshcentral`, tidak disentuh). Tidak ada proses Chrome/Chromium dengan command line yang merujuk workspace/playwright.
+- Isi `SOURCE CODE/.tmp/` sudah dibersihkan (0 item). `test-results/` berisi artefak sah: `screenshots/` (276 PNG), `exports/` (108 file), `studio/` (6 file), `playwright/`, dan `contact-collage-new-{1,2}.png`.

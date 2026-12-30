@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { collectPageErrors, waitForPaintedCanvas } from "./helpers";
 
 test.describe("Halaman /check", () => {
@@ -50,10 +50,10 @@ test.describe("Halaman /check", () => {
       .poll(async () => checkLogo.evaluate((el) => (el as HTMLImageElement).naturalWidth), { timeout: 10_000 })
       .toBeGreaterThan(0);
 
-    // Registry: 76 template, tanpa masalah.
+    // Registry: 92 template, tanpa masalah.
     await expect(page.getByTestId("check-registry")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("check-registry-problems")).toHaveCount(0);
-    await expect(page.getByTestId("check-registry")).toContainText("76 template");
+    await expect(page.getByTestId("check-registry")).toContainText("92 template");
     await expect(page.getByTestId("check-registry")).toContainText("10 kategori");
     await expect(page.getByTestId("check-registry")).toContainText("1 feed");
 

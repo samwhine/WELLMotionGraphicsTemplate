@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { RATIOS } from "../../src/engine/types";
 import { TEMPLATES } from "../../src/templates/registry";
@@ -31,10 +31,10 @@ function pixelHash(buf: Buffer): number {
   return h >>> 0;
 }
 
-test.describe("Template (76)", () => {
-  test("registry berisi 76 template dengan id unik dan 10 kategori", async () => {
-    expect(TEMPLATES).toHaveLength(76);
-    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(76);
+test.describe("Template (92)", () => {
+  test("registry berisi 92 template dengan id unik dan 10 kategori", async () => {
+    expect(TEMPLATES).toHaveLength(92);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(92);
     expect(new Set(TEMPLATES.map((t) => t.category)).size).toBe(10);
   });
 

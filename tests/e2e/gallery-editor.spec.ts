@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TEMPLATES } from "../../src/templates/registry";
@@ -13,13 +13,13 @@ import {
 } from "./helpers";
 
 test.describe("Galeri & Editor", () => {
-  test("galeri menampilkan 76 template, kategori, pencarian, dan keadaan kosong", async ({ page }) => {
+  test("galeri menampilkan 92 template, kategori, pencarian, dan keadaan kosong", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto("/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.getByTestId("gallery-count")).toHaveText("76 template");
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
-    await expect(page.locator('[data-testid^="thumb-"]')).toHaveCount(76);
+    await expect(page.getByTestId("gallery-count")).toHaveText("92 template");
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await expect(page.locator('[data-testid^="thumb-"]')).toHaveCount(92);
 
     // Branding: wordmark WELL termuat dan favicon terpasang di head.
     const brandImg = page.getByTestId("brand-logo").locator("img");
@@ -51,13 +51,13 @@ test.describe("Galeri & Editor", () => {
     }
 
     await page.getByTestId("gallery-cat-all").click();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
 
     // Pencarian.
     await page.getByTestId("gallery-search").fill("chat");
     const searchCount = await page.locator('[data-testid^="template-card-"]').count();
     expect(searchCount).toBeGreaterThan(0);
-    expect(searchCount).toBeLessThan(76);
+    expect(searchCount).toBeLessThan(92);
     await expect(page.getByTestId("gallery-count")).toHaveText(`${searchCount} template`);
 
     // Tidak ada hasil → empty state, tombol "Tampilkan semua template" mengembalikan 64 kartu.
@@ -65,7 +65,7 @@ test.describe("Galeri & Editor", () => {
     await expect(page.getByTestId("gallery-empty")).toBeVisible();
     await expect(page.getByTestId("gallery-count")).toHaveText("0 template");
     await page.getByTestId("gallery-empty").getByRole("button", { name: "Tampilkan semua template" }).click();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
     await expect(page.getByTestId("gallery-search")).toHaveValue("");
 
     // Navigasi ke /check dan /studio.
@@ -77,7 +77,7 @@ test.describe("Galeri & Editor", () => {
   test("buka template dari kartu galeri lalu kembali ke galeri", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto("/");
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
     await page.getByTestId("template-card-lower-third").scrollIntoViewIfNeeded();
     await page.getByTestId("template-card-lower-third").click();
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
@@ -85,7 +85,7 @@ test.describe("Galeri & Editor", () => {
     await expect(page.getByTestId("stage-canvas")).toBeVisible();
     await page.getByTestId("back-to-gallery").click();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
     expect(errors).toEqual([]);
   });
 
@@ -243,7 +243,7 @@ test.describe("Galeri & Editor", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(76);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
     const galleryOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(galleryOverflow).toBeLessThanOrEqual(1);
     await page.getByTestId("gallery-search").scrollIntoViewIfNeeded();

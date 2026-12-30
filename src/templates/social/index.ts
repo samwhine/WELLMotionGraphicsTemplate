@@ -3,6 +3,7 @@ import { igProfileCard } from "./ig-profile-card";
 import { igFollow } from "./ig-follow";
 import { igComment } from "./ig-comment";
 import { igStory } from "./ig-story";
+import { igStoryShare } from "./ig-story-share";
 import { igPostPopup } from "./ig-post-popup";
 import { igDm } from "./ig-dm";
 import { iosChat } from "./ios-chat";
@@ -12,9 +13,11 @@ import { ytSubscribe } from "./yt-subscribe";
 import { ytChannelCard } from "./yt-channel-card";
 import { ytComment } from "./yt-comment";
 import { ytProgressChapter } from "./yt-progress-chapter";
+import { ytLikeCounter } from "./yt-like-counter";
 import { xPostCard } from "./x-post-card";
 import { xProfileCard } from "./x-profile-card";
 import { xFollow } from "./x-follow";
+import { xRepost } from "./x-repost";
 import { tiktokComment } from "./tiktok-comment";
 import { tiktokLikeCounter } from "./tiktok-like-counter";
 import { tiktokCaption } from "./tiktok-caption";
@@ -27,6 +30,7 @@ export const socialTemplates: TemplateDef[] = [
   igFollow,
   igComment,
   igStory,
+  igStoryShare,
   igPostPopup,
   igDm,
   iosChat,
@@ -36,9 +40,11 @@ export const socialTemplates: TemplateDef[] = [
   ytChannelCard,
   ytComment,
   ytProgressChapter,
+  ytLikeCounter,
   xPostCard,
   xProfileCard,
   xFollow,
+  xRepost,
   tiktokComment,
   tiktokLikeCounter,
   tiktokCaption,

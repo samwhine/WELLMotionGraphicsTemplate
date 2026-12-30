@@ -6,15 +6,15 @@ import { TEMPLATES, TEMPLATE_BY_ID, getTemplate, listCategories, validateRegistr
 
 const EXPECTED_COUNTS: Record<string, number> = {
   chat: 3,
-  notification: 4,
-  "text-social": 4,
+  notification: 7,
+  "text-social": 8,
   collage: 20,
-  chart: 5,
+  chart: 6,
   mockup: 4,
-  title: 5,
+  title: 10,
   tutorial: 4,
   background: 5,
-  social: 22,
+  social: 25,
 };
 
 const REQUIRED_IDS = [
@@ -27,11 +27,18 @@ const REQUIRED_IDS = [
   "bertumpuk",
   "incoming-call",
   "now-playing",
+  "toast-alert",
+  "follower-alert",
+  "order-ticket",
   // Teks & sosmed
   "lower-third",
   "text-reveal",
   "follow-subscribe",
   "counter",
+  "green-counter",
+  "green-counter-pop",
+  "dynamic-caption",
+  "ticker-tape",
   // Kolase + carousel
   "grid",
   "bento",
@@ -57,6 +64,7 @@ const REQUIRED_IDS = [
   // Chart
   "bar-chart",
   "line-chart",
+  "area-chart",
   "donut-chart",
   "candlestick-chart",
   "progress-ring",
@@ -71,6 +79,11 @@ const REQUIRED_IDS = [
   "countdown",
   "year-change",
   "end-credits",
+  "chapter-card",
+  "question-reveal",
+  "promo-flash",
+  "match-cut-news",
+  "match-cut-book",
   // Tutorial
   "callout",
   "hand-arrow",
@@ -87,6 +100,7 @@ const REQUIRED_IDS = [
   "ig-follow",
   "ig-comment",
   "ig-story",
+  "ig-story-share",
   "ig-post-popup",
   "ig-dm",
   "ios-chat",
@@ -96,9 +110,11 @@ const REQUIRED_IDS = [
   "yt-channel-card",
   "yt-comment",
   "yt-progress-chapter",
+  "yt-like-counter",
   "x-post-card",
   "x-profile-card",
   "x-follow",
+  "x-repost",
   "tiktok-comment",
   "tiktok-like-counter",
   "tiktok-caption",
@@ -108,9 +124,9 @@ const REQUIRED_IDS = [
 ];
 
 describe("registry template", () => {
-  it("berisi 76 template unik tanpa error validasi", () => {
-    expect(TEMPLATES).toHaveLength(76);
-    expect(TEMPLATE_BY_ID.size).toBe(76);
+  it("berisi 92 template unik tanpa error validasi", () => {
+    expect(TEMPLATES).toHaveLength(92);
+    expect(TEMPLATE_BY_ID.size).toBe(92);
     expect(validateRegistry()).toEqual([]);
   });
 
@@ -118,7 +134,7 @@ describe("registry template", () => {
     const counts: Record<string, number> = {};
     for (const t of TEMPLATES) counts[t.category] = (counts[t.category] ?? 0) + 1;
     expect(counts).toEqual(EXPECTED_COUNTS);
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(76);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(92);
   });
 
   it("10 kategori tampil dengan label Indonesia", () => {
@@ -129,7 +145,7 @@ describe("registry template", () => {
 
   it("semua id template dari TEMPLATES.md tersedia", () => {
     // Background grid memakai id "background-grid" agar tidak bentrok dengan kolase "grid".
-    expect(REQUIRED_IDS).toHaveLength(76);
+    expect(REQUIRED_IDS).toHaveLength(92);
     const ids = new Set(TEMPLATES.map((t) => t.id));
     for (const id of REQUIRED_IDS) {
       expect(ids.has(id), `template ${id} ada`).toBe(true);
