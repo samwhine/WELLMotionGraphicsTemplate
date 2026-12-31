@@ -4,6 +4,7 @@ import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
+import { drawIphoneChrome } from "../../_shared/ios-kit";
 
 export const iosAlarm: TemplateDef = defineTemplate({
   id: "ios-alarm",
@@ -34,7 +35,7 @@ export const iosAlarm: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const ts = timeScale(avail, 3.8);
     const at = (sec: number) => sec * ts;
@@ -56,6 +57,7 @@ export const iosAlarm: TemplateDef = defineTemplate({
     ]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
     const glow = ctx.createRadialGradient(W / 2, 620, 0, W / 2, 620, 560);
     glow.addColorStop(0, withAlpha(accent, 0.22));
     glow.addColorStop(1, withAlpha(accent, 0));

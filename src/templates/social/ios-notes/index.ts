@@ -3,7 +3,7 @@ import { drawParagraph, drawText, fillRR, wrapLines } from "../../../engine/draw
 import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 export const iosNotes: TemplateDef = defineTemplate({
@@ -37,7 +37,7 @@ export const iosNotes: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, theme } = sc;
     const pal = iosPalette(theme);
     const ts = timeScale(avail, 3.8);
@@ -60,9 +60,10 @@ export const iosNotes: TemplateDef = defineTemplate({
 
     // Top bar.
     ctx.fillStyle = dark ? "#1c1c1e" : "#f7f7f9";
-    ctx.fillRect(0, 0, W, 150);
+    ctx.fillRect(0, 0, W, 210);
     drawText(ctx, "‹ Notes", 50, 96, { size: 32 * S, weight: 500, color: pal.yellow, baseline: "middle", maxWidth: 300 });
-    drawText(ctx, "Share", W - 50, 96, { size: 32 * S, weight: 500, color: pal.yellow, align: "right", baseline: "middle", maxWidth: 200 });
+    drawText(ctx, "Share", W - 50, 170, { size: 32 * S, weight: 500, color: pal.yellow, align: "right", baseline: "middle", maxWidth: 200 });
+    drawIphoneChrome(ctx, W, { color: "#1c1c1e" });
 
     // Title + date.
     const inP = clamp01((t - at(0.04)) / 0.4);

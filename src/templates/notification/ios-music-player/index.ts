@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, roundRectPath 
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 function clockText(sec: number): string {
@@ -48,7 +48,7 @@ export const iosMusicPlayer: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, 0.5, bare ? { panel: false } : {});
+    const sc = openScene(c, 0.4615, bare ? { panel: false } : {});
     const { ctx, W, H, fs: S, t, avail, spring, theme } = sc;
     const pal = iosPalette(theme);
     const ts = timeScale(avail, 4.2);
@@ -74,6 +74,7 @@ export const iosMusicPlayer: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
       const glow = ctx.createRadialGradient(500, 600, 0, 500, 600, 700);
       glow.addColorStop(0, "rgba(255,149,10,0.35)");
       glow.addColorStop(1, "rgba(255,149,10,0)");

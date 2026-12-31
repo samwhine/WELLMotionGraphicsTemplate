@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, fontString, withAlpha } from "
 import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 export const iosReminders: TemplateDef = defineTemplate({
@@ -35,7 +35,7 @@ export const iosReminders: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 4.0);
@@ -59,6 +59,7 @@ export const iosReminders: TemplateDef = defineTemplate({
     ctx.clip();
     ctx.fillStyle = dark ? "#000000" : "#ffffff";
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#1c1c1e" });
 
     // Header.
     drawText(ctx, heading, 54, 150, { size: 62 * S, weight: 800, color: ink, baseline: "middle", maxWidth: W - 200, tracking: -1.4 });

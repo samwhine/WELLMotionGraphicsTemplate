@@ -2,7 +2,7 @@
  * iOS / HIG design language primitives for template visuals.
  * System palette matches Apple's Human Interface Guidelines and follows the template theme mode.
  */
-import { fillRR, roundRectPath, strokeRR } from "../../engine/draw";
+import { drawText, fillCircle, fillRR, roundRectPath, strokeRR, withAlpha } from "../../engine/draw";
 import type { Theme } from "../../engine/types";
 
 export interface IosPalette {
@@ -168,3 +168,58 @@ export function iosPill(
 
 /** iOS status-bar-safe clock text (e.g. "9:41"). */
 export const IOS_CLOCK = "9:41";
+
+/**
+ * iPhone status bar + Dynamic Island, measured from a 393pt-wide screen (1179px @3x):
+ * clock left, 4 signal bars, Wi-Fi crescents, battery pill, and the 126x37pt island.
+ * Coordinates are in the 1000-wide design space (1000 units = 393pt).
+ */
+export function drawIphoneChrome(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  opts: { clock?: string; color?: string; island?: boolean; islandWidth?: number } = {},
+): void {
+  const color = opts.color ?? "#ffffff";
+  const clock = opts.clock ?? "9:41";
+  // Clock (50pt from the left, 17pt semibold).
+  drawText(ctx, clock, 127, 60, { size: 44, weight: 600, color, baseline: "middle", maxWidth: 200 });
+  // Signal: 4 bars, 3.3pt wide, 2pt apart, heights 4.7/7/9.7/12.3pt.
+  const sx = 718;
+  const baseY = 90;
+  const heights = [12, 18, 25, 32];
+  for (let i = 0; i < 4; i++) {
+    const bh = heights[i];
+    fillRR(ctx, sx + i * 14, baseY - bh, 9, bh, 2.5, color);
+  }
+  // Wi-Fi: two arcs + dot.
+  const wx = 806;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  for (const r of [17, 31]) {
+    ctx.beginPath();
+    ctx.arc(wx, baseY - 4, r, Math.PI * 1.2, Math.PI * 1.8);
+    ctx.stroke();
+  }
+  ctx.restore();
+  fillCircle(ctx, wx, baseY - 4, 5.5, color);
+  // Battery: 64x35 pill outline + fill + cap.
+  const bx = 846;
+  const by = 72;
+  ctx.save();
+  ctx.globalAlpha *= 0.5;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3.5;
+  roundRectPath(ctx, bx, by, 64, 35, 11);
+  ctx.stroke();
+  ctx.restore();
+  fillRR(ctx, bx + 5, by + 5, 50, 25, 7, color);
+  fillRR(ctx, bx + 68, by + 11, 4.5, 13, 2.25, withAlpha(color, 0.5));
+  // Dynamic Island (126 x 37pt = 320 x 94 units).
+  if (opts.island !== false) {
+    // iPhone 18 Pro: 94 x 36pt at 30pt from the top (1pt = 2.4876 units).
+    const iw = opts.islandWidth ?? 234;
+    fillRR(ctx, W / 2 - iw / 2, 72, iw, 90, 45, "#000000");
+  }
+}

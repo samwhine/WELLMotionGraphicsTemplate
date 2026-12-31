@@ -81,7 +81,7 @@ export const iosNotification: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.72);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const ts = timeScale(avail, 3.6);
     const at = (sec: number) => sec * ts;

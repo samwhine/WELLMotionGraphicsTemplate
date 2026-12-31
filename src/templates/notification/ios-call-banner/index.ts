@@ -80,7 +80,7 @@ export const iosCallBanner: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, bare ? c.width / c.height : 0.5, bare ? { panel: false } : {});
+    const sc = openScene(c, bare ? c.width / c.height : 0.5625, bare ? { panel: false } : {});
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 3.8);

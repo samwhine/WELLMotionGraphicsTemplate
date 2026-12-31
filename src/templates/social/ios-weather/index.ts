@@ -3,7 +3,7 @@ import { drawText, fillCircle, fillRR, linearGradient, withAlpha } from "../../.
 import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 const HOURLY: { hour: string; temp: string; kind: number }[] = [
@@ -71,7 +71,7 @@ export const iosWeather: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 4.0);
@@ -97,6 +97,7 @@ export const iosWeather: TemplateDef = defineTemplate({
     ]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
     const glow = ctx.createRadialGradient(760, 120, 0, 760, 120, 520);
     glow.addColorStop(0, "rgba(255,204,0,0.35)");
     glow.addColorStop(1, "rgba(255,204,0,0)");
@@ -104,7 +105,7 @@ export const iosWeather: TemplateDef = defineTemplate({
     ctx.fillRect(0, 0, W, H);
 
     const inP = clamp01((t - at(0.04)) / 0.5);
-    drawText(ctx, city, W / 2, 150, {
+    drawText(ctx, city, W / 2, 236, {
       size: 44 * S,
       weight: 600,
       color: "#ffffff",
@@ -113,7 +114,7 @@ export const iosWeather: TemplateDef = defineTemplate({
       maxWidth: W - 160,
       alpha: inP,
     });
-    drawText(ctx, temperature, W / 2, 310, {
+    drawText(ctx, temperature, W / 2, 404, {
       size: 196 * S,
       weight: 300,
       color: "#ffffff",
@@ -123,7 +124,7 @@ export const iosWeather: TemplateDef = defineTemplate({
       alpha: inP,
       tracking: -6,
     });
-    drawText(ctx, condition, W / 2, 430, {
+    drawText(ctx, condition, W / 2, 512, {
       size: 34 * S,
       weight: 500,
       color: "rgba(255,255,255,0.9)",
@@ -132,7 +133,7 @@ export const iosWeather: TemplateDef = defineTemplate({
       maxWidth: W - 200,
       alpha: inP,
     });
-    drawText(ctx, range, W / 2, 486, {
+    drawText(ctx, range, W / 2, 566, {
       size: 28 * S,
       weight: 500,
       color: "rgba(235,235,245,0.72)",
@@ -147,7 +148,7 @@ export const iosWeather: TemplateDef = defineTemplate({
     if (showHourly && pop > 0.002) {
       const cw = W - 96;
       const cx0 = 48;
-      const cy0 = 580;
+      const cy0 = 640;
       const ch = 300;
       ctx.save();
       ctx.globalAlpha *= pop;

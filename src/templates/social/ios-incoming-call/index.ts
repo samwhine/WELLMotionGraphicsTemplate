@@ -58,7 +58,7 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, 0.62, bare ? { panel: false } : {});
+    const sc = openScene(c, 0.4615, bare ? { panel: false } : {});
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const ts = timeScale(avail, 4.0);
     const at = (sec: number) => sec * ts;

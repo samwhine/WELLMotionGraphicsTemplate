@@ -4,6 +4,7 @@ import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
+import { drawIphoneChrome } from "../../_shared/ios-kit";
 
 export const iosWallet: TemplateDef = defineTemplate({
   id: "ios-wallet",
@@ -38,7 +39,7 @@ export const iosWallet: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, spring } = sc;
     const ts = timeScale(avail, 3.8);
     const at = (sec: number) => sec * ts;
@@ -62,18 +63,19 @@ export const iosWallet: TemplateDef = defineTemplate({
     ]);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
 
     // Header.
     if (showHeader) {
-      drawText(ctx, "Wallet", 54, 130, { size: 60 * S, weight: 800, color: "#ffffff", baseline: "middle", maxWidth: W - 220, tracking: -1.4 });
-      drawText(ctx, "+", W - 60, 130, { size: 62 * S, weight: 300, color: "rgba(255,255,255,0.7)", align: "right", baseline: "middle", maxWidth: 80 });
+      drawText(ctx, "Wallet", 54, 216, { size: 60 * S, weight: 800, color: "#ffffff", baseline: "middle", maxWidth: W - 220, tracking: -1.4 });
+      drawText(ctx, "+", W - 60, 216, { size: 62 * S, weight: 300, color: "rgba(255,255,255,0.7)", align: "right", baseline: "middle", maxWidth: 80 });
     }
 
     // Cards.
     const cw = W - 110;
     const ch = cw * 0.62;
     const cx0 = (W - cw) / 2;
-    const baseY = 700;
+    const baseY = 760;
     const stack = [
       { y: baseY + 240, h: 60, fill: "#2c2c35" },
       { y: baseY + 130, h: 110, fill: "#4c3b9c" },

@@ -4,6 +4,7 @@ import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
+import { drawIphoneChrome } from "../../_shared/ios-kit";
 
 const KEYS: { label: string; kind: "fn" | "op" | "num" }[] = [
   { label: "AC", kind: "fn" }, { label: "+/−", kind: "fn" }, { label: "%", kind: "fn" }, { label: "÷", kind: "op" },
@@ -54,7 +55,7 @@ export const iosCalculator: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail } = sc;
     const ts = timeScale(avail, 3.2);
     const at = (sec: number) => sec * ts;
@@ -69,6 +70,7 @@ export const iosCalculator: TemplateDef = defineTemplate({
     ctx.clip();
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
 
     // Display.
     const inP = clamp01((t - at(0.04)) / 0.35);

@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, withAlpha } fr
 import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { avatarImg, clipCard, closeScene, openScene, socialAvatar, timeScale } from "../../_shared/social-kit";
 
 export const iosFaceTime: TemplateDef = defineTemplate({
@@ -37,7 +37,7 @@ export const iosFaceTime: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 4.0);
@@ -61,6 +61,7 @@ export const iosFaceTime: TemplateDef = defineTemplate({
     ]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
     const glow = ctx.createRadialGradient(W / 2, 560, 0, W / 2, 560, 620);
     glow.addColorStop(0, withAlpha(accent, 0.24));
     glow.addColorStop(1, withAlpha(accent, 0));
@@ -69,8 +70,8 @@ export const iosFaceTime: TemplateDef = defineTemplate({
 
     // FaceTime wordmark.
     if (showWordmark) {
-      drawGlyph(ctx, "video", W / 2 - 78, 132, 40, "#ffffff", 4);
-      drawText(ctx, "FaceTime", W / 2 + 12, 132, {
+      drawGlyph(ctx, "video", W / 2 - 78, 206, 40, "#ffffff", 4);
+      drawText(ctx, "FaceTime", W / 2 + 12, 206, {
         size: 40 * S,
         weight: 700,
         color: "#ffffff",

@@ -79,7 +79,7 @@ export const iosChat: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.72);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, primary, muted, theme } = sc;
     const ts = timeScale(avail, 4.0);
     const at = (sec: number) => sec * ts;

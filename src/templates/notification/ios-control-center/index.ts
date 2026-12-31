@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, roundRectPath,
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 function wifiGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, color: string): void {
@@ -102,7 +102,7 @@ export const iosControlCenter: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, 0.75, bare ? { panel: false } : {});
+    const sc = openScene(c, 0.4615, bare ? { panel: false } : {});
     const { ctx, W, H, t, avail, spring, theme } = sc;
     const pal = iosPalette(theme);
     const ts = timeScale(avail, 4.0);
@@ -129,6 +129,7 @@ export const iosControlCenter: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
       const b1 = ctx.createRadialGradient(820, 200, 0, 820, 200, 480);
       b1.addColorStop(0, "rgba(255,159,10,0.3)");
       b1.addColorStop(1, "rgba(255,159,10,0)");

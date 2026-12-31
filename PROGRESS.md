@@ -3,6 +3,22 @@
 Status project WELLMotionGraphicsTemplate. Diperbarui koordinator di akhir pengerjaan (30 Des 2026).
 Semua item di bawah sudah dikerjakan dan diverifikasi kecuali yang ditandai **belum terverifikasi** di bagian akhir.
 
+## Sesi 31 Des 2026 (lanjutan 12): audit final
+- [x] Audit penuh: typecheck 0, lint 0 error (17 warning), unit 212 lulus, build sukses, full E2E **146 lulus** (3,5 mnt).
+- [x] Batch 7 sub-agent (111 template) + 6 template sebelumnya = 117 template semua sudah premium pass.
+- [x] `anti-slop/audit-003-2026-12-31.md`: 0 temuan.
+
+## Sesi 31 Des 2026 (lanjutan 11): status bar iPhone sesuai ukuran asli (referensi react-mockframe + Apple)
+- [x] Referensi: react-mockframe (iPhone 18 Pro 402x874pt, screen radius 63.6pt, Dynamic Island 94x36pt top 30pt), artikel status bar iPhone (jam 9:41 semibold, 4 bar sinyal, Wi-Fi 2 lengkung, baterai pill).
+- [x] `drawIphoneChrome` ditulis ulang dengan ukuran terukur; island 234x90 di y=72 (design unit 1000 = 402pt).
+- [x] Sudut layar 150 (?63.6pt) untuk 13 template iOS; jarak konten yang bertabrakan dengan island dirapikan (weather, facetime, wallet, spotlight, notes).
+- [x] Cek visual via Playwright di port 4000 (sesuai izin pemilik); screenshot dicek: weather, notes, spotlight, alarm, calculator, facetime.
+- Verifikasi: tsc 0; unit 212 lulus; E2E ios-* 20 lulus.
+## Sesi 31 Des 2026 (lanjutan 10): iOS 9:16 + Dynamic Island, README English
+- [x] Semua template `ios-*` (social + notification) memakai layar **19.5:9 (0.4615)** sesuai iPhone 18 Pro (1206x2622) dan status bar iPhone: jam, sinyal, Wi-Fi, baterai, Dynamic Island. Format story/TikTok tetap 9:16 (0.5625).
+- [x] Helper baru `drawIphoneChrome` di `_shared/ios-kit.ts`; dipakai 14 template (weather, calculator, notes, reminders, photos, spotlight, wallet, alarm, facetime, alert, control center, music player, share sheet, widget).
+- [x] `README.md` ditulis ulang full English.
+- Verifikasi: build sukses; unit 212 lulus; full E2E 145/146 (1 flaky: gallery-editor 'editor: ubah parameter...' lulus saat dijalankan sendiri & saat gallery-editor spec diulang 6/6).
 ## Sesi 31 Des 2026 (lanjutan 9): premium pass SEMUA kategori (7 sub-agent) + audit 002
 - [x] 7 sub-agent paralel: collage (19), background+chart (11), notification (15), social iOS (14), social non-iOS (22), chat+text-social+tutorial (16), mockup+title (14). Tiap template dapat 1-2 field baru yang dipakai di render; default lama tidak diubah.
 - [x] Perbaikan pasca-sub-agent: `ios-calculator.pressKey` (label opsi deskriptif + efek tekan persisten agar lolos no-op), default `connectedLabel`/`joinLabel`/`eyebrow` dikembalikan ke English.

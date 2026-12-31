@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, roundRectPath,
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, initialsOf, openScene, timeScale } from "../../_shared/social-kit";
 
 export const iosShareSheet: TemplateDef = defineTemplate({
@@ -41,7 +41,7 @@ export const iosShareSheet: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, 0.5, bare ? { panel: false } : {});
+    const sc = openScene(c, 0.4615, bare ? { panel: false } : {});
     const { ctx, W, H, fs: S, t, avail, spring, theme } = sc;
     const pal = iosPalette(theme);
     const ts = timeScale(avail, 4.0);
@@ -70,6 +70,7 @@ export const iosShareSheet: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
       ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.fillRect(0, 0, W, H);
 

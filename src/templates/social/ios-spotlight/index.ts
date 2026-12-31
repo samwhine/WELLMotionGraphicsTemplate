@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, roundRectPath,
 import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 const RESULTS: { name: string; sub: string; glyph: GlyphName; color: string; bg: string }[] = [
@@ -42,7 +42,7 @@ export const iosSpotlight: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 4.0);
@@ -67,6 +67,7 @@ export const iosSpotlight: TemplateDef = defineTemplate({
     ]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
     const b1 = ctx.createRadialGradient(820, 360, 0, 820, 360, 480);
     b1.addColorStop(0, "rgba(255,159,10,0.35)");
     b1.addColorStop(1, "rgba(255,159,10,0)");
@@ -77,7 +78,7 @@ export const iosSpotlight: TemplateDef = defineTemplate({
 
     // Search field with typing query.
     const fx = 60;
-    const fy = 110;
+    const fy = 200;
     const fw = W - 120;
     const fh = 104;
     fillRR(ctx, fx, fy, fw, fh, 52, "rgba(255,255,255,0.24)");
@@ -101,7 +102,7 @@ export const iosSpotlight: TemplateDef = defineTemplate({
     // Section heading.
     const headIn = clamp01((t - at(0.6)) / 0.4);
     if (heading) {
-      drawText(ctx, heading, 86, fy + fh + 64, {
+      drawText(ctx, heading, 86, fy + fh + 60, {
         size: 28 * S,
         weight: 700,
         color: "rgba(235,235,245,0.78)",

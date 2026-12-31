@@ -54,7 +54,7 @@ export const iosDynamicIsland: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.5);
+    const sc = openScene(c, 0.4615, { radius: 150 });
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const pal = iosPalette(sc.theme);
     const ts = timeScale(avail, 4.4);

@@ -3,7 +3,7 @@ import { drawParagraph, drawText, fillRR, linearGradient, roundRectPath, wrapLin
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 export const iosAlert: TemplateDef = defineTemplate({
@@ -52,7 +52,7 @@ export const iosAlert: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, bare ? c.width / c.height : 1.6, bare ? { panel: false } : { panel: true, radius: 44 });
+    const sc = openScene(c, bare ? c.width / c.height : 0.5625, bare ? { panel: false } : { panel: true, radius: 44 });
     const { ctx, W, H, fs: S, t, avail, spring, theme } = sc;
     const pal = iosPalette(theme);
     const dark = theme.dark || theme.isGlass;
@@ -80,6 +80,7 @@ export const iosAlert: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+    if (!bare) drawIphoneChrome(ctx, W, { color: "#ffffff" });
       const b1 = ctx.createRadialGradient(240, 120, 0, 240, 120, 420);
       b1.addColorStop(0, "rgba(255,214,10,0.35)");
       b1.addColorStop(1, "rgba(255,214,10,0)");

@@ -3,7 +3,7 @@ import { drawGlyph, drawText, fillCircle, fillRR, linearGradient, roundRectPath,
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import type { TemplateDef } from "../../../engine/types";
-import { iosPalette } from "../../_shared/ios-kit";
+import { drawIphoneChrome, iosPalette } from "../../_shared/ios-kit";
 import { clipCard, closeScene, openScene, timeScale } from "../../_shared/social-kit";
 
 function widgetStatusBar(ctx: CanvasRenderingContext2D, W: number, clock: string, color: string): void {
@@ -75,7 +75,7 @@ export const iosWidget: TemplateDef = defineTemplate({
   getDuration: simpleDuration,
   render(c) {
     const bare = str(c.params, "screen", "full") === "bare";
-    const sc = openScene(c, 0.5, bare ? { panel: false } : {});
+    const sc = openScene(c, 0.4615, bare ? { panel: false } : {});
     const { ctx, W, H, t, avail, spring, theme } = sc;
     const pal = iosPalette(theme);
     const ts = timeScale(avail, 4.0);
@@ -105,6 +105,7 @@ export const iosWidget: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+    drawIphoneChrome(ctx, W, { color: "#ffffff" });
       const blob = ctx.createRadialGradient(760, 1300, 0, 760, 1300, 560);
       blob.addColorStop(0, "rgba(255,159,10,0.3)");
       blob.addColorStop(1, "rgba(255,159,10,0)");
