@@ -1,5 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
-import { drawPhotoCover, fillRR, fontString, roundRectPath, withAlpha } from "../../../engine/draw";
+import { drawPhotoCover, drawText, fillRR, fontString, measureWidth, roundRectPath, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -8,24 +8,26 @@ import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
 export const collageFilmstrip: TemplateDef = defineTemplate({
   id: "filmstrip",
   omitFields: ["color", "fontSize"],
-  name: "Film strip berjalan",
+  name: "The film strip runs",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Strip film 3–12 foto berjalan mulus tanpa henti dengan lubang perforasi dan crop per foto.",
+  categoryLabel: "Photo collage",
+  description: "Film strips of 3–12 photos run smoothly without stopping with perforation and crop per photo.",
   minPhotos: 3,
   maxPhotos: 12,
   schema: [
     ...photoFields(12, 3, false, ["radius", "photoStagger"]),
-    { key: "speed", label: "Kecepatan strip", type: "slider", group: "Gerak", min: 0.4, max: 2.5, step: 0.05 },
+    { key: "speed", label: "Strip speed", type: "slider", group: "Motion", min: 0.4, max: 2.5, step: 0.05 },
     {
       key: "tilt",
-      label: "Kemiringan strip (derajat)",
+      label: "Strip slope (degrees)",
       type: "slider",
-      group: "Gaya",
+      group: "Style",
       min: -8,
       max: 8,
       step: 0.5,
     },
+    { key: "label", label: "Film label (optional)", type: "text", group: "Content", placeholder: "Summer roll · 2026" },
+    { key: "border", label: "White frame line", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(6, {
     duration: 6,
@@ -35,6 +37,8 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
     gap: 18,
     speed: 1,
     tilt: -2,
+    label: "",
+    border: false,
     photoTransition: "crossfade",
     spring: "lembut",
   }),
@@ -48,6 +52,8 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
     const speed = num(params, "speed", 1);
     const kb = bool(params, "kenBurns", false) ? clamp01(timing.local / Math.max(0.2, timing.avail)) : 0;
     const gap = num(params, "gap", 18) * u;
+    const label = str(params, "label", "").trim();
+    const showBorder = bool(params, "border", false);
 
     const stripH = Math.min(safe.h * 0.56, safe.w * 0.5);
     const stripW = Math.max(W * 1.25, safe.w * 1.2);
@@ -128,6 +134,13 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
       ctx.lineWidth = Math.max(1, 1.2 * u);
       roundRectPath(ctx, fx, fy, frameW, frameH, 6 * u);
       ctx.stroke();
+      if (showBorder) {
+        const inset = Math.max(2, frameH * 0.03);
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = Math.max(1.5, frameH * 0.013);
+        roundRectPath(ctx, fx + inset, fy + inset, frameW - inset * 2, frameH - inset * 2, Math.max(0, 6 * u - inset * 0.5));
+        ctx.stroke();
+      }
       // tiny frame number
       const numLabel = String(((slot + 1) % 100).toString().padStart(2, "0"));
       ctx.fillStyle = "rgba(255,180,90,0.75)";
@@ -142,6 +155,36 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
     roundRectPath(ctx, -stripW / 2 + 1, -stripH / 2 + 1, stripW - 2, stripH - 2, stripRadius);
     ctx.stroke();
     ctx.restore();
-    void str;
+
+    // Optional film label plate tucked below the strip.
+    if (label) {
+      const entry = clamp01(local / Math.max(0.25, Math.min(0.7, timing.avail * 0.25)));
+      const entryEase = 1 - Math.pow(1 - entry, 3);
+      const size = Math.min(32 * u, safe.h * 0.042);
+      const padX = 20 * u;
+      const tw = Math.min(safe.w * 0.72, measureWidth(ctx, label, size, 700) + padX * 2);
+      const h = size * 2.15;
+      const lx = safe.x + (safe.w - tw) / 2;
+      const ly = safe.y + safe.h - h - Math.max(14 * u, safe.h * 0.045);
+      ctx.save();
+      ctx.globalAlpha *= entryEase;
+      fillRR(ctx, lx, ly, tw, h, h / 2, "rgba(10,10,14,0.74)");
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = Math.max(1, 1.4 * u);
+      roundRectPath(ctx, lx, ly, tw, h, h / 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,180,90,0.95)";
+      ctx.beginPath();
+      ctx.arc(lx + padX * 0.85, ly + h / 2, Math.max(3 * u, size * 0.15), 0, Math.PI * 2);
+      ctx.fill();
+      drawText(ctx, label, lx + padX * 1.55, ly + h / 2 + 1, {
+        size,
+        weight: 700,
+        color: "#ffffff",
+        baseline: "middle",
+        maxWidth: tw - padX * 2,
+      });
+      ctx.restore();
+    }
   },
 });

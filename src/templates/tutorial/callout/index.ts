@@ -7,30 +7,34 @@ import {
   strokeRR,
   withAlpha,
 } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { drawPulseRing } from "../../_shared/design-kit";
 import { closeScene, openScene, pop, reveal, timeScale } from "../../_shared/social-kit";
 
 export const tutorialCallout: TemplateDef = defineTemplate({
   id: "callout",
-  name: "Callout",
+  name: "Callouts",
   category: "tutorial",
   categoryLabel: "Tutorial",
-  description: "Kartu sorotan bernomor dengan garis penunjuk ke satu tombol di antarmuka contoh.",
+  description: "Numbered highlight cards with lines pointing to one button in the example interface.",
   schema: [
-    { key: "number", label: "Nomor langkah", type: "text", group: "Konten", placeholder: "1" },
-    { key: "title", label: "Judul langkah", type: "text", group: "Konten" },
-    { key: "text", label: "Penjelasan", type: "textarea", group: "Konten" },
-    { key: "targetLabel", label: "Label tombol target", type: "text", group: "Konten" },
-    { key: "appTitle", label: "Judul jendela contoh", type: "text", group: "Konten" },
+    { key: "number", label: "Step number", type: "text", group: "Content", placeholder: "1" },
+    { key: "title", label: "Step title", type: "text", group: "Content" },
+    { key: "text", label: "Explanation", type: "textarea", group: "Content" },
+    { key: "targetLabel", label: "Target button label", type: "text", group: "Content" },
+    { key: "appTitle", label: "Example window title", type: "text", group: "Content" },
+    { key: "showLeader", label: "Leader line to target", type: "boolean", group: "Style" },
+    { key: "pulse", label: "Target pulse ring", type: "boolean", group: "Style" },
   ],
   defaults: {
     number: "1",
-    title: "Simpan perubahan",
-    text: "Klik tombol ini setiap selesai mengedit supaya hasilnya langsung tersimpan.",
-    targetLabel: "Simpan",
+    title: "Save changes",
+    text: "Click this button every time you finish editing so that the results are immediately saved.",
+    targetLabel: "Save",
     appTitle: "Dasbor",
+    showLeader: true,
+    pulse: true,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -49,8 +53,10 @@ export const tutorialCallout: TemplateDef = defineTemplate({
     const number = str(c.params, "number", "1");
     const title = str(c.params, "title", "");
     const text = str(c.params, "text", "");
-    const targetLabel = str(c.params, "targetLabel", "Simpan");
+    const targetLabel = str(c.params, "targetLabel", "Save");
     const appTitle = str(c.params, "appTitle", "Dasbor");
+    const showLeader = bool(c.params, "showLeader", true);
+    const pulse = bool(c.params, "pulse", true);
 
     // App mock geometry.
     const app = land ? { x: 56, y: 46, w: 888, h: 574 } : { x: 56, y: 50, w: 888, h: 528 };
@@ -140,14 +146,14 @@ export const tutorialCallout: TemplateDef = defineTemplate({
       ctx.restore();
       drawText(ctx, targetLabel, 0, 1.5, { size: 27 * S, weight: 650, color: "#ffffff", align: "center", baseline: "middle", maxWidth: target.w - 34 });
       ctx.restore();
-      if (t >= at(0.3)) drawPulseRing(ctx, tcx, tcy, Math.max(target.w, target.h) * 0.52, t - at(0.3), accent, 3.5, 1.5);
+      if (pulse && t >= at(0.3)) drawPulseRing(ctx, tcx, tcy, Math.max(target.w, target.h) * 0.52, t - at(0.3), accent, 3.5, 1.5);
     }
 
     // Leader line from card corner to target.
     const lead = ease("expo-out", clamp01((t - at(0.4)) / 0.38));
     const from = { x: card.x + card.w * (land ? 0.86 : 0.52), y: card.y + (land ? 4 : 0) };
     const to = { x: tcx - target.w * 0.18, y: tcy - target.h * 0.42 };
-    if (lead > 0.002) {
+    if (showLeader && lead > 0.002) {
       const ex = lerp(from.x, to.x, lead);
       const ey = lerp(from.y, to.y, lead);
       ctx.save();

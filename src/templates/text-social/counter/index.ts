@@ -1,4 +1,4 @@
-import { clamp01, ease } from "../../../engine/easing";
+import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, measureWidth, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { textColor } from "../../../engine/theme";
@@ -9,30 +9,34 @@ import { counterDigitWidth, counterNumberWidth, drawCounterNumber } from "../../
 
 export const counter: TemplateDef = defineTemplate({
   id: "counter",
-  name: "Counter",
+  name: "Counters",
   category: "text-social",
-  categoryLabel: "Teks & sosial",
-  description: "Angka berjalan (odometer rolling) dari nilai awal ke nilai akhir dengan prefix, suffix, pemisah ribuan, dan label.",
+  categoryLabel: "Text & social",
+  description: "Running numbers (odometer rolling) from initial value to final value with prefix, suffix, thousands separator, and label.",
   schema: [
-    { key: "label", label: "Label", type: "text", group: "Konten", placeholder: "Pengikut baru" },
-    { key: "from", label: "Nilai awal", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "to", label: "Nilai akhir", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "prefix", label: "Prefix", type: "text", group: "Konten", placeholder: "Rp" },
-    { key: "suffix", label: "Suffix", type: "text", group: "Konten", placeholder: "+" },
-    { key: "separator", label: "Pemisah ribuan (titik)", type: "boolean", group: "Konten" },
-    { key: "showCard", label: "Tampilkan kartu", type: "boolean", group: "Gaya" },
-    { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
+    { key: "label", label: "Labels", type: "text", group: "Content", placeholder: "New followers" },
+    { key: "from", label: "Initial value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "to", label: "Final value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "prefix", label: "Prefix", type: "text", group: "Content", placeholder: "Rp" },
+    { key: "suffix", label: "Suffix", type: "text", group: "Content", placeholder: "+" },
+    { key: "separator", label: "Thousands separator (dot)", type: "boolean", group: "Content" },
+    { key: "showCard", label: "Show card", type: "boolean", group: "Style" },
+    { key: "showProgress", label: "Progress track", type: "boolean", group: "Style" },
+    { key: "radius", label: "Card corner radius", type: "slider", group: "Style", min: 0, max: 0.5, step: 0.01 },
+    { key: "speed", label: "Calculation speed", type: "slider", group: "Motion", min: 0.5, max: 2, step: 0.05 },
   ],
   defaults: {
     style: "light",
     accent: "#0a84ff",
-    label: "Pengikut baru",
+    label: "New followers",
     from: 0,
     to: 12480,
     prefix: "",
     suffix: "+",
     separator: true,
     showCard: true,
+    showProgress: true,
+    radius: 0.14,
     speed: 1,
     duration: 4.5,
     enter: "fade",
@@ -56,6 +60,7 @@ export const counter: TemplateDef = defineTemplate({
     const suffix = str(params, "suffix", "");
     const separator = bool(params, "separator", true);
     const showCard = bool(params, "showCard", true);
+    const showProgress = bool(params, "showProgress", true);
     const speed = Math.max(0.5, num(params, "speed", 1));
     const from = num(params, "from", 0);
     const to = num(params, "to", 12480);
@@ -63,6 +68,7 @@ export const counter: TemplateDef = defineTemplate({
 
     const cardW = Math.min(safe.w * 0.84, safe.h * (safe.w < safe.h ? 1.15 : 1.55), 1080 * u);
     const cardH = Math.min(safe.h * 0.62, cardW * 0.52, 540 * u);
+    const cardR = Math.min(cardW, cardH) * clamp(num(params, "radius", 0.14), 0, 0.5);
     const cx = safe.x + safe.w / 2;
     const cy = safe.y + safe.h / 2;
 
@@ -80,25 +86,25 @@ export const counter: TemplateDef = defineTemplate({
       ctx.shadowColor = theme.dark ? "rgba(0,0,0,0.42)" : "rgba(20,24,40,0.14)";
       ctx.shadowBlur = 54 * u;
       ctx.shadowOffsetY = 24 * u;
-      fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, Math.min(cardW, cardH) * 0.14, isGlass ? "rgba(18,20,28,0.4)" : theme.surface);
+      fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, cardR, isGlass ? "rgba(18,20,28,0.4)" : theme.surface);
       ctx.restore();
-      fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, Math.min(cardW, cardH) * 0.14, isGlass ? "rgba(18,20,28,0.4)" : theme.surface);
+      fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, cardR, isGlass ? "rgba(18,20,28,0.4)" : theme.surface);
       if (isGlass) {
         const g = ctx.createLinearGradient(cx - cardW / 2, cy - cardH / 2, cx + cardW * 0.2, cy + cardH / 2);
         g.addColorStop(0, "rgba(255,255,255,0.24)");
         g.addColorStop(0.4, "rgba(255,255,255,0.05)");
         g.addColorStop(1, "rgba(255,255,255,0.02)");
-        fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, Math.min(cardW, cardH) * 0.14, g);
+        fillRR(ctx, cx - cardW / 2, cy - cardH / 2, cardW, cardH, cardR, g);
         ctx.strokeStyle = "rgba(255,255,255,0.34)";
         ctx.lineWidth = Math.max(1.2, 2 * u);
         ctx.beginPath();
-        ctx.roundRect(cx - cardW / 2 + 1, cy - cardH / 2 + 1, cardW - 2, cardH - 2, Math.min(cardW, cardH) * 0.14);
+        ctx.roundRect(cx - cardW / 2 + 1, cy - cardH / 2 + 1, cardW - 2, cardH - 2, cardR);
         ctx.stroke();
       } else {
         ctx.strokeStyle = theme.border;
         ctx.lineWidth = Math.max(1, 1.5 * u);
         ctx.beginPath();
-        ctx.roundRect(cx - cardW / 2 + 0.75, cy - cardH / 2 + 0.75, cardW - 1.5, cardH - 1.5, Math.min(cardW, cardH) * 0.14);
+        ctx.roundRect(cx - cardW / 2 + 0.75, cy - cardH / 2 + 0.75, cardW - 1.5, cardH - 1.5, cardR);
         ctx.stroke();
       }
       // Accent glow arc at the bottom of the card
@@ -107,7 +113,7 @@ export const counter: TemplateDef = defineTemplate({
       glow.addColorStop(1, withAlpha(accent, 0));
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, Math.min(cardW, cardH) * 0.14);
+      ctx.roundRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, cardR);
       ctx.clip();
       ctx.fillStyle = glow;
       ctx.fillRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH);
@@ -187,6 +193,17 @@ export const counter: TemplateDef = defineTemplate({
     const lineW = Math.min(cardW * 0.2, 150 * u * fs) * lineP;
     if (lineW > 1) {
       fillRR(ctx, cx - lineW / 2, cy + cardH * 0.3, lineW, Math.max(3, 6 * u), Math.max(1.5, 3 * u), accent);
+    }
+
+    // Progress track below the underline: fills as the count runs.
+    if (showProgress) {
+      const trackW = Math.min(cardW * 0.56, 520 * u * fs);
+      const trackH = Math.max(4 * u, 8 * u * fs);
+      const trackX = cx - trackW / 2;
+      const trackY = cy + cardH * 0.37;
+      fillRR(ctx, trackX, trackY, trackW, trackH, trackH / 2, withAlpha(muted, 0.22));
+      const fillW = Math.max(trackH, trackW * ease("ease-out", rawP));
+      fillRR(ctx, trackX, trackY, fillW, trackH, trackH / 2, accent);
     }
     ctx.restore();
     void isGlass;

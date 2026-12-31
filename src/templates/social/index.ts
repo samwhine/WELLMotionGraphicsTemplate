@@ -24,6 +24,17 @@ import { tiktokCaption } from "./tiktok-caption";
 import { waChat } from "./wa-chat";
 import { discordNotification } from "./discord-notification";
 import { redditPost } from "./reddit-post";
+import { iosSpotlight } from "./ios-spotlight";
+import { iosWeather } from "./ios-weather";
+import { iosNotes } from "./ios-notes";
+import { iosReminders } from "./ios-reminders";
+import { iosPhotos } from "./ios-photos";
+import { iosCalculator } from "./ios-calculator";
+import { iosFaceTime } from "./ios-facetime";
+import { iosAlarm } from "./ios-alarm";
+import { iosWallet } from "./ios-wallet";
+import { iosDynamicIsland } from "./ios-dynamic-island";
+import { iosAppOpen } from "./ios-app-open";
 
 export const socialTemplates: TemplateDef[] = [
   igProfileCard,
@@ -51,4 +62,15 @@ export const socialTemplates: TemplateDef[] = [
   waChat,
   discordNotification,
   redditPost,
+  iosSpotlight,
+  iosWeather,
+  iosNotes,
+  iosReminders,
+  iosPhotos,
+  iosCalculator,
+  iosFaceTime,
+  iosAlarm,
+  iosWallet,
+  iosDynamicIsland,
+  iosAppOpen,
 ];

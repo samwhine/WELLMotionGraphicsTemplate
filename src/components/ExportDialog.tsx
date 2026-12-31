@@ -111,7 +111,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
     abortRef.current = controller;
     setStatus("running");
     setProgress(0);
-    setProgressLabel("Menyiapkan encoder");
+    setProgressLabel("Preparing encoder");
     setOutcome(null);
     setMessage(null);
     try {
@@ -131,10 +131,10 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
     } catch (err) {
       if (err instanceof ExportCancelledError || controller.signal.aborted) {
         setStatus("idle");
-        setMessage("Export dibatalkan. Tidak ada file yang diunduh.");
+        setMessage("Export cancelled. No files downloaded.");
       } else {
         setStatus("error");
-        setMessage(err instanceof Error ? err.message : "Export gagal karena kesalahan tidak dikenal.");
+        setMessage(err instanceof Error ? err.message : "Export failed due to unknown error.");
       }
     } finally {
       abortRef.current = null;
@@ -167,7 +167,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
             className="btn btn-ghost btn-icon"
             onClick={onClose}
             disabled={status === "running"}
-            aria-label="Tutup dialog export"
+            aria-label="Close the export dialog"
             data-testid="export-close"
           >
             <X className="h-4 w-4" />
@@ -179,7 +179,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
             <div className="flex items-start gap-3 rounded-2xl border border-green/30 bg-green/10 p-4">
               <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-green-text" />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-green-text">Export selesai dan file sudah diunduh otomatis.</div>
+                <div className="text-sm font-semibold text-green-text">Export is complete and the file has been downloaded automatically.</div>
                 <div className="mt-1 truncate font-mono text-xs text-green-text/80" data-testid="export-file-name">
                   {outcome.result.fileName}
                 </div>
@@ -194,16 +194,16 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                 data-testid="export-download-again"
               >
                 <Download className="h-3.5 w-3.5" />
-                Unduh lagi
+                Download again
               </button>
             </div>
 
             {outcome.probe ? (
               <div className="panel-soft p-4">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-label-2">Verifikasi file hasil (dibaca ulang dengan Mediabunny)</div>
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-label-2">Verify result files (re-read with Mediabunny)</div>
                 <div className="grid gap-2 text-sm sm:grid-cols-3">
                   <div>
-                    <div className="text-[11px] text-label-2">Durasi</div>
+                    <div className="text-[11px] text-label-2">Duration</div>
                     <div className="font-semibold" data-testid="export-probe-duration">
                       {formatSeconds(outcome.probe.duration)}
                     </div>
@@ -211,7 +211,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                   <div>
                     <div className="text-[11px] text-label-2">Video</div>
                     <div className="font-semibold" data-testid="export-probe-video">
-                      {outcome.probe.width}×{outcome.probe.height} · {outcome.probe.videoCodec ?? "—"}
+                      {outcome.probe.width}×{outcome.probe.height} · {outcome.probe.videoCodec ?? "-"}
                     </div>
                   </div>
                   <div>
@@ -219,14 +219,14 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                     <div className="font-semibold" data-testid="export-probe-audio">
                       {outcome.probe.hasAudio
                         ? `${outcome.probe.audioCodec ?? "audio"} · puncak ${(outcome.probe.audioPeak ?? 0).toFixed(3)}`
-                        : "tanpa audio"}
+                        : "without audio"}
                     </div>
                   </div>
                 </div>
                 {outcome.frame ? (
                   <div className="mt-3">
                     <div className="mb-1.5 text-[11px] text-label-2">
-                      Frame hasil decode pada {outcome.probe.frameTime != null ? formatSeconds(outcome.probe.frameTime) : "—"}
+                      Decoded frame at {outcome.probe.frameTime != null ? formatSeconds(outcome.probe.frameTime) : "-"}
                     </div>
                     <ProbeCanvas frame={outcome.frame} />
                   </div>
@@ -236,7 +236,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
 
             <div className="flex justify-end gap-2">
               <button type="button" className="btn btn-ghost" onClick={onClose}>
-                Tutup
+                Close
               </button>
               <button
                 type="button"
@@ -247,13 +247,13 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                   setProgress(0);
                 }}
               >
-                Export lagi
+                Export again
               </button>
             </div>
           </div>
         ) : (
           <>
-            <div className="space-y-2" role="radiogroup" aria-label="Format export">
+            <div className="space-y-2" role="radiogroup" aria-label="Export format">
               {choices.map((choice) => {
                 const active = selectedId === choice.id;
                 const disabled = !!choice.disabledReason;
@@ -327,7 +327,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                 </div>
                 <div className="mt-3 flex justify-end">
                   <button type="button" className="btn btn-ghost btn-sm" onClick={cancel} data-testid="export-cancel">
-                    Batalkan
+                    Cancel
                   </button>
                 </div>
               </div>
@@ -350,10 +350,10 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
             ) : null}
 
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs text-label-2">Encoding berjalan di browser ini saja; file tidak pernah diunggah.</div>
+              <div className="text-xs text-label-2">Encoding runs in this browser only; file was never uploaded.</div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-ghost" onClick={onClose} disabled={status === "running"}>
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -363,7 +363,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                   data-testid="export-start"
                 >
                   {status === "running" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                  {status === "running" ? "Mengekspor…" : "Export & unduh"}
+                  {status === "running" ? "Exporting?" : "Export & download"}
                 </button>
               </div>
             </div>

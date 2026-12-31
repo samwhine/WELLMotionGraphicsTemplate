@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawText, fillCircle, fillRR, strokeRR, withAlpha, wrapLines } from "../../../engine/draw";
-import { defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -11,23 +11,27 @@ const LETTERS = ["A", "B", "C", "D"];
 
 export const questionReveal: TemplateDef = defineTemplate({
   id: "question-reveal",
-  name: "Pertanyaan & jawaban",
+  name: "Questions & answers",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Kartu kuis: pertanyaan muncul, pilihan jawaban bergantian masuk, lalu jawaban benar disorot dengan centang sementara pilihan lain meredup.",
+  categoryLabel: "Title",
+  description: "Quiz card: questions appear, alternate answer choices come in, then the correct answer is highlighted with a tick while the other choices fade.",
   schema: [
-    { key: "question", label: "Pertanyaan", type: "textarea", group: "Konten" },
-    { key: "options", label: "Pilihan jawaban (satu per baris, maks 4)", type: "textarea", group: "Konten", placeholder: "Pilihan A\nPilihan B\nPilihan C\nPilihan D" },
-    { key: "answer", label: "Nomor jawaban benar (1-4)", type: "number", group: "Konten", min: 1, max: 4, step: 1 },
-    { key: "note", label: "Catatan setelah jawaban", type: "text", group: "Konten", placeholder: "Penjelasan singkat" },
+    { key: "question", label: "Question", type: "textarea", group: "Content" },
+    { key: "options", label: "Answer choices (one per line, max 4)", type: "textarea", group: "Content", placeholder: "Option A\\nOption B\\nOption C\\nOption D" },
+    { key: "answer", label: "Correct answer number (1-4)", type: "number", group: "Content", min: 1, max: 4, step: 1 },
+    { key: "note", label: "Notes after answer", type: "text", group: "Content", placeholder: "Brief explanation" },
+    { key: "dimWrong", label: "Fade the wrong answers", type: "boolean", group: "Style" },
+    { key: "revealMoment", label: "Answer reveal moment (% of duration)", type: "slider", group: "Motion", min: 35, max: 75, step: 1 },
   ],
   defaults: {
     style: "light",
     accent: "#8b5cf6",
-    question: "Planet mana yang paling dekat dengan Matahari?",
-    options: "Venus\nMerkurius\nBumi\nMars",
+    question: "Which planet is closest to the Sun?",
+    options: "Venus\nMercury\nEarth\nMars",
     answer: 2,
-    note: "Merkurius berjarak sekitar 58 juta km dari Matahari.",
+    note: "Mercury is about 58 million km from the Sun.",
+    dimWrong: true,
+    revealMoment: 56,
     duration: 5.6,
     enter: "fade",
     exit: "fade",
@@ -57,6 +61,8 @@ export const questionReveal: TemplateDef = defineTemplate({
       .slice(0, 4);
     const answerIdx = Math.max(0, Math.min(Math.max(0, options.length - 1), Math.round(num(params, "answer", 1)) - 1));
     const note = str(params, "note", "").trim();
+    const dimWrong = bool(params, "dimWrong", true);
+    const revealShare = Math.min(75, Math.max(35, num(params, "revealMoment", 56))) / 100;
 
     const cardW = Math.min(safe.w * 0.88, 1040 * u);
     const x0 = cx - cardW / 2;
@@ -104,7 +110,7 @@ export const questionReveal: TemplateDef = defineTemplate({
     }
     y += qH + gapQ;
 
-    const revealAt = Math.max(0.7, Math.min(avail - 0.4, Math.max(1.1, avail * 0.56)));
+    const revealAt = Math.max(0.7, Math.min(avail - 0.4, Math.max(1.1, avail * revealShare)));
     const rev = ease("expo-out", clamp01((local - revealAt) / 0.32));
     const checkPop = springProgress(local, revealAt, "memantul", 0.45);
     const ink = tsInk(accent);
@@ -126,7 +132,7 @@ export const questionReveal: TemplateDef = defineTemplate({
         if (inP <= 0.002) continue;
         const ry = y + i * (rowH + rowGap) + (1 - inP) * 20 * u;
         const isCorrect = i === answerIdx;
-        const dim = isCorrect ? 1 : 1 - 0.62 * rev;
+        const dim = isCorrect ? 1 : dimWrong ? 1 - 0.62 * rev : 1;
 
         ctx.save();
         ctx.globalAlpha *= inP * dim;

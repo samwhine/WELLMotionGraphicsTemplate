@@ -72,14 +72,14 @@ test.describe("Studio timeline", () => {
       .toBeGreaterThan(0);
 
     // ---------- proyek kosong ----------
-    await expect(page.getByTestId("studio-name")).toHaveValue("Proyek Studio");
+    await expect(page.getByTestId("studio-name")).toHaveValue("Studio Project");
     await expect(page.locator('[data-testid="studio-clip"]')).toHaveCount(0);
     await expect(page.getByTestId("timeline-duration")).toContainText("0:00.0");
-    await expect(page.getByTestId("timeline-duration")).toContainText("0 klip");
+    await expect(page.getByTestId("timeline-duration")).toContainText("0 clips");
 
     // Export tanpa klip → toast error, dialog tidak terbuka.
     await page.getByTestId("studio-export-open").click();
-    await expect(page.getByTestId("toast").last()).toContainText(/Timeline masih kosong/i);
+    await expect(page.getByTestId("toast").last()).toContainText(/timeline is still empty/i);
     await expect(page.getByTestId("export-dialog")).toHaveCount(0);
 
     await page.getByTestId("studio-name").fill("Demo E2E");
@@ -177,7 +177,7 @@ test.describe("Studio timeline", () => {
     await fillNumber(page, "insp-x", "-240");
     await expect(page.locator('[data-testid^="kf-row-"]')).toHaveCount(2);
     await expect(page.getByTestId("kf-row-1")).toContainText("x -240");
-    await expect(page.getByTestId("kf-row-1")).toContainText("1.00 dtk");
+    await expect(page.getByTestId("kf-row-1")).toContainText("1.00s");
     // Tambah keyframe di waktu yang sama tidak menggandakan.
     await page.getByTestId("insp-add-keyframe").click();
     await expect(page.locator('[data-testid^="kf-row-"]')).toHaveCount(2);
@@ -306,9 +306,9 @@ test.describe("Studio timeline", () => {
     await clickClipRight(clipByKind(page, "video").first());
     await page.getByTestId(`track-lock-${videoTrack}`).click();
     await expect(page.getByTestId(`track-lock-${videoTrack}`)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("studio-inspector")).toContainText("Track ini terkunci");
+    await expect(page.getByTestId("studio-inspector")).toContainText("This track is locked");
     await page.getByTestId(`track-lock-${videoTrack}`).click();
-    await expect(page.getByTestId("studio-inspector")).not.toContainText("Track ini terkunci");
+    await expect(page.getByTestId("studio-inspector")).not.toContainText("This track is locked");
 
     await page.getByTestId(`track-hide-${videoTrack}`).click();
     await expect(page.getByTestId(`track-hide-${videoTrack}`)).toHaveAttribute("aria-pressed", "true");
@@ -351,7 +351,7 @@ test.describe("Studio timeline", () => {
       els.map((e) => (e.getAttribute("data-testid") ?? "").replace("export-option-", "")),
     );
     expect(optionIds).toEqual(["mp4", "webm-alpha", "zip-png", "png", "jpg"]);
-    await expect(page.getByTestId("export-dialog")).toContainText("dengan audio");
+    await expect(page.getByTestId("export-dialog")).toContainText("with audio");
     await expect(page.getByTestId("export-option-mp4")).toHaveAttribute("aria-checked", "true");
     const mp4Path = join(STUDIO_DIR, "studio-demo-e2e.mp4");
     const mp4 = await runDialogExport(page, "mp4", mp4Path, 360_000);
@@ -418,7 +418,7 @@ test.describe("Studio timeline", () => {
     // ---------- proyek baru: teks di background transparan → ZIP PNG transparan ----------
     await page.getByTestId("studio-new").click();
     await expect(page.locator('[data-testid="studio-clip"]')).toHaveCount(0);
-    await expect(page.getByTestId("studio-name")).toHaveValue("Proyek Studio");
+    await expect(page.getByTestId("studio-name")).toHaveValue("Studio Project");
     await expect(page.getByTestId("timeline-duration")).toContainText("0:00.0");
     await page.getByTestId("studio-bg-toggle").click();
     await expect(page.getByTestId("studio-bg-toggle")).toHaveAttribute("aria-checked", "true");
@@ -436,7 +436,7 @@ test.describe("Studio timeline", () => {
 
     await openExport(page);
     const zip = await runDialogExport(page, "zip-png", join(STUDIO_DIR, "studio-transparan.zip"), 180_000);
-    expect(zip.fileName).toBe("studio-proyek-studio.zip");
+    expect(zip.fileName).toBe("studio-studio-project.zip");
     const entries = unzipSync(new Uint8Array(zip.buffer));
     const names = Object.keys(entries).sort();
     expect(names).toHaveLength(15);
@@ -453,7 +453,7 @@ test.describe("Studio timeline", () => {
     expect(stats.alphaOpaque).toBeGreaterThan(0);
     expect(pixelAt(png, 0, 0)[3]).toBe(0);
     expect(pixelAt(png, 1919, 1079)[3]).toBe(0);
-    await expect(page.getByTestId("export-file-name")).toHaveText("studio-proyek-studio.zip");
+    await expect(page.getByTestId("export-file-name")).toHaveText("studio-studio-project.zip");
     await closeExportDialog(page);
 
     // ---------- beforeunload: peringatan saat reload dengan proyek aktif ----------
@@ -552,7 +552,7 @@ test.describe("Studio timeline", () => {
 
     // Aset yang masih dipakai klip tidak bisa dihapus dari bin.
     await page.locator('[data-testid^="media-remove-"]').first().click();
-    await expect(page.getByTestId("toast").last()).toContainText(/masih dipakai/i);
+    await expect(page.getByTestId("toast").last()).toContainText(/still used/i);
     await expect(page.locator('[data-testid^="media-item-"]')).toHaveCount(1);
 
     // File tidak didukung di-drop → pesan error jelas, tidak ada klip/aset baru.

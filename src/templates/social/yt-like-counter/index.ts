@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawText, fillCircle, fillRR, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { counterValueAt } from "../../_shared/counter-motion";
 import { drawCounterNumber } from "../../_shared/counter-ui";
@@ -20,35 +20,39 @@ import {
 
 export const ytLikeCounter: TemplateDef = defineTemplate({
   id: "yt-like-counter",
-  name: "Penghitung suka YouTube",
+  name: "YouTube likes counter",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Baris tombol Suka / Tidak suka / Bagikan ala YouTube yang diklik kursor lalu angka sukanya bergulir mulus seperti odometer.",
+  categoryLabel: "Social",
+  description: "The row of YouTube-style Like / Dislike / Share buttons that the cursor clicks on then the like numbers scroll smoothly like an odometer.",
   schema: [
-    { key: "title", label: "Judul video", type: "text", group: "Konten" },
-    { key: "label", label: "Label angka", type: "text", group: "Konten", placeholder: "Suka" },
-    { key: "from", label: "Nilai awal", type: "number", group: "Konten", min: 0, max: 100000000, step: 1 },
-    { key: "to", label: "Nilai akhir", type: "number", group: "Konten", min: 0, max: 100000000, step: 1 },
-    { key: "prefix", label: "Prefix", type: "text", group: "Konten" },
-    { key: "suffix", label: "Suffix", type: "text", group: "Konten" },
-    { key: "separator", label: "Pemisah ribuan (titik)", type: "boolean", group: "Konten" },
-    { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
-    { key: "note", label: "Catatan setelah selesai", type: "text", group: "Konten" },
-    { key: "likeDemo", label: "Kursor menekan Suka", type: "boolean", group: "Gerak" },
+    { key: "title", label: "Video title", type: "text", group: "Content" },
+    { key: "label", label: "Number labels", type: "text", group: "Content", placeholder: "Like it" },
+    { key: "from", label: "Initial value", type: "number", group: "Content", min: 0, max: 100000000, step: 1 },
+    { key: "to", label: "Final value", type: "number", group: "Content", min: 0, max: 100000000, step: 1 },
+    { key: "prefix", label: "Prefix", type: "text", group: "Content" },
+    { key: "suffix", label: "Suffix", type: "text", group: "Content" },
+    { key: "separator", label: "Thousands separator (dot)", type: "boolean", group: "Content" },
+    { key: "speed", label: "Calculation speed", type: "slider", group: "Motion", min: 0.5, max: 2, step: 0.05 },
+    { key: "note", label: "Notes after completion", type: "text", group: "Content" },
+    { key: "likeDemo", label: "The cursor presses Like", type: "boolean", group: "Motion" },
+    { key: "showHeader", label: "Show the YouTube header", type: "boolean", group: "Content" },
+    { key: "showUnderline", label: "Show the underline track", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#ff2d3a",
-    title: "Rahasia transisi mulus dalam 60 detik",
-    label: "Suka",
+    title: "The secret to a smooth transition in 60 seconds",
+    label: "Like it",
     from: 0,
     to: 128000,
     prefix: "",
     suffix: "",
     separator: true,
     speed: 1,
-    note: "Terima kasih sudah menekan suka!",
+    note: "Thanks for liking!",
     likeDemo: true,
+    showHeader: true,
+    showUnderline: true,
     duration: 5.2,
     enter: "fade",
     exit: "fade",
@@ -65,7 +69,7 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
 
     const title = str(c.params, "title", "").trim();
-    const label = str(c.params, "label", "Suka").trim().toUpperCase();
+    const label = str(c.params, "label", "Like").trim().toUpperCase();
     const prefix = str(c.params, "prefix", "");
     const suffix = str(c.params, "suffix", "");
     const separator = c.params.separator !== false;
@@ -74,23 +78,27 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     const to = Math.round(num(c.params, "to", 128000));
     const note = str(c.params, "note", "").trim();
     const likeDemo = c.params.likeDemo !== false;
+    const showHeader = bool(c.params, "showHeader", true);
+    const showUnderline = bool(c.params, "showUnderline", true);
     const cx = W / 2;
 
     // Header: brand badge + name + live caption.
-    const hIn = reveal(t, at(0.03), 0.42);
-    ctx.save();
-    ctx.globalAlpha *= hIn;
-    ctx.translate(0, (1 - hIn) * -12);
-    brandBadge(sc, "youtube", 92, 88, 32);
-    drawText(ctx, "YouTube", 138, 76, { size: 31 * S, weight: 750, color: primary, baseline: "middle", maxWidth: 320 });
-    drawText(ctx, "Suka video ini", 138, 112, { size: 22 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 420 });
-    // Live dot + "baru saja".
-    const dotX = 866;
-    const pulse = 0.65 + 0.35 * Math.sin(t * 5.5);
-    fillCircle(ctx, dotX, 88, 9, withAlpha(accent, 0.35 * pulse + 0.25));
-    fillCircle(ctx, dotX, 88, 5.5, accent);
-    drawText(ctx, "baru saja", 948, 88, { size: 21 * S, weight: 600, color: muted, align: "right", baseline: "middle", maxWidth: 120 });
-    ctx.restore();
+    if (showHeader) {
+      const hIn = reveal(t, at(0.03), 0.42);
+      ctx.save();
+      ctx.globalAlpha *= hIn;
+      ctx.translate(0, (1 - hIn) * -12);
+      brandBadge(sc, "youtube", 92, 88, 32);
+      drawText(ctx, "YouTube", 138, 76, { size: 31 * S, weight: 750, color: primary, baseline: "middle", maxWidth: 320 });
+      drawText(ctx, "Like this video", 138, 112, { size: 22 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 420 });
+      // Live dot + "baru saja".
+      const dotX = 866;
+      const pulse = 0.65 + 0.35 * Math.sin(t * 5.5);
+      fillCircle(ctx, dotX, 88, 9, withAlpha(accent, 0.35 * pulse + 0.25));
+      fillCircle(ctx, dotX, 88, 5.5, accent);
+      drawText(ctx, "baru saja", 948, 88, { size: 21 * S, weight: 600, color: muted, align: "right", baseline: "middle", maxWidth: 120 });
+      ctx.restore();
+    }
 
     // Video title.
     if (title) {
@@ -144,7 +152,7 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     }
     const likeInk = liked && likeP > 0.6 ? inkOn(accent) : primary;
     const thumbSize = 46 * S;
-    const likeText = liked ? "Disukai" : "Suka";
+    const likeText = liked ? "Liked" : "Like";
     const likeTextSize = 31 * S;
     const likeTextW = measureWidth(ctx, likeText, likeTextSize, 750);
     const likeInnerW = thumbSize + 18 + likeTextW;
@@ -170,7 +178,7 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     fillRR(ctx, dislikeX, pillY, dislikeW, pillH, pillH / 2, withAlpha(theme.surfaceSolid, 0.72));
     strokeRR(ctx, dislikeX + 1, pillY + 1, dislikeW - 2, pillH - 2, pillH / 2 - 1, theme.border, Math.max(2, 2.4));
     const dSize = 28 * S;
-    const dText = "Tidak suka";
+    const dText = "Don't like it";
     const dTextW = measureWidth(ctx, dText, dSize, 620);
     const dInner = 40 * S + 14 + dTextW;
     const dX = dislikeX + (dislikeW - dInner) / 2;
@@ -182,7 +190,7 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     fillRR(ctx, shareX, pillY, shareW, pillH, pillH / 2, withAlpha(theme.surfaceSolid, 0.72));
     strokeRR(ctx, shareX + 1, pillY + 1, shareW - 2, pillH - 2, pillH / 2 - 1, theme.border, Math.max(2, 2.4));
     const sSize = 28 * S;
-    const sText = "Bagikan";
+    const sText = "Share";
     const sTextW = measureWidth(ctx, sText, sSize, 620);
     const sInner = 38 * S + 14 + sTextW;
     const sX = shareX + (shareW - sInner) / 2;
@@ -290,13 +298,15 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     ctx.restore();
 
     // Underline that fills with the count progress.
-    const lineP = ease("ease-out", rawP);
-    const maxLineW = Math.min(lay.totalW * 0.52, 560);
-    const lineH = 10;
-    const lineY = 648;
-    fillRR(ctx, cx - maxLineW / 2, lineY - lineH / 2, maxLineW, lineH, lineH / 2, withAlpha(primary, 0.12));
-    if (lineP > 0.002) {
-      fillRR(ctx, cx - maxLineW / 2, lineY - lineH / 2, Math.max(lineH, maxLineW * lineP), lineH, lineH / 2, accent);
+    if (showUnderline) {
+      const lineP = ease("ease-out", rawP);
+      const maxLineW = Math.min(lay.totalW * 0.52, 560);
+      const lineH = 10;
+      const lineY = 648;
+      fillRR(ctx, cx - maxLineW / 2, lineY - lineH / 2, maxLineW, lineH, lineH / 2, withAlpha(primary, 0.12));
+      if (lineP > 0.002) {
+        fillRR(ctx, cx - maxLineW / 2, lineY - lineH / 2, Math.max(lineH, maxLineW * lineP), lineH, lineH / 2, accent);
+      }
     }
 
     // Note appears when the counter lands.

@@ -20,37 +20,39 @@ interface IosMsg {
 
 export const iosChat: TemplateDef = defineTemplate({
   id: "ios-chat",
-  name: "Chat iMessage",
+  name: "iMessage chats",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Percakapan gaya iMessage dengan gelembung biru dan abu-abu, status mengetik, dan bilah pesan.",
+  categoryLabel: "Social",
+  description: "iMessage style conversations with blue and gray bubbles, typing status, and message bar.",
   schema: [
-    { key: "avatar", label: "Foto avatar", type: "image", group: "Konten" },
-    { key: "name", label: "Nama kontak", type: "text", group: "Konten" },
+    { key: "avatar", label: "Avatar photo", type: "image", group: "Content" },
+    { key: "name", label: "Contact name", type: "text", group: "Content" },
     {
       key: "messages",
-      label: "Pesan",
+      label: "Messages",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 8,
       itemLabelKey: "text",
       itemFields: [
         {
           key: "side",
-          label: "Pengirim",
+          label: "Sender",
           type: "select",
           options: [
-            { value: "them", label: "Kontak" },
-            { value: "me", label: "Saya" },
+            { value: "them", label: "Contact" },
+            { value: "me", label: "I am" },
           ],
         },
-        { key: "text", label: "Isi pesan", type: "textarea" },
+        { key: "text", label: "Message content", type: "textarea" },
       ],
-      defaultItem: { side: "them", text: "Halo!" },
+      defaultItem: { side: "them", text: "Hello!" },
     },
-    { key: "timeLabel", label: "Label waktu di atas chat", type: "text", group: "Konten" },
-    { key: "readReceipt", label: "Teks status di bawah", type: "text", group: "Konten" },
+    { key: "timeLabel", label: "Time label above chat", type: "text", group: "Content" },
+    { key: "readReceipt", label: "Status text below", type: "text", group: "Content" },
+    { key: "inputPlaceholder", label: "Message field placeholder", type: "text", group: "Content" },
+    { key: "typingIndicator", label: "Show typing status", type: "boolean", group: "Motion" },
   ],
   defaults: {
     style: "light",
@@ -58,13 +60,15 @@ export const iosChat: TemplateDef = defineTemplate({
     avatar: "",
     name: "Maya",
     messages: [
-      { side: "them", text: "Kamu udah lihat preview proyek barunya?" },
-      { side: "me", text: "Baru aja! Transisinya halus banget" },
-      { side: "them", text: "Besok kita revisi bareng ya, jam 10?" },
-      { side: "me", text: "Siap, sampai ketemu besok!" },
+      { side: "them", text: "Have you seen the preview of the new project?" },
+      { side: "me", text: "Just now! The transition is very smooth" },
+      { side: "them", text: "Let's revise together tomorrow, okay, at 10 o'clock?" },
+      { side: "me", text: "Ready, see you tomorrow!" },
     ],
-    timeLabel: "Hari ini 09.41",
+    timeLabel: "Today 09.41",
     readReceipt: "Terkirim",
+    inputPlaceholder: "iMessage",
+    typingIndicator: true,
     duration: 6,
     enter: "slide-up",
     enterDur: 0.55,
@@ -80,8 +84,10 @@ export const iosChat: TemplateDef = defineTemplate({
     const ts = timeScale(avail, 4.0);
     const at = (sec: number) => sec * ts;
     const name = str(c.params, "name", "Maya");
-    const timeLabel = str(c.params, "timeLabel", "Hari ini 09.41");
+    const timeLabel = str(c.params, "timeLabel", "Today 09.41");
     const readReceipt = str(c.params, "readReceipt", "Terkirim");
+    const inputPlaceholder = str(c.params, "inputPlaceholder", "iMessage");
+    const typingIndicator = c.params.typingIndicator !== false;
     const messages: IosMsg[] = recordList(c.params, "messages")
       .map((r): IosMsg => ({ side: str(r, "side", "them") === "me" ? "me" : "them", text: str(r, "text", "") }))
       .filter((m) => m.text.trim() !== "")
@@ -100,12 +106,14 @@ export const iosChat: TemplateDef = defineTemplate({
     socialAvatar(ctx, 146, 88, 36, { img: avatarImg(sc), name, accent: "#8e8e93" });
     drawText(ctx, name, 198, 74, { size: 31 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 420 });
     let typingNow = false;
-    for (let i = 0; i < messages.length; i++) {
-      if (messages[i].side !== "them") continue;
-      const prev = i === 0 ? at(0.1) : arrivals[i - 1];
-      if (t >= prev + 0.12 && t < arrivals[i]) typingNow = true;
+    if (typingIndicator) {
+      for (let i = 0; i < messages.length; i++) {
+        if (messages[i].side !== "them") continue;
+        const prev = i === 0 ? at(0.1) : arrivals[i - 1];
+        if (t >= prev + 0.12 && t < arrivals[i]) typingNow = true;
+      }
     }
-    const onlineLabel = typingNow ? "sedang mengetik..." : "iMessage";
+    const onlineLabel = typingNow ? "currently typing..." : "iMessage";
     drawText(ctx, onlineLabel, 198, 108, { size: 21 * S, weight: 500, color: typingNow ? "#0a84ff" : muted, baseline: "middle", maxWidth: 360 });
     drawGlyph(ctx, "video", 932, 88, 40, "#0a84ff", 4);
     fillRR(ctx, 44, 150, W - 88, 1.5, 1, theme.border);
@@ -220,7 +228,7 @@ export const iosChat: TemplateDef = defineTemplate({
     drawGlyph(ctx, "plus", 70, barY + 44, 44, muted, 4.5);
     fillRR(ctx, 112, barY, W - 160, 88, 44, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.08)");
     strokeRR(ctx, 113, barY + 1, W - 162, 86, 43, theme.border, 1.5);
-    drawText(ctx, "iMessage", 146, barY + 45, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 520 });
+    drawText(ctx, inputPlaceholder, 146, barY + 45, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 520 });
     drawGlyph(ctx, "mic", W - 88, barY + 44, 38, muted, 4);
     ctx.restore();
 

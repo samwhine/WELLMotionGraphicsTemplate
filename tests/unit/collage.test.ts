@@ -157,27 +157,27 @@ describe("batas foto", () => {
   it("foto melebihi batas ditolak dengan pesan jelas", () => {
     const over = validatePhotoCount("grid", 12);
     expect(over.ok).toBe(false);
-    expect(over.message).toContain("maksimal 9");
+    expect(over.message).toContain("allows up to 9");
     expect(over.message).toContain("12");
 
     const overBento = validatePhotoCount("bento", 7);
     expect(overBento.ok).toBe(false);
     expect(overBento.message).toContain("Bento");
-    expect(overBento.message).toContain("maksimal 6");
+    expect(overBento.message).toContain("allows up to 6");
 
     const overMarquee = validatePhotoCount("loop-marquee", 21);
     expect(overMarquee.ok).toBe(false);
-    expect(overMarquee.message).toContain("maksimal 20");
+    expect(overMarquee.message).toContain("allows up to 20");
   });
 
   it("foto kurang dari minimal ditolak", () => {
     const under = validatePhotoCount("filmstrip", 2);
     expect(under.ok).toBe(false);
-    expect(under.message).toContain("minimal 3");
+    expect(under.message).toContain("at least 3");
 
     const underCarousel = validatePhotoCount("carousel-3d", 1);
     expect(underCarousel.ok).toBe(false);
-    expect(underCarousel.message).toContain("minimal 2");
+    expect(underCarousel.message).toContain("at least 2");
   });
 
   it("jumlah dalam rentang diterima dan template tak dikenal selalu ok", () => {
@@ -233,7 +233,7 @@ describe("photo refs", () => {
 
   it("semua template kolase memiliki field photos di schema", () => {
     const collage = TEMPLATES.filter((t) => t.category === "collage");
-    expect(collage).toHaveLength(20);
+    expect(collage).toHaveLength(25);
     for (const t of collage) expect(t.schema.some((f) => f.key === "photos")).toBe(true);
   });
 });

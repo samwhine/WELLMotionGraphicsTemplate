@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Inter", "Segoe UI", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "Noto Color Emoji", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", Menlo, Consolas, monospace;
   --color-label: var(--label);
   --color-label-2: var(--label-2);
@@ -191,7 +191,6 @@ button:disabled {
   background: var(--bg-cell);
   border: 1px solid var(--separator);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .panel-soft {

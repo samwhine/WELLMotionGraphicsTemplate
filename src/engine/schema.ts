@@ -4,40 +4,40 @@ import { EASING_OPTIONS, type EasingName } from "./easing";
 import { SPRING_OPTIONS } from "./spring";
 
 export const ENTER_EXIT = [
-  { value: "none", label: "Tidak ada" },
+  { value: "none", label: "Nothing" },
   { value: "fade", label: "Fade" },
-  { value: "slide-up", label: "Slide naik" },
-  { value: "slide-down", label: "Slide turun" },
-  { value: "slide-left", label: "Slide kiri" },
-  { value: "slide-right", label: "Slide kanan" },
+  { value: "slide-up", label: "Slide up" },
+  { value: "slide-down", label: "Slide down" },
+  { value: "slide-left", label: "Left slide" },
+  { value: "slide-right", label: "Slide right" },
   { value: "scale", label: "Scale" },
   { value: "pop", label: "Pop" },
   { value: "blur", label: "Blur" },
   { value: "wipe", label: "Wipe" },
   { value: "mask-reveal", label: "Mask reveal" },
-  { value: "flip-3d", label: "Flip 3D" },
+  { value: "flip-3d", label: "3D Flip" },
 ];
 
 export const TEXT_EFFECTS = [
   { value: "typewriter", label: "Typewriter" },
   { value: "stagger", label: "Stagger" },
   { value: "glitch", label: "Glitch" },
-  { value: "gradient-sweep", label: "Gradient sweep" },
+  { value: "gradient-sweep", label: "Gradient sweeps" },
 ];
 
 export const LOOK_EFFECTS = [
   { value: "glass", label: "Glass" },
   { value: "glow", label: "Glow" },
   { value: "shadow", label: "Shadow" },
-  { value: "grain", label: "Grain" },
-  { value: "vignette", label: "Vignette" },
+  { value: "grain", label: "Grains" },
+  { value: "vignette", label: "Vignettes" },
   { value: "motion-blur", label: "Motion blur" },
 ];
 
 export const OVERLAY_EFFECTS = [
   { value: "confetti", label: "Confetti" },
-  { value: "light-sweep", label: "Light sweep" },
-  { value: "sparkle", label: "Sparkle" },
+  { value: "light-sweep", label: "Light sweeps" },
+  { value: "sparkle", label: "Sparkles" },
 ];
 
 export const PHOTO_TRANSITION_OPTIONS = [
@@ -50,10 +50,10 @@ export const PHOTO_TRANSITION_OPTIONS = [
 export const ALL_EFFECTS = [...TEXT_EFFECTS, ...LOOK_EFFECTS, ...OVERLAY_EFFECTS, ...PHOTO_TRANSITION_OPTIONS];
 
 export const EFFECT_GROUPS: { label: string; items: { value: string; label: string }[] }[] = [
-  { label: "Teks", items: TEXT_EFFECTS },
+  { label: "Text", items: TEXT_EFFECTS },
   { label: "Look", items: LOOK_EFFECTS },
-  { label: "Overlay", items: OVERLAY_EFFECTS },
-  { label: "Transisi foto", items: PHOTO_TRANSITION_OPTIONS },
+  { label: "Overlays", items: OVERLAY_EFFECTS },
+  { label: "Photo transition", items: PHOTO_TRANSITION_OPTIONS },
 ];
 
 export const DEFAULT_PHOTOS: PhotoRef[] = [
@@ -82,71 +82,72 @@ export const DEFAULT_PHOTOS: PhotoRef[] = [
 export const BASE_SCHEMA: ParamField[] = [
   {
     key: "style",
-    label: "Preset gaya",
+    label: "Style presets",
     type: "select",
-    group: "Gaya",
+    group: "Style",
     options: [
       { value: "light", label: "Light" },
       { value: "dark", label: "Dark" },
       { value: "glass", label: "Glass" },
     ],
   },
-  { key: "accent", label: "Warna aksen", type: "color", group: "Gaya" },
-  { key: "color", label: "Warna teks (kosong = tema)", type: "color", group: "Gaya" },
+  { key: "accent", label: "Accent color", type: "color", group: "Style" },
+  { key: "color", label: "Text color (blank = theme)", type: "color", group: "Style" },
   {
     key: "fontSize",
-    label: "Ukuran font",
+    label: "Font size",
     type: "slider",
-    group: "Gaya",
+    group: "Style",
     min: 60,
     max: 140,
     step: 1,
   },
   {
     key: "bg",
-    label: "Background",
+    label: "Backgrounds",
     type: "select",
-    group: "Gaya",
+    group: "Style",
     options: [
-      { value: "preset", label: "Preset gaya" },
-      { value: "solid", label: "Warna solid" },
-      { value: "gradient", label: "Gradient" },
-      { value: "transparent", label: "Transparan" },
+      { value: "preset", label: "Style presets" },
+      { value: "solid", label: "Solid color" },
+      { value: "gradient", label: "Gradients" },
+      { value: "transparent", label: "Transparent" },
+      { value: "green", label: "Green screen (#00B140)" },
     ],
   },
-  { key: "bg1", label: "Warna background 1", type: "color", group: "Gaya", visibleWhen: { key: "bg", in: ["solid", "gradient"] } },
-  { key: "bg2", label: "Warna background 2", type: "color", group: "Gaya", visibleWhen: { key: "bg", in: ["gradient"] } },
-  { key: "enter", label: "Animasi masuk", type: "select", group: "Gerak", options: ENTER_EXIT },
-  { key: "exit", label: "Animasi keluar", type: "select", group: "Gerak", options: ENTER_EXIT },
+  { key: "bg1", label: "Background color 1", type: "color", group: "Style", visibleWhen: { key: "bg", in: ["solid", "gradient"] } },
+  { key: "bg2", label: "Background color 2", type: "color", group: "Style", visibleWhen: { key: "bg", in: ["gradient"] } },
+  { key: "enter", label: "Entry animation", type: "select", group: "Motion", options: ENTER_EXIT },
+  { key: "exit", label: "The animation comes out", type: "select", group: "Motion", options: ENTER_EXIT },
   {
     key: "enterDur",
-    label: "Durasi masuk (dtk)",
+    label: "Login duration (sec)",
     type: "slider",
-    group: "Gerak",
+    group: "Motion",
     min: 0.1,
     max: 2,
     step: 0.05,
     visibleWhen: { key: "enter", in: ENTER_EXIT.map((o) => o.value).filter((v) => v !== "none") },
   },
-  { key: "exitDur", label: "Durasi keluar (dtk)", type: "slider", group: "Gerak", min: 0.1, max: 2, step: 0.05 },
-  { key: "delay", label: "Delay (dtk)", type: "slider", group: "Gerak", min: 0, max: 3, step: 0.05 },
-  { key: "duration", label: "Durasi (dtk)", type: "slider", group: "Gerak", min: 0.5, max: 20, step: 0.1 },
-  { key: "spring", label: "Preset spring", type: "select", group: "Gerak", options: SPRING_OPTIONS },
+  { key: "exitDur", label: "Exit duration (sec)", type: "slider", group: "Motion", min: 0.1, max: 2, step: 0.05 },
+  { key: "delay", label: "Delay (sec)", type: "slider", group: "Motion", min: 0, max: 3, step: 0.05 },
+  { key: "duration", label: "Duration (sec)", type: "slider", group: "Motion", min: 0.5, max: 20, step: 0.1 },
+  { key: "spring", label: "Preset spring", type: "select", group: "Motion", options: SPRING_OPTIONS },
   {
     key: "easing",
-    label: "Easing masuk/keluar",
+    label: "Easing entry/exit",
     type: "select",
-    group: "Gerak",
+    group: "Motion",
     options: [{ value: "spring", label: "Spring" }, ...EASING_OPTIONS],
   },
-  { key: "effects", label: "Effect tambahan", type: "effects", group: "Gerak" },
-  { key: "posX", label: "Posisi X", type: "slider", group: "Transform", min: -0.5, max: 0.5, step: 0.01 },
-  { key: "posY", label: "Posisi Y", type: "slider", group: "Transform", min: -0.5, max: 0.5, step: 0.01 },
-  { key: "scale", label: "Skala", type: "slider", group: "Transform", min: 0.3, max: 2, step: 0.01 },
+  { key: "effects", label: "Additional effects", type: "effects", group: "Motion" },
+  { key: "posX", label: "X position", type: "slider", group: "Transform", min: -0.5, max: 0.5, step: 0.01 },
+  { key: "posY", label: "Y position", type: "slider", group: "Transform", min: -0.5, max: 0.5, step: 0.01 },
+  { key: "scale", label: "Scale", type: "slider", group: "Transform", min: 0.3, max: 2, step: 0.01 },
   { key: "safeArea", label: "Safe area", type: "boolean", group: "Transform" },
   {
     key: "ratio",
-    label: "Rasio",
+    label: "Ratio",
     type: "select",
     group: "Format",
     options: Object.entries(RATIOS).map(([value, r]) => ({ value, label: r.label })),

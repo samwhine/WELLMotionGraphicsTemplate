@@ -1,5 +1,5 @@
 import { clamp, clamp01 } from "../../../engine/easing";
-import { drawPhotoCover, drawText, fillRR, withAlpha } from "../../../engine/draw";
+import { drawPhotoCover, drawText, fillRR, strokeRR, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import { drawPhotoReflection } from "../../../engine/transitions";
@@ -21,18 +21,20 @@ function signedOffset(i: number, pos: number, n: number): number {
 export const collageCarousel3d: TemplateDef = defineTemplate({
   id: "carousel-3d",
   omitFields: ["color"],
-  name: "Carousel 3D",
+  name: "3D Carousel",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Coverflow 3D berputar dengan kedalaman, pantulan lantai, dan crop per foto. 2–10 foto.",
+  categoryLabel: "Photo collage",
+  description: "Coverflow 3D rotates with depth, floor reflection and crop per photo. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["kenBurns", "gap", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Kenangan" },
-    { key: "speed", label: "Kecepatan putar", type: "slider", group: "Gerak", min: 0.3, max: 2.5, step: 0.05 },
-    { key: "showReflection", label: "Pantulan lantai", type: "boolean", group: "Gaya" },
-    { key: "showDots", label: "Indikator titik", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Memories" },
+    { key: "subtitle", label: "Subtitle (optional)", type: "text", group: "Content", placeholder: "Summer 2026" },
+    { key: "speed", label: "Rotary speed", type: "slider", group: "Motion", min: 0.3, max: 2.5, step: 0.05 },
+    { key: "showReflection", label: "Floor reflection", type: "boolean", group: "Style" },
+    { key: "showDots", label: "Point indicator", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -41,9 +43,11 @@ export const collageCarousel3d: TemplateDef = defineTemplate({
     radius: 30,
     gap: 16,
     speed: 1,
-    title: "Kenangan",
+    title: "Memories",
+    subtitle: "",
     showReflection: true,
     showDots: true,
+    border: false,
     kenBurns: false,
     photoTransition: "zoom",
     spring: "lembut",
@@ -58,11 +62,18 @@ export const collageCarousel3d: TemplateDef = defineTemplate({
     const local = Math.max(0, timing.local);
     const speed = num(params, "speed", 1);
     const title = str(params, "title", "");
+    const subtitle = str(params, "subtitle", "").trim();
     const showReflection = bool(params, "showReflection", true);
     const showDots = bool(params, "showDots", true);
+    const showBorder = bool(params, "border", false);
     const fs = num(params, "fontSize", 100) / 100;
     const radius = num(params, "radius", 30) * u;
-    const titleH = title ? Math.min(safe.h * 0.16, 150 * u * fs) : 0;
+    const titleSize = Math.min(64 * u * fs, safe.h * 0.075);
+    const titleH = title || subtitle
+      ? subtitle
+        ? Math.min(safe.h * 0.22, titleSize * 2.1)
+        : Math.min(safe.h * 0.16, 150 * u * fs)
+      : 0;
 
     // Continuous rotation with a tiny hold at each full revolution would break the loop, so keep it smooth.
     const cycles = Math.max(1, (timing.avail / 5.5) * speed);
@@ -87,13 +98,24 @@ export const collageCarousel3d: TemplateDef = defineTemplate({
     ctx.restore();
 
     if (title) {
-      drawText(ctx, title, cx, safe.y + titleH * 0.42, {
-        size: Math.min(64 * u * fs, safe.h * 0.075),
+      drawText(ctx, title, cx, safe.y + titleH * (subtitle ? 0.34 : 0.42), {
+        size: titleSize,
         weight: 700,
         color: theme.text,
         align: "center",
         baseline: "middle",
         maxWidth: safe.w * 0.8,
+        alpha: enterEase,
+      });
+    }
+    if (subtitle) {
+      drawText(ctx, subtitle, cx, safe.y + titleH * (title ? 0.74 : 0.5), {
+        size: titleSize * 0.4,
+        weight: 550,
+        color: withAlpha(theme.text, 0.62),
+        align: "center",
+        baseline: "middle",
+        maxWidth: safe.w * 0.78,
         alpha: enterEase,
       });
     }
@@ -159,6 +181,20 @@ export const collageCarousel3d: TemplateDef = defineTemplate({
       ctx.arcTo(-cardW / 2, -cardH / 2, cardW / 2, -cardH / 2, rr2);
       ctx.closePath();
       ctx.stroke();
+      // Optional crisp white gallery frame.
+      if (showBorder) {
+        const inset = Math.max(3 * u, Math.min(cardW, cardH) * 0.035);
+        strokeRR(
+          ctx,
+          -cardW / 2 + inset,
+          -cardH / 2 + inset,
+          cardW - inset * 2,
+          cardH - inset * 2,
+          Math.max(0, radius - inset * 0.6),
+          "rgba(255,255,255,0.92)",
+          Math.max(2, 5 * u),
+        );
+      }
       // Depth shade on side cards
       if (ad > 0.05) {
         const shade = ctx.createLinearGradient(-cardW / 2, 0, cardW / 2, 0);

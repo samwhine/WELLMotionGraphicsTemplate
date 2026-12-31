@@ -11,30 +11,34 @@ import {
   withAlpha,
   wrapLines,
 } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { closeScene, openScene, pop, timeScale } from "../../_shared/social-kit";
 
 export const card3d: TemplateDef = defineTemplate({
   id: "card-3d",
   omitFields: ["color"],
-  name: "Kartu 3D",
+  name: "3D Card",
   category: "mockup",
   categoryLabel: "Mockup",
-  description: "Kartu foto melayang dengan kemiringan 3D, kilau bergerak, badge, judul, dan subjudul.",
+  description: "Floating photo cards with 3D tilt, moving glitter, badges, titles and subtitles.",
   schema: [
-    { key: "photo", label: "Foto kartu", type: "image", group: "Konten" },
-    { key: "badge", label: "Badge", type: "text", group: "Konten" },
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "subtitle", label: "Subjudul", type: "textarea", group: "Konten" },
-    { key: "ghostCards", label: "Kartu bayangan di belakang", type: "boolean", group: "Gaya" },
+    { key: "photo", label: "Card photo", type: "image", group: "Content" },
+    { key: "badge", label: "Badges", type: "text", group: "Content" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "subtitle", label: "Subtitle", type: "textarea", group: "Content" },
+    { key: "ghostCards", label: "Shadow card on back", type: "boolean", group: "Style" },
+    { key: "glint", label: "Light glint sweep", type: "boolean", group: "Style" },
+    { key: "tilt", label: "Tilt strength", type: "slider", group: "Motion", min: 0, max: 2, step: 0.05 },
   ],
   defaults: {
     photo: "",
     badge: "Unggulan",
-    title: "Kartu produk yang bikin berhenti scroll",
-    subtitle: "Foto, judul, dan aksen dalam satu kartu yang seimbang.",
+    title: "Product cards that make you stop scrolling",
+    subtitle: "Photo, title, and accents in one balanced card.",
     ghostCards: true,
+    glint: true,
+    tilt: 1,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -55,6 +59,8 @@ export const card3d: TemplateDef = defineTemplate({
     const title = str(c.params, "title", "");
     const subtitle = str(c.params, "subtitle", "");
     const ghostCards = c.params.ghostCards !== false;
+    const glintOn = c.params.glint !== false;
+    const tiltAmt = Math.max(0, num(c.params, "tilt", 1)) * (land ? 1 : 0.72);
 
     const cw = land ? 392 : 584;
     const ch = land ? 552 : 812;
@@ -80,7 +86,7 @@ export const card3d: TemplateDef = defineTemplate({
       return;
     }
     const appear = clamp01(floatIn * 2.2);
-    const tilt = (1 - ease("expo-out", clamp01(floatIn))) * -0.16 + Math.sin(t * 1.05) * 0.028;
+    const tilt = ((1 - ease("expo-out", clamp01(floatIn))) * -0.16 + Math.sin(t * 1.05) * 0.028) * tiltAmt;
 
     // Ghost cards behind.
     if (ghostCards) {
@@ -135,14 +141,16 @@ export const card3d: TemplateDef = defineTemplate({
     ctx.fillRect(0, 0, cw, ch * 0.24);
 
     // Glint sweep.
-    const glintP = ((t / Math.max(0.8, avail)) * 1.25) % 1;
-    const gx = -cw * 0.6 + glintP * cw * 2.2;
-    const glint = ctx.createLinearGradient(gx - cw * 0.22, 0, gx + cw * 0.22, ch * 0.6);
-    glint.addColorStop(0, "rgba(255,255,255,0)");
-    glint.addColorStop(0.5, "rgba(255,255,255,0.2)");
-    glint.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = glint;
-    ctx.fillRect(0, 0, cw, ch);
+    if (glintOn) {
+      const glintP = ((t / Math.max(0.8, avail)) * 1.25) % 1;
+      const gx = -cw * 0.6 + glintP * cw * 2.2;
+      const glint = ctx.createLinearGradient(gx - cw * 0.22, 0, gx + cw * 0.22, ch * 0.6);
+      glint.addColorStop(0, "rgba(255,255,255,0)");
+      glint.addColorStop(0.5, "rgba(255,255,255,0.2)");
+      glint.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glint;
+      ctx.fillRect(0, 0, cw, ch);
+    }
 
     // Badge chip.
     const bp = pop(sc, at(0.55), 0.8, "memantul");

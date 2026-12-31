@@ -3,7 +3,7 @@ import { defineTemplate, num, recordList, simpleDuration, str } from "../../../e
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
-import type { GlyphName } from "../../../engine/draw";
+import { drawText, type GlyphName } from "../../../engine/draw";
 import type { TemplateDef } from "../../../engine/types";
 import {
   drawNotifCard,
@@ -15,9 +15,9 @@ import {
 const ITEM_GLYPHS: GlyphName[] = ["comment", "star", "upload", "check", "heart", "bell", "bookmark", "send"];
 
 const DEFAULT_ITEMS = [
-  { appName: "Pesan", title: "Sinta", body: "Preview-nya sudah aku cek, bagus banget!" },
+  { appName: "Message", title: "Sinta", body: "I've checked the preview, it's really good!" },
   { appName: "Kalender", title: "Rapat pukul 13.00", body: "Review desain campaign di ruang Meeting 2." },
-  { appName: "Drive", title: "Upload selesai", body: "4 file berhasil diunggah ke folder Proyek." },
+  { appName: "Drive", title: "Upload is complete", body: "4 files successfully uploaded to Project folder." },
   { appName: "Bank", title: "Pembayaran diterima", body: "Rp 2.500.000 masuk ke rekening utama." },
 ];
 
@@ -29,8 +29,8 @@ function readItems(c: { params: Record<string, unknown> }): { appName: string; t
     const body = str(item, "body", "").trim();
     if (!title && !body) continue;
     out.push({
-      appName: str(item, "appName", "Notifikasi"),
-      title: title || "Notifikasi baru",
+      appName: str(item, "appName", "Notifications"),
+      title: title || "New notification",
       body,
     });
   }
@@ -39,29 +39,33 @@ function readItems(c: { params: Record<string, unknown> }): { appName: string; t
 
 export const notificationStacked: TemplateDef = defineTemplate({
   id: "bertumpuk",
-  name: "Notifikasi bertumpuk",
+  name: "Stacked notifications",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "2–8 notifikasi masuk berurutan lalu menumpuk seperti tumpukan notifikasi ponsel.",
+  categoryLabel: "Notification",
+  description: "2–8 notifications come in sequence then pile up like a pile of cellphone notifications.",
   schema: [
     {
       key: "items",
-      label: "Daftar notifikasi",
+      label: "Notification list",
       type: "list",
-      group: "Konten",
+      group: "Content",
       itemLabelKey: "title",
       minItems: 2,
       maxItems: 8,
-      defaultItem: { appName: "Notifikasi", title: "Judul notifikasi", body: "Isi singkat notifikasi." },
+      defaultItem: { appName: "Notifications", title: "Notification title", body: "Brief content of the notification." },
       itemFields: [
-        { key: "appName", label: "Nama app", type: "text", placeholder: "Nama aplikasi" },
-        { key: "title", label: "Judul", type: "text", placeholder: "Judul notifikasi" },
-        { key: "body", label: "Isi", type: "textarea", placeholder: "Isi notifikasi" },
+        { key: "appName", label: "App name", type: "text", placeholder: "Application name" },
+        { key: "title", label: "Title", type: "text", placeholder: "Notification title" },
+        { key: "body", label: "Contents", type: "textarea", placeholder: "Fill in the notification" },
       ],
     },
+    { key: "spread", label: "Stack gap (%)", type: "slider", group: "Style", min: 5, max: 24, step: 1 },
+    { key: "label", label: "Header text (optional)", type: "text", group: "Content" },
   ],
   defaults: {
     items: DEFAULT_ITEMS.map((it) => ({ ...it })),
+    spread: 12,
+    label: "",
     duration: 6.5,
     enter: "none",
     exit: "fade",
@@ -98,7 +102,9 @@ export const notificationStacked: TemplateDef = defineTemplate({
     for (const m of measured) maxH = Math.max(maxH, m.h);
     const lays: NotifLayout[] = measured.map((m) => ({ ...m, h: maxH }));
     const cardH = maxH;
-    const peek = cardH * 0.115;
+    const spread = Math.min(24, Math.max(4, num(c.params, "spread", 12)));
+    const peek = cardH * (spread / 100);
+    const header = str(c.params, "label", "").trim();
 
     const start = 0.12;
     const gap = Math.max(0.16, Math.min(0.52, (avail * 0.42) / Math.max(1, n)));
@@ -111,6 +117,20 @@ export const notificationStacked: TemplateDef = defineTemplate({
     const regionH = cardH * 0.94 + (n - 1) * peek;
     const y0 = safe.y + Math.max(12 * u, (safe.h - regionH) / 2 - cardH * 0.04);
     const cxCard = safe.x + safe.w / 2;
+
+    if (header) {
+      const headA = clamp01(ease("expo-out", segment(local, 0, 0.35)));
+      drawText(ctx, header, cxCard, Math.max(safe.y + 18 * u, y0 - 28 * u), {
+        size: 22 * u * fs,
+        weight: 650,
+        color: muted,
+        align: "center",
+        baseline: "middle",
+        maxWidth: safe.w * 0.86,
+        tracking: 1.4 * u,
+        alpha: headA,
+      });
+    }
 
     ctx.save();
     for (let i = 0; i <= k; i++) {

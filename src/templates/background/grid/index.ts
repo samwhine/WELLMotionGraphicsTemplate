@@ -5,19 +5,23 @@ import type { TemplateDef } from "../../../engine/types";
 export const bgGrid: TemplateDef = defineTemplate({
   id: "background-grid",
   omitFields: ["color", "fontSize"],
-  name: "Grid perspektif",
+  name: "Perspective grid",
   category: "background",
   categoryLabel: "Background",
-  description: "Loop grid perspektif bergaya retro-futur dengan horizon bercahaya dan orb di atasnya.",
+  description: "Retro-future style perspective grid loop with glowing horizon and orb above.",
   schema: [
-    { key: "horizon", label: "Posisi horizon", type: "slider", group: "Gaya", min: 0.3, max: 0.62, step: 0.01 },
-    { key: "intensity", label: "Intensitas cahaya", type: "slider", group: "Gaya", min: 0.4, max: 1.6, step: 0.05 },
-    { key: "showOrb", label: "Tampilkan orb", type: "boolean", group: "Gaya" },
+    { key: "horizon", label: "Horizon position", type: "slider", group: "Style", min: 0.3, max: 0.62, step: 0.01 },
+    { key: "intensity", label: "Light intensity", type: "slider", group: "Style", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "showOrb", label: "Show orbs", type: "boolean", group: "Style" },
+    { key: "cols", label: "Grid density", type: "slider", group: "Style", min: 8, max: 24, step: 1 },
+    { key: "speed", label: "Grid speed", type: "slider", group: "Motion", min: 0.25, max: 3, step: 0.05 },
   ],
   defaults: {
     horizon: 0.48,
     intensity: 1,
     showOrb: true,
+    cols: 16,
+    speed: 1,
     accent: "#ff4fd8",
     duration: 8,
     enter: "fade",
@@ -115,8 +119,10 @@ export const bgGrid: TemplateDef = defineTemplate({
     ctx.clip();
 
     const rad = Math.PI * 2;
-    const frac0 = (t / dur + 1) % 1;
-    const cols = 16;
+    const gridSpeed = Math.max(0.05, num(c.params, "speed", 1));
+    const frac0 = ((t / dur) * gridSpeed + 1) % 1;
+    const cols = Math.max(6, Math.min(28, Math.round(num(c.params, "cols", 16))));
+    const rows = Math.max(4, Math.round(cols * 0.75));
     // Vertical converging lines.
     ctx.lineWidth = Math.max(1, minS * 0.0016);
     for (let k = -cols; k <= cols; k++) {
@@ -134,7 +140,6 @@ export const bgGrid: TemplateDef = defineTemplate({
       ctx.stroke();
     }
     // Horizontal lines flowing toward the viewer.
-    const rows = 12;
     for (let i = 0; i < rows; i++) {
       const raw = ((i + frac0 * 1) % rows) / rows;
       const depth = Math.pow(raw, 2.35);

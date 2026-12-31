@@ -7,6 +7,7 @@ import type { TemplateDef } from "../../../engine/types";
 import { counterValueAt } from "../../_shared/counter-motion";
 import { drawCounterNumber } from "../../_shared/counter-ui";
 import { drawBurst, drawSpark } from "../../_shared/design-kit";
+import { inkOn } from "../../_shared/social-kit";
 import {
   DEFAULT_CHROMA,
   layoutGreenNumber,
@@ -16,23 +17,24 @@ import {
 const INK = "#ffffff";
 const POP = "#ffe14d";
 const OUTLINE = "#063d1d";
-const PILL_INK = "#063d1d";
 
 export const greenCounterPop: TemplateDef = defineTemplate({
   id: "green-counter-pop",
-  name: "Green screen counter pop",
+  name: "Green screen counter pops",
   category: "text-social",
-  categoryLabel: "Teks & sosial",
-  description: "Penghitung angka energik di atas layar hijau: label pil kuning, digit memantul dan berganti warna saat berputar, garis aksen, dan ledakan partikel saat angka mendarat.",
+  categoryLabel: "Text & social",
+  description: "Energetic number counter over a green screen: yellow pill labels, digits bouncing and changing color as they spin, accent lines and particle explosions when numbers land.",
   schema: [
-    { key: "label", label: "Label", type: "text", group: "Konten", placeholder: "Pengikut baru" },
-    { key: "from", label: "Nilai awal", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "to", label: "Nilai akhir", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "prefix", label: "Prefix", type: "text", group: "Konten", placeholder: "Rp" },
-    { key: "suffix", label: "Suffix", type: "text", group: "Konten", placeholder: "+" },
-    { key: "separator", label: "Pemisah ribuan (titik)", type: "boolean", group: "Konten" },
-    { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
-    { key: "chroma", label: "Warna chroma", type: "color", group: "Gaya", help: "Default #00B140. Latar selalu solid penuh agar mudah di-key." },
+    { key: "label", label: "Labels", type: "text", group: "Content", placeholder: "New followers" },
+    { key: "from", label: "Initial value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "to", label: "Final value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "prefix", label: "Prefix", type: "text", group: "Content", placeholder: "Rp" },
+    { key: "suffix", label: "Suffix", type: "text", group: "Content", placeholder: "+" },
+    { key: "separator", label: "Thousands separator (dot)", type: "boolean", group: "Content" },
+    { key: "speed", label: "Calculation speed", type: "slider", group: "Motion", min: 0.5, max: 2, step: 0.05 },
+    { key: "chroma", label: "Chroma color", type: "color", group: "Style", help: "Default #00B140. The background is always full solid so it's easy to key." },
+    { key: "popColor", label: "Pop accent color", type: "color", group: "Style" },
+    { key: "showRays", label: "Rotating ray ring", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
@@ -40,7 +42,9 @@ export const greenCounterPop: TemplateDef = defineTemplate({
     bg1: DEFAULT_CHROMA,
     bg2: DEFAULT_CHROMA,
     chroma: DEFAULT_CHROMA,
-    label: "Pengikut baru",
+    popColor: POP,
+    showRays: true,
+    label: "New followers",
     from: 0,
     to: 12480,
     prefix: "",
@@ -59,10 +63,10 @@ export const greenCounterPop: TemplateDef = defineTemplate({
   omitFields: ["style", "color", "accent", "bg2"],
   fieldOverrides: {
     bg: {
-      label: "Latar",
+      label: "Background",
       options: [
-        { value: "solid", label: "Hijau solid (chroma)" },
-        { value: "transparent", label: "Transparan (alpha)" },
+        { value: "solid", label: "Solid green (chroma)" },
+        { value: "transparent", label: "Transparent (alpha)" },
       ],
     },
     bg1: { visibleWhen: { key: "bg", in: ["solid"] } },
@@ -79,6 +83,10 @@ export const greenCounterPop: TemplateDef = defineTemplate({
     const suffix = str(c.params, "suffix", "");
     const separator = bool(c.params, "separator", true);
     const speed = Math.max(0.5, num(c.params, "speed", 1.25));
+    const showRays = bool(c.params, "showRays", true);
+    const popRaw = str(c.params, "popColor", POP).trim();
+    const pop = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(popRaw) ? popRaw : POP;
+    const pillInk = inkOn(pop);
     const from = Math.round(num(c.params, "from", 0));
     const to = Math.round(num(c.params, "to", 12480));
     const cx = safe.x + safe.w / 2;
@@ -123,7 +131,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
       Math.max(lay.totalW / 2, lay.size * 0.74) + lay.size * 0.28,
     );
     const rayAlpha = clamp01(local / 0.3) * 0.42;
-    if (rayAlpha > 0.01) {
+    if (showRays && rayAlpha > 0.01) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
@@ -172,12 +180,12 @@ export const greenCounterPop: TemplateDef = defineTemplate({
         ctx.scale(Math.min(1.08, pillPop), Math.min(1.08, pillPop));
         ctx.translate(-cx, -pillY);
         const pw = Math.min(safe.w * 0.84, measureWidth(ctx, label, shownSize, 800) + pillSize * 1.5);
-        fillRR(ctx, cx - pw / 2, pillY - pillH / 2, pw, pillH, pillH / 2, POP);
+        fillRR(ctx, cx - pw / 2, pillY - pillH / 2, pw, pillH, pillH / 2, pop);
         ctx.save();
         ctx.font = fontString(shownSize, 800);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = PILL_INK;
+        ctx.fillStyle = pillInk;
         ctx.fillText(label, cx, pillY + shownSize * 0.04);
         ctx.restore();
         ctx.restore();
@@ -196,8 +204,8 @@ export const greenCounterPop: TemplateDef = defineTemplate({
       direction: to >= from ? 1 : -1,
       style: {
         color: INK,
-        rollColor: POP,
-        separatorColor: POP,
+        rollColor: pop,
+        separatorColor: pop,
         strokeColor: OUTLINE,
         strokeWidth: lay.size * 0.095,
         shadowColor: "rgba(0,0,0,0.28)",
@@ -220,7 +228,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = auxStroke;
       ctx.strokeText(text, x, numberCy);
-      ctx.fillStyle = POP;
+      ctx.fillStyle = pop;
       ctx.fillText(text, x, numberCy);
       ctx.restore();
     };
@@ -234,14 +242,14 @@ export const greenCounterPop: TemplateDef = defineTemplate({
       fillRR(ctx, cx - lineW / 2, barY - barH / 2, lineW, barH, barH / 2, INK);
       const starR = barH * 2.3;
       const tw = 0.78 + 0.22 * Math.sin(c.t * 9);
-      drawSpark(ctx, cx - maxLineW / 2 - starR * 1.4, barY, starR * tw * clamp01(lineP * 3), POP, 4);
+      drawSpark(ctx, cx - maxLineW / 2 - starR * 1.4, barY, starR * tw * clamp01(lineP * 3), pop, 4);
       drawSpark(ctx, cx + maxLineW / 2 + starR * 1.4, barY, starR * (1.56 - tw) * clamp01(lineP * 3), INK, 4);
     }
     ctx.restore();
 
     // Completion burst and a pair of spark flashes outside the block.
     const burstSize = lay.size * 1.45;
-    drawBurst(ctx, cx, numberCy, local, completeAt, POP, burstSize, 18);
+    drawBurst(ctx, cx, numberCy, local, completeAt, pop, burstSize, 18);
     drawBurst(ctx, cx, numberCy, local, completeAt + 0.1, INK, burstSize * 0.8, 12);
 
     if (done) {
@@ -250,7 +258,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
       if (flash > 0.01) {
         const sr = lay.size * 0.32 * flash;
         const edge = Math.min(safe.w * 0.46, lay.totalW / 2 + lay.size * 0.42);
-        drawSpark(ctx, cx - edge, numberCy - lay.size * 0.34, sr, POP, 4);
+        drawSpark(ctx, cx - edge, numberCy - lay.size * 0.34, sr, pop, 4);
         drawSpark(ctx, cx + edge, numberCy + lay.size * 0.26, sr * 0.85, INK, 5);
       }
     }

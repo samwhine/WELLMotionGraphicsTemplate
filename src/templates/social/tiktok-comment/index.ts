@@ -1,6 +1,6 @@
 ﻿import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawParagraph, drawText, fillCircle, fillRR, linearGradient, roundRectPath } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   avatarImg,
@@ -22,43 +22,47 @@ const TIMES = ["2 j lalu", "5 j lalu", "1 h lalu"];
 
 export const tiktokComment: TemplateDef = defineTemplate({
   id: "tiktok-comment",
-  name: "Komentar TikTok",
+  name: "TikTok Comments",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Lembar komentar TikTok di atas cuplikan video: avatar, komentar, suka yang diklik kursor, dan kolom tambah komentar.",
+  categoryLabel: "Social",
+  description: "TikTok comment sheet above the video clip: avatar, comments, hover-click likes, and add a comment field.",
   schema: [
     {
       key: "comments",
-      label: "Daftar komentar",
+      label: "List of comments",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 4,
       itemLabelKey: "user",
       itemFields: [
-        { key: "user", label: "Nama pengguna", type: "text", placeholder: "nama.user" },
-        { key: "text", label: "Isi komentar", type: "textarea" },
-        { key: "likes", label: "Jumlah suka", type: "number", min: 0, max: 999999, step: 1 },
-        { key: "verified", label: "Terverifikasi", type: "boolean" },
+        { key: "user", label: "Username", type: "text", placeholder: "user.name" },
+        { key: "text", label: "Fill in the comments", type: "textarea" },
+        { key: "likes", label: "Number of likes", type: "number", min: 0, max: 999999, step: 1 },
+        { key: "verified", label: "Verified", type: "boolean" },
       ],
-      defaultItem: { user: "nama.user", text: "Keren banget!", likes: 24, verified: false },
+      defaultItem: { user: "user.name", text: "So cool!", likes: 24, verified: false },
     },
-    { key: "likeFirst", label: "Kursor menyukai komentar pertama", type: "boolean", group: "Gerak" },
-    { key: "inputPlaceholder", label: "Teks kolom komentar", type: "text", group: "Konten" },
-    { key: "baseCount", label: "Jumlah komentar awal", type: "number", group: "Konten", min: 0, max: 999999, step: 1 },
+    { key: "likeFirst", label: "The cursor likes the first comment", type: "boolean", group: "Motion" },
+    { key: "inputPlaceholder", label: "Comment column text", type: "text", group: "Content" },
+    { key: "baseCount", label: "Number of initial comments", type: "number", group: "Content", min: 0, max: 999999, step: 1 },
+    { key: "showVideoHeader", label: "Show the video snippet in the header", type: "boolean", group: "Style" },
+    { key: "showInput", label: "Show the add-comment field", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FE2C55",
     comments: [
-      { user: "dimas.pratama", text: "Ini transisinya halus banget, rahasianya pakai spring ya?", likes: 842, verified: false },
-      { user: "sarah.kreatif", text: "Warnanya enak dilihat, bikin betah nonton ulang.", likes: 231, verified: true },
-      { user: "bima.works", text: "Minta tutorial versi lengkapnya dong bang.", likes: 96, verified: false },
-      { user: "nadia.motion", text: "Auto save! Yang bagian zoom-nya juara.", likes: 54, verified: true },
+      { user: "dimas.pratama", text: "This transition is really smooth, the secret is using spring, right?", likes: 842, verified: false },
+      { user: "sarah.kreatif", text: "The colors are pleasing to the eye, making you feel at home watching them again.", likes: 231, verified: true },
+      { user: "bima.works", text: "Request the full version of the tutorial, bro.", likes: 96, verified: false },
+      { user: "nadia.motion", text: "Auto save! The zoom part is the winner.", likes: 54, verified: true },
     ],
     likeFirst: true,
-    inputPlaceholder: "Tambahkan komentar...",
+    inputPlaceholder: "Add a comment...",
     baseCount: 124,
+    showVideoHeader: true,
+    showInput: true,
     duration: 5.5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -75,28 +79,33 @@ export const tiktokComment: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
     const comments = readComments(c.params).slice(0, 4);
     const likeFirst = c.params.likeFirst !== false;
-    const placeholder = str(c.params, "inputPlaceholder", "Tambahkan komentar...");
+    const placeholder = str(c.params, "inputPlaceholder", "Add a comment...");
     const totalCount = Math.max(0, Math.round(Number(c.params.baseCount) || 0)) + comments.length;
+    const showVideoHeader = bool(c.params, "showVideoHeader", true);
+    const showInput = bool(c.params, "showInput", true);
+    const headerInk = showVideoHeader ? "#ffffff" : primary;
 
     // Video snippet header.
-    ctx.save();
-    roundRectPath(ctx, 0, 0, W, H, 44);
-    ctx.clip();
-    drawRefPhoto(ctx, photoAt(sc, 0, 1), 0, 0, W, 360, {});
-    ctx.fillStyle = linearGradient(ctx, 0, 0, 0, 360, [
-      [0, "rgba(4,6,12,0.78)"],
-      [0.55, "rgba(4,6,12,0.42)"],
-      [1, "rgba(4,6,12,0.9)"],
-    ]);
-    ctx.fillRect(0, 0, W, 360);
-    ctx.restore();
+    if (showVideoHeader) {
+      ctx.save();
+      roundRectPath(ctx, 0, 0, W, H, 44);
+      ctx.clip();
+      drawRefPhoto(ctx, photoAt(sc, 0, 1), 0, 0, W, 360, {});
+      ctx.fillStyle = linearGradient(ctx, 0, 0, 0, 360, [
+        [0, "rgba(4,6,12,0.78)"],
+        [0.55, "rgba(4,6,12,0.42)"],
+        [1, "rgba(4,6,12,0.9)"],
+      ]);
+      ctx.fillRect(0, 0, W, 360);
+      ctx.restore();
+    }
 
-    drawStrokeGlyph(ctx, "arrow-left", 68, 82, 40, "#ffffff", 4.6);
-    const title = `${formatThousands(totalCount)} komentar`;
-    drawText(ctx, title, W / 2, 84, { size: 33 * S, weight: 700, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 520 });
+    drawStrokeGlyph(ctx, "arrow-left", 68, 82, 40, headerInk, 4.6);
+    const title = `${formatThousands(totalCount)} comments`;
+    drawText(ctx, title, W / 2, 84, { size: 33 * S, weight: 700, color: headerInk, align: "center", baseline: "middle", maxWidth: 520 });
     // Close (X)
     ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.strokeStyle = headerInk;
     ctx.lineWidth = 5.5;
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -107,11 +116,13 @@ export const tiktokComment: TemplateDef = defineTemplate({
     ctx.stroke();
     ctx.restore();
     // Bottom of header melts into the panel.
-    ctx.fillStyle = linearGradient(ctx, 0, 300, 0, 380, [
-      [0, "rgba(0,0,0,0)"],
-      [1, theme.surface.startsWith("rgba") ? "rgba(0,0,0,0)" : theme.surface],
-    ]);
-    ctx.fillRect(0, 300, W, 80);
+    if (showVideoHeader) {
+      ctx.fillStyle = linearGradient(ctx, 0, 300, 0, 380, [
+        [0, "rgba(0,0,0,0)"],
+        [1, theme.surface.startsWith("rgba") ? "rgba(0,0,0,0)" : theme.surface],
+      ]);
+      ctx.fillRect(0, 300, W, 80);
+    }
 
     // Comment rows.
     const clickAt = at(1.02);
@@ -145,7 +156,7 @@ export const tiktokComment: TemplateDef = defineTemplate({
       });
       const metaY = y + 56 + bodyH + 24;
       drawText(ctx, TIMES[i % TIMES.length], 140, metaY, { size: 21 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 200 });
-      drawText(ctx, "Balas", 140 + 132 * S, metaY, { size: 21 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 140 });
+      drawText(ctx, "Reply", 140 + 132 * S, metaY, { size: 21 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 140 });
 
       // Like column.
       const hx = 900;
@@ -169,17 +180,19 @@ export const tiktokComment: TemplateDef = defineTemplate({
     }
 
     // Input bar.
-    const barIn = ease("expo-out", clamp01((t - at(0.42)) / 0.45));
-    ctx.save();
-    ctx.globalAlpha *= barIn;
-    const barY = H - 186;
-    fillRR(ctx, 44, barY, W - 88, 96, 48, theme.isGlass ? "rgba(255,255,255,0.1)" : theme.surface2);
-    socialAvatar(ctx, 102, barY + 48, 30, { img: avatarImg(sc, "avatar"), name: "Kamu", accent });
-    drawText(ctx, placeholder, 150, barY + 49, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 570 });
-    const ex = 898;
-    fillCircle(ctx, ex, barY + 48, 32, accent);
-    drawGlyph(ctx, "send", ex, barY + 48, 30 * S, "#ffffff", 3.4);
-    ctx.restore();
+    if (showInput) {
+      const barIn = ease("expo-out", clamp01((t - at(0.42)) / 0.45));
+      ctx.save();
+      ctx.globalAlpha *= barIn;
+      const barY = H - 186;
+      fillRR(ctx, 44, barY, W - 88, 96, 48, theme.isGlass ? "rgba(255,255,255,0.1)" : theme.surface2);
+      socialAvatar(ctx, 102, barY + 48, 30, { img: avatarImg(sc, "avatar"), name: "You", accent });
+      drawText(ctx, placeholder, 150, barY + 49, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 570 });
+      const ex = 898;
+      fillCircle(ctx, ex, barY + 48, 32, accent);
+      drawGlyph(ctx, "send", ex, barY + 48, 30 * S, "#ffffff", 3.4);
+      ctx.restore();
+    }
     // Home indicator.
     fillRR(ctx, W / 2 - 120, H - 34, 240, 8, 4, "rgba(255,255,255,0.35)");
 

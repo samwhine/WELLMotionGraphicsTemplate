@@ -4,7 +4,7 @@ import { collectPageErrors, waitForPaintedCanvas } from "./helpers";
 test.describe("Halaman /check", () => {
   test("diagnostik font, ikon, Glisse, Motion, WebCodecs, dan registry", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/");
+    await page.goto("/templates/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
     await page.getByTestId("nav-check").click();
     await expect(page).toHaveURL(/\/check\/?$/);
@@ -24,7 +24,7 @@ test.describe("Halaman /check", () => {
     expect(platformStats.distinct).toBeGreaterThanOrEqual(2); // logo putih + sel latar gelap
     expect(platformStats.nonBlank).toBeGreaterThan(200);
     await expect(page.getByTestId("check-simple-icons")).toBeVisible();
-    await expect(page.getByTestId("check-simple-icons")).toContainText("merek resmi");
+    await expect(page.getByTestId("check-simple-icons")).toContainText("official brands");
 
     // Lucide.
     const lucideIcons = await page.locator('[data-testid="check-lucide-row"] svg').count();
@@ -37,11 +37,11 @@ test.describe("Halaman /check", () => {
     await page.getByTestId("glisse-btn-filled").click();
     await page.getByTestId("glisse-btn-glass").click();
     await page.getByTestId("glisse-btn-destructive").click();
-    await expect(page.getByTestId("check-glisse")).toContainText("Segmen: glass");
+    await expect(page.getByTestId("check-glisse")).toContainText("Segment: glass");
 
     // Motion.
     await expect(page.getByTestId("check-motion-box")).toBeVisible();
-    await expect(page.getByTestId("check-motion-box")).toContainText("Motion aktif");
+    await expect(page.getByTestId("check-motion-box")).toContainText("Motion active");
 
     // Branding: wordmark WELL tampil di header /check dan gambarnya termuat.
     const checkLogo = page.getByTestId("check-logo");
@@ -50,11 +50,11 @@ test.describe("Halaman /check", () => {
       .poll(async () => checkLogo.evaluate((el) => (el as HTMLImageElement).naturalWidth), { timeout: 10_000 })
       .toBeGreaterThan(0);
 
-    // Registry: 92 template, tanpa masalah.
+    // Registry: 117 template, tanpa masalah.
     await expect(page.getByTestId("check-registry")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("check-registry-problems")).toHaveCount(0);
-    await expect(page.getByTestId("check-registry")).toContainText("92 template");
-    await expect(page.getByTestId("check-registry")).toContainText("10 kategori");
+    await expect(page.getByTestId("check-registry")).toContainText("117 template");
+    await expect(page.getByTestId("check-registry")).toContainText("10 categories");
     await expect(page.getByTestId("check-registry")).toContainText("1 feed");
 
     // WebCodecs: tunggu probe selesai lalu periksa konsistensi capability.

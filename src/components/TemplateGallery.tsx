@@ -58,7 +58,7 @@ export function TemplateGallery() {
           <div>
             <h1 className="text-[34px] font-bold leading-tight tracking-[-0.025em] text-label sm:text-[40px]">Template</h1>
             <p className="mt-1 text-[15px] text-label-2">
-              {total} template · {categories.length} kategori · semua diproses di browser
+              {total} templates · {categories.length} categories · all processed in the browser
             </p>
           </div>
         </div>
@@ -70,10 +70,10 @@ export function TemplateGallery() {
               type="search"
               className="input search-field h-10 rounded-xl pl-9 pr-10 text-[15px]"
               style={{ paddingLeft: "2.25rem", paddingRight: "2.5rem" }}
-              placeholder="Cari template, kategori, atau kata kunci"
+              placeholder="Search for templates, categories or keywords"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Cari template"
+              aria-label="Search for templates"
               data-testid="gallery-search"
             />
             {query ? (
@@ -81,14 +81,14 @@ export function TemplateGallery() {
                 type="button"
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-label-2 hover:bg-fill-2 hover:text-label"
                 onClick={() => setQuery("")}
-                aria-label="Hapus pencarian"
+                aria-label="Delete search"
               >
                 <X className="h-4 w-4" />
               </button>
             ) : null}
           </label>
           <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            <div className="flex w-max gap-2 sm:w-auto sm:flex-wrap" role="tablist" aria-label="Filter kategori">
+            <div className="flex w-max gap-2 sm:w-auto sm:flex-wrap" role="tablist" aria-label="Filter categories">
               <button
                 type="button"
                 role="tab"
@@ -97,7 +97,7 @@ export function TemplateGallery() {
                 onClick={() => setCategory("all")}
                 data-testid="gallery-cat-all"
               >
-                Semua <span className="text-[11px] opacity-70">{total}</span>
+                All <span className="text-[11px] opacity-70">{total}</span>
               </button>
               {categories.map((c) => {
                 const count = groups.find((g) => g.category === c.id)?.count ?? 0;
@@ -122,23 +122,23 @@ export function TemplateGallery() {
         <div className="mt-6 flex items-center justify-between gap-3">
           <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-label">
             {query.trim() ? (
-              <>Hasil untuk &ldquo;{query.trim()}&rdquo;</>
+              <>Results for &ldquo;{query.trim()}&rdquo;</>
             ) : category === "all" ? (
-              "Semua template"
+              "All templates"
             ) : (
               (activeLabel ?? "Template")
             )}
           </h2>
           <span className="text-[13px] tabular-nums text-label-2" data-testid="gallery-count">
-            {matches.length} template
+            {matches.length} templates
           </span>
         </div>
 
         {matches.length === 0 ? (
           <div className="panel mt-3 p-10 text-center" data-testid="gallery-empty">
-            <div className="text-[17px] font-semibold text-label">Tidak ada template yang cocok</div>
+            <div className="text-[17px] font-semibold text-label">No matching templates</div>
             <p className="mx-auto mt-1.5 max-w-md text-[14px] leading-relaxed text-label-2">
-              Coba kata kunci lain seperti &ldquo;chat&rdquo;, &ldquo;kolase&rdquo;, &ldquo;chart&rdquo;, atau hapus filter kategori.
+              Try another keyword like &ldquo;chat&rdquo;, &ldquo;collage&rdquo;, &ldquo;chart&rdquo;, or clear the category filter.
             </p>
             <GlisseButton
               variant="filled"
@@ -149,7 +149,7 @@ export function TemplateGallery() {
                 setCategory("all");
               }}
             >
-              Tampilkan semua template
+              Show all templates
             </GlisseButton>
           </div>
         ) : (
@@ -172,7 +172,7 @@ export function TemplateGallery() {
                     </span>
                     {tpl.exportKind === "feed" ? (
                       <span className="absolute right-2 top-2 rounded-full bg-green px-2 py-0.5 text-[10px] font-semibold text-white">
-                        Feed · ZIP gambar
+                        Feed · image ZIP
                       </span>
                     ) : null}
                   </div>
@@ -180,7 +180,7 @@ export function TemplateGallery() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-label">{tpl.name}</h3>
                       <span className="mt-0.5 flex-none text-[12px] tabular-nums text-label-2">
-                        {tpl.exportKind === "feed" ? "statis" : formatSeconds(dur, 1)}
+                        {tpl.exportKind === "feed" ? "static" : formatSeconds(dur, 1)}
                       </span>
                     </div>
                     <p className="mt-0.5 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-label-2">{tpl.description}</p>
@@ -199,8 +199,7 @@ export function TemplateGallery() {
         )}
 
         <footer className="mt-12 border-t border-separator pt-5 text-[12px] leading-relaxed text-label-2">
-          Semua render, preset, dan export berjalan lokal di browser memakai Canvas 2D + WebCodecs. Tidak ada akun,
-          unggahan, atau penyimpanan permanen — muat ulang halaman berarti mulai dari awal.
+          All rendering, presets, and exports run locally in the browser using Canvas 2D + WebCodecs. No accounts, uploads, or permanent storage. Reloading the page starts over.
         </footer>
       </main>
     </div>

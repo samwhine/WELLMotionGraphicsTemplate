@@ -15,20 +15,22 @@ function polygonPath(ctx: CanvasRenderingContext2D, pts: Point[]): void {
 export const collageSplitDuo: TemplateDef = defineTemplate({
   id: "split-duo",
   omitFields: ["color"],
-  name: "Split duo",
+  name: "Split duos",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Dua panel kiri-kanan bergantian ganti foto dengan pembatas miring yang bisa diatur. Atur tahan, kecepatan ganti, dan label. 2–10 foto.",
+    "Two left-right panels alternately change photos with adjustable tilt borders. Set hold, change speed, and label. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["radius", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Dua sisi cerita" },
-    { key: "slant", label: "Kemiringan pembatas (°)", type: "slider", group: "Gaya", min: -24, max: 24, step: 1 },
-    { key: "hold", label: "Tahan per ganti (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
-    { key: "transDur", label: "Kecepatan ganti (dtk)", type: "slider", group: "Gerak", min: 0.2, max: 1, step: 0.05 },
-    { key: "showBadges", label: "Label nomor foto", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Two sides of the story" },
+    { key: "slant", label: "Limiter slope (°)", type: "slider", group: "Style", min: -24, max: 24, step: 1 },
+    { key: "hold", label: "Hold per change (sec)", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+    { key: "transDur", label: "Switching speed (sec)", type: "slider", group: "Motion", min: 0.2, max: 1, step: 0.05 },
+    { key: "showBadges", label: "Photo number label", type: "boolean", group: "Style" },
+    { key: "showDivider", label: "Accent divider", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(4, {
     duration: 6,
@@ -40,8 +42,10 @@ export const collageSplitDuo: TemplateDef = defineTemplate({
     slant: 10,
     hold: 1.05,
     transDur: 0.5,
-    title: "Dua sisi cerita",
+    title: "Two sides of the story",
     showBadges: true,
+    showDivider: true,
+    border: false,
     kenBurns: true,
     spring: "lembut",
   }),
@@ -59,6 +63,8 @@ export const collageSplitDuo: TemplateDef = defineTemplate({
     const slant = num(params, "slant", 10);
     const title = str(params, "title", "").trim();
     const showBadges = bool(params, "showBadges", true);
+    const showDivider = bool(params, "showDivider", true);
+    const showBorder = bool(params, "border", false);
     const gap = Math.max(0, num(params, "gap", 18)) * u;
     const fs = num(params, "fontSize", 100) / 100;
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
@@ -120,21 +126,36 @@ export const collageSplitDuo: TemplateDef = defineTemplate({
       ctx.strokeStyle = withAlpha("#ffffff", 0.3);
       ctx.lineWidth = Math.max(1, 1.4 * u);
       ctx.stroke();
+      if (showBorder) {
+        const inset = Math.max(4 * u, Math.min(stage.w, stage.h) * 0.022);
+        const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+        const my = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const kx = Math.max(0.6, 1 - (inset * 2) / Math.max(1, stage.w * 0.45));
+        const ky = Math.max(0.6, 1 - (inset * 2) / Math.max(1, stage.h));
+        const frame = pts.map((p) => ({ x: mx + (p.x - mx) * kx, y: my + (p.y - my) * ky }));
+        polygonPath(ctx, frame);
+        ctx.strokeStyle = "rgba(255,255,255,0.92)";
+        ctx.lineWidth = Math.max(2, 4.5 * u);
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
     };
 
     drawPane(geo.left, state.left, leftPhoto);
     drawPane(geo.right, state.right, rightPhoto);
 
     // Accent divider riding the gap between both panes.
-    ctx.save();
-    ctx.strokeStyle = theme.accent;
-    ctx.lineWidth = Math.max(2, 4 * u);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(geo.line.x1, geo.line.y1 + 10 * u);
-    ctx.lineTo(geo.line.x2, geo.line.y2 - 10 * u);
-    ctx.stroke();
-    ctx.restore();
+    if (showDivider) {
+      ctx.save();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = Math.max(2, 4 * u);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(geo.line.x1, geo.line.y1 + 10 * u);
+      ctx.lineTo(geo.line.x2, geo.line.y2 - 10 * u);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (showBadges) {
       const pillH = Math.max(24 * u, 36 * u * fs);

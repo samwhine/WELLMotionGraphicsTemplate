@@ -18,29 +18,35 @@ import { drawPulseRing } from "../../_shared/design-kit";
 export const iosIncomingCall: TemplateDef = defineTemplate({
   id: "ios-incoming-call",
   omitFields: ["color"],
-  name: "Panggilan masuk iOS",
+  name: "iOS incoming call",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Layar panggilan masuk dengan avatar berdenyut, tombol tolak dan terima, lalu kursor menjawab panggilan.",
+  categoryLabel: "Social",
+  description: "Incoming call screen with pulsating avatar, reject and accept buttons, then cursor answering the call.",
   schema: [
-    { key: "avatar", label: "Foto pemanggil", type: "image", group: "Konten" },
-    { key: "caller", label: "Nama pemanggil", type: "text", group: "Konten" },
-    { key: "subtitle", label: "Keterangan", type: "text", group: "Konten" },
-    { key: "declineLabel", label: "Label tolak", type: "text", group: "Konten" },
-    { key: "acceptLabel", label: "Label terima", type: "text", group: "Konten" },
-    { key: "autoAnswer", label: "Kursor menjawab panggilan", type: "boolean", group: "Gerak" },
-    { key: "pulse", label: "Kekuatan denyut", type: "slider", group: "Gerak", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "avatar", label: "Caller photo", type: "image", group: "Content" },
+    { key: "caller", label: "Caller name", type: "text", group: "Content" },
+    { key: "subtitle", label: "Description", type: "text", group: "Content" },
+    { key: "declineLabel", label: "Reject label", type: "text", group: "Content" },
+    { key: "acceptLabel", label: "Received label", type: "text", group: "Content" },
+    { key: "connectedLabel", label: "Connected label", type: "text", group: "Content" },
+    { key: "autoAnswer", label: "The cursor answers the call", type: "boolean", group: "Motion" },
+    { key: "pulse", label: "Pulse strength", type: "slider", group: "Motion", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "waveform", label: "Show call waveform", type: "boolean", group: "Motion" },
+    { key: "screen", label: "Phone screen", type: "select", group: "Style", options: [{ value: "full", label: "Full screen (call background)" }, { value: "bare", label: "Call UI only (no phone)" }] },
   ],
   defaults: {
     style: "light",
     accent: "#30d158",
     avatar: "",
     caller: "Raka Mahendra",
-    subtitle: "Panggilan video",
-    declineLabel: "Tolak",
-    acceptLabel: "Terima",
+    subtitle: "Video call",
+    declineLabel: "Reject",
+    acceptLabel: "Accept",
+    connectedLabel: "Connected",
+    screen: "full",
     autoAnswer: true,
     pulse: 1,
+    waveform: true,
     duration: 5.5,
     enter: "fade",
     enterDur: 0.4,
@@ -51,50 +57,56 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
   },
   getDuration: simpleDuration,
   render(c) {
-    const sc = openScene(c, 0.62);
+    const bare = str(c.params, "screen", "full") === "bare";
+    const sc = openScene(c, 0.62, bare ? { panel: false } : {});
     const { ctx, W, H, fs: S, t, avail, accent, spring } = sc;
     const ts = timeScale(avail, 4.0);
     const at = (sec: number) => sec * ts;
     const caller = str(c.params, "caller", "Raka Mahendra");
-    const subtitle = str(c.params, "subtitle", "Panggilan video");
-    const declineLabel = str(c.params, "declineLabel", "Tolak");
-    const acceptLabel = str(c.params, "acceptLabel", "Terima");
+    const subtitle = str(c.params, "subtitle", "Video call");
+    const declineLabel = str(c.params, "declineLabel", "Reject");
+    const acceptLabel = str(c.params, "acceptLabel", "Accept");
+    const connectedLabel = str(c.params, "connectedLabel", "Connected").trim() || "Connected";
     const autoAnswer = c.params.autoAnswer !== false;
     const pulse = Math.max(0.2, num(c.params, "pulse", 1));
+    const waveform = c.params.waveform !== false;
 
-    clipCard(sc, 44);
-    ctx.save();
-    roundRectPath(ctx, 0, 0, W, H, 44);
-    ctx.clip();
-    const g = linearGradient(ctx, 0, 0, W, H, [
-      [0, "#070b18"],
-      [0.45, mixHex(accent, "#0a1626", 0.68)],
-      [1, "#04060d"],
-    ]);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    const blob = ctx.createRadialGradient(500, 500, 0, 500, 500, 620);
-    blob.addColorStop(0, withAlpha(accent, 0.3 * pulse));
-    blob.addColorStop(1, withAlpha(accent, 0));
-    ctx.fillStyle = blob;
-    ctx.fillRect(0, 0, W, H);
-    // fine grain-like dots (deterministic grid)
-    ctx.save();
-    ctx.globalAlpha = 0.07;
-    ctx.fillStyle = "#ffffff";
-    for (let i = 0; i < 70; i++) {
-      const x = ((i * 137) % 1000) + 12;
-      const y = ((i * 211) % 1612) + 12;
-      ctx.beginPath();
-      ctx.arc(x, y, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2);
-      ctx.fill();
+    if (!bare) {
+      clipCard(sc, 44);
+      ctx.save();
+      roundRectPath(ctx, 0, 0, W, H, 44);
+      ctx.clip();
+      const g = linearGradient(ctx, 0, 0, W, H, [
+        [0, "#070b18"],
+        [0.45, mixHex(accent, "#0a1626", 0.68)],
+        [1, "#04060d"],
+      ]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      const blob = ctx.createRadialGradient(500, 500, 0, 500, 500, 620);
+      blob.addColorStop(0, withAlpha(accent, 0.3 * pulse));
+      blob.addColorStop(1, withAlpha(accent, 0));
+      ctx.fillStyle = blob;
+      ctx.fillRect(0, 0, W, H);
+      // fine grain-like dots (deterministic grid)
+      ctx.save();
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = "#ffffff";
+      for (let i = 0; i < 70; i++) {
+        const x = ((i * 137) % 1000) + 12;
+        const y = ((i * 211) % 1612) + 12;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+
     }
-    ctx.restore();
-    ctx.restore();
 
     // Top label.
     const labelIn = ease("expo-out", clamp01((t - at(0.04)) / 0.42));
-    drawText(ctx, "Panggilan masuk", W / 2, 144, {
+    drawText(ctx, "Incoming call", W / 2, 144, {
       size: 27 * S,
       weight: 600,
       color: "rgba(255,255,255,0.78)",
@@ -160,7 +172,7 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
     const statusY = 832;
     if (answered) {
       const elapsed = Math.max(0, t - answerAt);
-      drawText(ctx, `Terhubung · ${formatTimeCode(Math.floor(elapsed))}`, cx, statusY, {
+      drawText(ctx, `${connectedLabel} · ${formatTimeCode(Math.floor(elapsed))}`, cx, statusY, {
         size: 30 * S,
         weight: 550,
         color: "#8ef0ad",
@@ -168,10 +180,12 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
         baseline: "middle",
         maxWidth: W - 160,
       });
-      // tiny waveform bars under status
-      for (let i = 0; i < 9; i++) {
-        const hgt = 8 + 26 * Math.abs(Math.sin(t * 5.2 + i * 0.9)) * (i % 2 === 0 ? 1 : 0.6);
-        fillRR(ctx, cx - 110 + i * 26, statusY + 48 - hgt / 2, 12, hgt, 6, withAlpha("#8ef0ad", 0.75));
+      if (waveform) {
+        // tiny waveform bars under status
+        for (let i = 0; i < 9; i++) {
+          const hgt = 8 + 26 * Math.abs(Math.sin(t * 5.2 + i * 0.9)) * (i % 2 === 0 ? 1 : 0.6);
+          fillRR(ctx, cx - 110 + i * 26, statusY + 48 - hgt / 2, 12, hgt, 6, withAlpha("#8ef0ad", 0.75));
+        }
       }
     } else {
       drawText(ctx, `${subtitle}…`, cx, statusY, {
@@ -220,14 +234,13 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
     ctx.restore();
     drawGlyph(ctx, "phone", 0, 0, 70, "#ffffff", 5);
     ctx.restore();
-    drawText(ctx, answered ? "Tersambung" : acceptLabel, accX, btnY + br + 44, { size: 27 * S, weight: 550, color: "rgba(255,255,255,0.9)", align: "center", baseline: "middle", maxWidth: 220 });
-    fillRR(ctx, W / 2 - 150, H - 48, 300, 10, 5, "rgba(255,255,255,0.78)");
+    drawText(ctx, answered ? "Connected" : acceptLabel, accX, btnY + br + 44, { size: 27 * S, weight: 550, color: "rgba(255,255,255,0.9)", align: "center", baseline: "middle", maxWidth: 220 });
+    if (!bare) fillRR(ctx, W / 2 - 150, H - 48, 300, 10, 5, "rgba(255,255,255,0.78)");
 
     if (autoAnswer) drawClickCursor(sc, accX, btnY + 6, answerAt, { from: [930, H - 150], size: 62, tint: "#30d158" });
     void drawParagraph;
     void spring;
     void ringY;
-    ctx.restore();
     closeScene(sc);
   },
 });

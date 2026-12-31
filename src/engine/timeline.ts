@@ -275,7 +275,7 @@ export function makeTrack(kind: TrackKind, index: number): StudioTrack {
 export function makeProject(ratio: string, width: number, height: number, fps: number): StudioProject {
   return {
     id: `p${Date.now().toString(36)}`,
-    name: "Proyek Studio",
+    name: "Studio Project",
     width,
     height,
     ratio,

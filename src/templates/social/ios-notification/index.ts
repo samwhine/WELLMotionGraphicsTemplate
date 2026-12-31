@@ -17,25 +17,25 @@ interface NotifItem {
 export const iosNotification: TemplateDef = defineTemplate({
   id: "ios-notification",
   omitFields: ["color"],
-  name: "Notifikasi iOS",
+  name: "iOS Notifications",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Layar kunci dengan jam besar, tanggal, dan tumpukan notifikasi bergaya iOS yang masuk satu per satu.",
+  categoryLabel: "Social",
+  description: "A lock screen with a big clock, date, and a stack of iOS-style notifications that come in one by one.",
   schema: [
-    { key: "timeLabel", label: "Jam", type: "text", group: "Konten", placeholder: "09.41" },
-    { key: "dateLabel", label: "Tanggal", type: "text", group: "Konten" },
+    { key: "timeLabel", label: "Hours", type: "text", group: "Content", placeholder: "09.41" },
+    { key: "dateLabel", label: "Date", type: "text", group: "Content" },
     {
       key: "notifications",
-      label: "Daftar notifikasi",
+      label: "Notification list",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 4,
       itemLabelKey: "title",
       itemFields: [
         {
           key: "app",
-          label: "Aplikasi",
+          label: "Application",
           type: "select",
           options: [
             { value: "imessage", label: "iMessage" },
@@ -48,25 +48,29 @@ export const iosNotification: TemplateDef = defineTemplate({
             { value: "reddit", label: "Reddit" },
           ],
         },
-        { key: "title", label: "Judul", type: "text" },
-        { key: "body", label: "Isi", type: "textarea" },
-        { key: "time", label: "Waktu", type: "text", placeholder: "sekarang" },
+        { key: "title", label: "Title", type: "text" },
+        { key: "body", label: "Contents", type: "textarea" },
+        { key: "time", label: "Time", type: "text", placeholder: "now" },
       ],
-      defaultItem: { app: "imessage", title: "Pesan baru", body: "Ayo mulai proyek barunya hari ini!", time: "sekarang" },
+      defaultItem: { app: "imessage", title: "New message", body: "Let's start a new project today!", time: "now" },
     },
-    { key: "wallpaper", label: "Tampilan wallpaper", type: "select", group: "Gaya", options: [{ value: "gelap", label: "Gelap" }, { value: "terang", label: "Terang" }] },
+    { key: "wallpaper", label: "Wallpaper display", type: "select", group: "Style", options: [{ value: "gelap", label: "Dark" }, { value: "terang", label: "Bright" }] },
+    { key: "hintLabel", label: "Bottom hint chip", type: "text", group: "Content" },
+    { key: "showShortcuts", label: "Show lock screen shortcuts", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#5e5ce6",
     timeLabel: "09.41",
-    dateLabel: "Kamis, 25 Desember",
+    dateLabel: "Thursday, December 25",
     notifications: [
-      { app: "imessage", title: "Raka Mahendra", body: "Preview barunya udah aku kirim, cek ya!", time: "sekarang" },
-      { app: "instagram", title: "nadia.motion", body: "mulai mengikuti kamu.", time: "1 mnt lalu" },
-      { app: "whatsapp", title: "Tim Kreatif", body: "Rapat pukul 10.00, jangan lupa bawa moodboard.", time: "5 mnt lalu" },
+      { app: "imessage", title: "Raka Mahendra", body: "I've sent the new preview, check it out!", time: "now" },
+      { app: "instagram", title: "nadia.motion", body: "start following you.", time: "1 min ago" },
+      { app: "whatsapp", title: "Creative Team", body: "Meeting at 10.00, don't forget to bring a moodboard.", time: "5 min ago" },
     ],
     wallpaper: "gelap",
+    hintLabel: "Swipe up",
+    showShortcuts: true,
     duration: 6,
     enter: "fade",
     enterDur: 0.4,
@@ -84,6 +88,8 @@ export const iosNotification: TemplateDef = defineTemplate({
     const timeLabel = str(c.params, "timeLabel", "09.41");
     const dateLabel = str(c.params, "dateLabel", "Kamis, 25 Desember");
     const lightWp = str(c.params, "wallpaper", "gelap") === "terang";
+    const hintLabel = str(c.params, "hintLabel", "Swipe up").trim();
+    const showShortcuts = c.params.showShortcuts !== false;
     const items: NotifItem[] = recordList(c.params, "notifications")
       .map((r) => {
         const raw = str(r, "app", "imessage") as PlatformId;
@@ -91,7 +97,7 @@ export const iosNotification: TemplateDef = defineTemplate({
           app: APP_IDS.includes(raw) ? raw : "imessage",
           title: str(r, "title", ""),
           body: str(r, "body", ""),
-          time: str(r, "time", "sekarang"),
+          time: str(r, "time", "now"),
         };
       })
       .slice(0, 4);
@@ -195,14 +201,18 @@ export const iosNotification: TemplateDef = defineTemplate({
     // Bottom shortcuts + home indicator.
     const bottomIn = ease("expo-out", clamp01((t - at(0.2)) / 0.5));
     const by = H - 156;
-    fillCircle(ctx, 140, by, 52, "rgba(255,255,255,0.14)");
-    drawGlyph(ctx, "camera", 140, by, 42, "#ffffff", 3.5);
-    fillCircle(ctx, W - 140, by, 52, "rgba(255,255,255,0.14)");
-    drawGlyph(ctx, "mic", W - 140, by, 42, "#ffffff", 3.5);
+    if (showShortcuts) {
+      fillCircle(ctx, 140, by, 52, "rgba(255,255,255,0.14)");
+      drawGlyph(ctx, "camera", 140, by, 42, "#ffffff", 3.5);
+      fillCircle(ctx, W - 140, by, 52, "rgba(255,255,255,0.14)");
+      drawGlyph(ctx, "mic", W - 140, by, 42, "#ffffff", 3.5);
+    }
     fillRR(ctx, W / 2 - 150, H - 44, 300, 10, 5, withAlpha("#ffffff", 0.82 * bottomIn));
-    // "Cukup lama" hint chip.
-    fillRR(ctx, W / 2 - 96, 1008, 192, 52, 26, "rgba(255,255,255,0.18)");
-    drawText(ctx, "Geser ke atas", W / 2, 1035, { size: 22 * S, weight: 600, color: "rgba(255,255,255,0.9)", align: "center", baseline: "middle", maxWidth: 170 });
+    // Bottom hint chip.
+    if (hintLabel) {
+      fillRR(ctx, W / 2 - 96, 1008, 192, 52, 26, "rgba(255,255,255,0.18)");
+      drawText(ctx, hintLabel, W / 2, 1035, { size: 22 * S, weight: 600, color: "rgba(255,255,255,0.9)", align: "center", baseline: "middle", maxWidth: 170 });
+    }
     ctx.restore();
     closeScene(sc);
   },

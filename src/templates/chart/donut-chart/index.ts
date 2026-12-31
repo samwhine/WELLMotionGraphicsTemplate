@@ -1,6 +1,6 @@
 import { drawText, fillRR, measureWidth, withAlpha } from "../../../engine/draw";
 import { clamp, clamp01, ease, segment } from "../../../engine/easing";
-import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -19,22 +19,26 @@ export const donutChart: TemplateDef = defineTemplate({
   name: "Donut chart",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Donut chart dengan arc berputar masuk bertahap, angka total di tengah, dan legend.",
+  description: "Donut chart with arc rotating in stages, total number in the middle, and legend.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "data", label: "Data (pisah koma)", type: "text", group: "Konten", help: "Contoh: 38, 27, 21, 14" },
-    { key: "labels", label: "Label (pisah koma)", type: "text", group: "Konten", help: "Contoh: Langsung, Pencarian, Sosial, Lainnya" },
-    { key: "centerLabel", label: "Keterangan tengah", type: "text", group: "Konten" },
-    { key: "suffix", label: "Akhiran nilai", type: "text", group: "Konten", help: "Misal % atau kosongkan" },
-    { key: "showLegend", label: "Tampilkan legend", type: "boolean", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "data", label: "Data (comma separated)", type: "text", group: "Content", help: "Example: 38, 27, 21, 14" },
+    { key: "labels", label: "Label (comma separated)", type: "text", group: "Content", help: "Examples: Live, Search, Social, Other" },
+    { key: "centerLabel", label: "Middle caption", type: "text", group: "Content" },
+    { key: "suffix", label: "Value suffix", type: "text", group: "Content", help: "For example % or leave blank" },
+    { key: "showLegend", label: "Show legend", type: "boolean", group: "Content" },
+    { key: "gap", label: "Gap between segments", type: "slider", group: "Style", min: 0, max: 0.12, step: 0.01 },
+    { key: "rotation", label: "Start angle (degrees)", type: "slider", group: "Style", min: -180, max: 180, step: 5 },
   ],
   defaults: {
-    title: "Sumber Kunjungan",
+    title: "Visiting Resources",
     data: "38, 27, 21, 14",
-    labels: "Pencarian, Langsung, Sosial, Lainnya",
+    labels: "Search, Live, Social, More",
     centerLabel: "Total",
     suffix: "%",
     showLegend: true,
+    gap: 0.04,
+    rotation: -90,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -67,6 +71,8 @@ export const donutChart: TemplateDef = defineTemplate({
     const suffix = str(c.params, "suffix", "");
     const centerLabel = str(c.params, "centerLabel", "").trim();
     const showLegend = bool(c.params, "showLegend", true);
+    const gapSize = clamp(num(c.params, "gap", 0.04), 0, 0.2);
+    const startDeg = clamp(num(c.params, "rotation", -90), -180, 180);
     const accent = theme.accent;
     const textCol = frame.textCol;
     const palette = chartPalette(accent, values.length);
@@ -140,8 +146,8 @@ export const donutChart: TemplateDef = defineTemplate({
     // Segments.
     ctx.save();
     ctx.rotate(rot);
-    const gap = n > 1 ? 0.04 : 0;
-    let angle = -Math.PI / 2;
+    const gap = n > 1 ? gapSize : 0;
+    let angle = (startDeg * Math.PI) / 180;
     for (let i = 0; i < n; i++) {
       const frac = values[i] / total;
       const full = frac * Math.PI * 2;

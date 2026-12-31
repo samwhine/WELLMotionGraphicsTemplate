@@ -108,7 +108,7 @@ test.describe("Kolase: unggah multi-foto, drag-drop, crop, dan export", () => {
 
     await page.getByTestId("field-photos-add-file").setInputFiles({ name: "enam.png", mimeType: "image/png", buffer: PNG_BUFFER });
     await expect(count).toHaveText("6/6", { timeout: 15_000 });
-    await expect(page.getByTestId("photo-limit")).toContainText("Batas maksimal 6 foto");
+    await expect(page.getByTestId("photo-limit")).toContainText("Maximum of 6 photos reached");
     await expect(page.getByTestId("field-photos-add")).toBeDisabled();
     await expect(page.getByTestId("field-photos-upload")).toBeDisabled();
 

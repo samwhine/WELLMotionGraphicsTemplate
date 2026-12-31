@@ -1,29 +1,33 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, withAlpha, wrapLines } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
 
 export const chapterCard: TemplateDef = defineTemplate({
   id: "chapter-card",
-  name: "Kartu bab",
+  name: "Chapter cards",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Kartu pembuka bab dengan nomor raksasa transparan di belakang, judul yang muncul per baris, garis aksen, dan subjudul.",
+  categoryLabel: "Title",
+  description: "Chapter opening cards with giant transparent numbers on the back, titles that appear by line, accent lines, and subtitles.",
   schema: [
-    { key: "kicker", label: "Kicker", type: "text", group: "Konten", placeholder: "BAB" },
-    { key: "number", label: "Nomor bab", type: "text", group: "Konten", placeholder: "01" },
-    { key: "title", label: "Judul bab", type: "text", group: "Konten", placeholder: "Judul" },
-    { key: "subtitle", label: "Subjudul", type: "text", group: "Konten" },
+    { key: "kicker", label: "Kicker", type: "text", group: "Content", placeholder: "CHAPTER" },
+    { key: "number", label: "Chapter number", type: "text", group: "Content", placeholder: "01" },
+    { key: "title", label: "Chapter title", type: "text", group: "Content", placeholder: "Title" },
+    { key: "subtitle", label: "Subtitle", type: "text", group: "Content" },
+    { key: "showGhost", label: "Giant number behind", type: "boolean", group: "Style" },
+    { key: "barScale", label: "Accent line length", type: "slider", group: "Style", min: 0.5, max: 1.5, step: 0.05 },
   ],
   defaults: {
     style: "light",
     accent: "#f97316",
-    kicker: "BAB",
+    kicker: "CHAPTER",
     number: "01",
-    title: "Awal Mula",
-    subtitle: "Bagaimana semuanya dimulai dari satu ide kecil.",
+    title: "The Beginning",
+    subtitle: "How it all started from one small idea.",
+    showGhost: true,
+    barScale: 1,
     duration: 4.6,
     enter: "fade",
     exit: "fade",
@@ -46,13 +50,15 @@ export const chapterCard: TemplateDef = defineTemplate({
     const cx = safe.x + safe.w / 2;
     const cy = safe.y + safe.h / 2;
 
-    const kicker = str(params, "kicker", "BAB").trim().toUpperCase();
+    const kicker = str(params, "kicker", "CHAPTER").trim().toUpperCase();
     const number = str(params, "number", "01").trim();
     const title = str(params, "title", "").trim();
     const subtitle = str(params, "subtitle", "").trim();
+    const showGhost = bool(params, "showGhost", true);
+    const barScale = Math.min(1.5, Math.max(0.5, num(params, "barScale", 1)));
 
     // Ghost chapter number drifting slowly behind the text.
-    if (number) {
+    if (number && showGhost) {
       const gSize = Math.min(safe.w * 0.62, safe.h * 0.95, 760 * u) * fs;
       const drift = ease("ease-out", clamp01(local / Math.max(1, timing.avail)));
       const gScale = 1.07 - 0.07 * drift;
@@ -87,7 +93,7 @@ export const chapterCard: TemplateDef = defineTemplate({
     const kickSize = Math.max(18 * u * fs, Math.min(30 * u * fs, safe.w * 0.026));
     const kickH = kickText ? kickSize * 1.4 : 0;
     const gap1 = kickText && titleH > 0 ? kickSize * 0.9 : 0;
-    const barW = Math.min(safe.w * 0.09, 110 * u);
+    const barW = Math.min(safe.w * 0.09, 110 * u) * barScale;
     const barH = Math.max(4, 6 * u);
     const gap2 = titleH > 0 ? tSize * 0.32 : 0;
     const hasBar = titleH > 0 || subtitle.length > 0;

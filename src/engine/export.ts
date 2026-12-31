@@ -116,7 +116,7 @@ export function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality?: 
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error("Browser gagal membuat file dari canvas."));
+        else reject(new Error("The browser failed to create a file from the canvas."));
       },
       mime,
       quality,
@@ -135,7 +135,7 @@ function makeCanvas(width: number, height: number): { canvas: HTMLCanvasElement;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) throw new Error("Canvas 2D tidak tersedia di browser ini.");
+  if (!ctx) throw new Error("Canvas 2D is not available in this browser.");
   return { canvas, ctx };
 }
 
@@ -148,10 +148,10 @@ async function encodeVideo(req: ExportRequest, webm: boolean): Promise<ExportRes
   const { canvas, ctx } = makeCanvas(width, height);
   const caps = await probeExportCapabilities(width, height, fps);
   if (webm && !caps.vp9) {
-    throw new Error("Browser ini tidak menyediakan encoder VP9 (WebCodecs), jadi WebM transparan tidak bisa dibuat. Pakai Chrome/Edge terbaru atau ekspor ZIP PNG.");
+    throw new Error("This browser does not provide a VP9 encoder (WebCodecs), so transparent WebM cannot be created. Use the latest Chrome/Edge or export a ZIP PNG.");
   }
   if (!webm && !caps.avc) {
-    throw new Error("Browser ini tidak menyediakan encoder H.264 (WebCodecs), jadi MP4 tidak bisa dibuat. Pakai Chrome/Edge terbaru atau ekspor WebM/ZIP PNG.");
+    throw new Error("This browser does not provide an H.264 encoder (WebCodecs), so MP4 cannot be created. Use the latest Chrome/Edge or export WebM/ZIP PNG.");
   }
   const audioCodec = audio ? (webm ? (caps.opus ? "opus" : null) : caps.aac ? "aac" : null) : null;
 
@@ -206,9 +206,9 @@ async function encodeVideo(req: ExportRequest, webm: boolean): Promise<ExportRes
     }
   }
   const buffer = target.buffer;
-  if (!buffer) throw new Error("Encoder tidak menghasilkan data.");
+  if (!buffer) throw new Error("The encoder produced no data.");
   const mime = webm ? "video/webm" : "video/mp4";
-  req.onProgress?.(1, "Selesai");
+  req.onProgress?.(1, "Done");
   return {
     blob: new Blob([buffer], { type: mime }),
     fileName: req.fileName,
@@ -257,7 +257,7 @@ async function encodeSequence(req: ExportRequest, jpeg: boolean): Promise<Export
   throwIfAborted(req.signal);
   req.onProgress?.(0.95, "Menyusun ZIP");
   const zipped = zipSync(files, { level: 0 });
-  req.onProgress?.(1, "Selesai");
+  req.onProgress?.(1, "Done");
   return {
     blob: bytesToBlob(zipped, "application/zip"),
     fileName: req.fileName,
@@ -308,7 +308,7 @@ async function encodeStill(req: ExportRequest, jpeg: boolean): Promise<ExportRes
   if (req.drawStill) await req.drawStill(ctx, width, height);
   else await req.drawFrame(ctx, req.stillTime ?? 0, 0);
   const blob = await canvasToBlob(canvas, jpeg ? "image/jpeg" : "image/png", jpeg ? 0.92 : undefined);
-  req.onProgress?.(1, "Selesai");
+  req.onProgress?.(1, "Done");
   return { blob, fileName: req.fileName, mime: jpeg ? "image/jpeg" : "image/png", frames: 1 };
 }
 

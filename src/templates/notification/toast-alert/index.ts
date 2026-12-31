@@ -1,6 +1,6 @@
 import { clamp01 } from "../../../engine/easing";
 import { drawParagraph, drawText, fillRR, fontString, withAlpha, wrapLines } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -16,27 +16,29 @@ import {
 
 export const toastAlert: TemplateDef = defineTemplate({
   id: "toast-alert",
-  name: "Toast alert bawah",
+  name: "Toast alert below",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Toast peringatan bergaya Android di bagian bawah layar: meluncur naik dengan spring, ikon aplikasi, tombol aksi, dan bilah waktu yang menyusut.",
+  categoryLabel: "Notification",
+  description: "Android-style alert toast at the bottom of the screen: sliding up with springs, app icons, action buttons, and a shrinking time bar.",
   schema: [
-    { key: "appName", label: "Nama app", type: "text", group: "Konten" },
-    { key: "glyph", label: "Ikon aplikasi", type: "select", group: "Konten", options: NOTIF_GLYPH_OPTIONS },
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "body", label: "Isi", type: "textarea", group: "Konten" },
-    { key: "action", label: "Tombol aksi", type: "text", group: "Konten", placeholder: "Kelola" },
-    { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "Sekarang" },
+    { key: "appName", label: "App name", type: "text", group: "Content" },
+    { key: "glyph", label: "Application icon", type: "select", group: "Content", options: NOTIF_GLYPH_OPTIONS },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "body", label: "Contents", type: "textarea", group: "Content" },
+    { key: "action", label: "Action button", type: "text", group: "Content", placeholder: "Manage" },
+    { key: "time", label: "Time", type: "text", group: "Content", placeholder: "Now" },
+    { key: "radius", label: "Corner radius", type: "slider", group: "Style", min: 16, max: 44, step: 1 },
+    { key: "showProgress", label: "Countdown line", type: "boolean", group: "Motion" },
   ],
   defaults: {
     style: "light",
     accent: "#f59e0b",
     appName: "Penyimpanan",
     glyph: "bell",
-    title: "Penyimpanan hampir penuh",
-    body: "Sisa ruang 512 MB. Hapus beberapa file besar agar perangkat tetap lancar.",
+    title: "Storage is almost full",
+    body: "Remaining space 512 MB. Delete some large files to keep the device running smoothly.",
     action: "Kelola",
-    time: "Sekarang",
+    time: "Now",
     duration: 4.8,
     enter: "none",
     exit: "none",
@@ -44,6 +46,8 @@ export const toastAlert: TemplateDef = defineTemplate({
     exitDur: 0.35,
     delay: 0.15,
     spring: "memantul",
+    radius: 30,
+    showProgress: true,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -63,6 +67,7 @@ export const toastAlert: TemplateDef = defineTemplate({
     const body = str(params, "body", "");
     const action = str(params, "action", "").trim();
     const time = str(params, "time", "").trim();
+    const showProgress = bool(params, "showProgress", true);
 
     const cardW = Math.min(safe.w * 0.88, 880 * u);
     const pad = 26 * u;
@@ -85,7 +90,7 @@ export const toastAlert: TemplateDef = defineTemplate({
     const gap2 = titleH > 0 && bodyLines > 0 ? 4 * u : 0;
     const contentH = appH + gap1 + titleH + gap2 + bodyLines * bodyLH;
     const cardH = Math.max(icon, contentH, action ? actionH : 0) + pad * 2;
-    const radius = 30 * u;
+    const radius = Math.max(12, num(params, "radius", 30)) * u;
 
     // Rest position near the bottom of the safe rect.
     const margin = Math.min(safe.w, safe.h) * 0.065;
@@ -102,11 +107,13 @@ export const toastAlert: TemplateDef = defineTemplate({
     notifCardPanel(ctx, restX, cardY, cardW, cardH, radius, theme);
 
     // Auto-dismiss countdown bar clipped to the card.
-    const remain = 1 - clamp01(local / Math.max(0.3, avail));
-    ctx.save();
-    notifClipRR(ctx, restX, cardY, cardW, cardH, radius);
-    fillRR(ctx, restX, cardY + cardH - 5 * u, cardW * remain, 5 * u, 0, withAlpha(accent, 0.9));
-    ctx.restore();
+    if (showProgress) {
+      const remain = 1 - clamp01(local / Math.max(0.3, avail));
+      ctx.save();
+      notifClipRR(ctx, restX, cardY, cardW, cardH, radius);
+      fillRR(ctx, restX, cardY + cardH - 5 * u, cardW * remain, 5 * u, 0, withAlpha(accent, 0.9));
+      ctx.restore();
+    }
 
     const iconCx = restX + pad + icon / 2;
     const iconCy = cardY + cardH / 2;

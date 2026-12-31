@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawText, fillCircle, fillRR, linearGradient, roundRectPath, strokeRR } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   brandBadge,
@@ -19,43 +19,47 @@ import {
 export const ytProgressChapter: TemplateDef = defineTemplate({
   id: "yt-progress-chapter",
   omitFields: ["color"],
-  name: "Progress chapter YouTube",
+  name: "YouTube chapter progress",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Pemutar video dengan bilah progres yang melewati bab-bab dan judul bab aktif yang berganti.",
+  categoryLabel: "Social",
+  description: "Video player with a progress bar that goes through chapters and changing active chapter titles.",
   schema: [
-    { key: "videoTitle", label: "Judul video", type: "text", group: "Konten" },
-    { key: "channel", label: "Nama channel", type: "text", group: "Konten" },
+    { key: "videoTitle", label: "Video title", type: "text", group: "Content" },
+    { key: "channel", label: "Channel name", type: "text", group: "Content" },
     {
       key: "chapters",
-      label: "Daftar bab",
+      label: "List of chapters",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 2,
       maxItems: 6,
       itemLabelKey: "title",
       itemFields: [
-        { key: "time", label: "Waktu mulai (m:ss)", type: "text", placeholder: "0:00" },
-        { key: "title", label: "Judul bab", type: "text" },
+        { key: "time", label: "Start time (m:ss)", type: "text", placeholder: "0:00" },
+        { key: "title", label: "Chapter title", type: "text" },
       ],
-      defaultItem: { time: "0:00", title: "Pembuka" },
+      defaultItem: { time: "0:00", title: "Intro" },
     },
-    { key: "videoDuration", label: "Durasi video (dtk)", type: "number", group: "Konten", min: 10, max: 7200, step: 1 },
-    { key: "photo", label: "Foto video", type: "image", group: "Konten" },
+    { key: "videoDuration", label: "Video duration (sec)", type: "number", group: "Content", min: 10, max: 7200, step: 1 },
+    { key: "photo", label: "Photo video", type: "image", group: "Content" },
+    { key: "showChannel", label: "Show the channel & title overlay", type: "boolean", group: "Style" },
+    { key: "showTimecodes", label: "Show chapter time markers", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#FF0000",
-    videoTitle: "Cara bikin transisi halus di motion graphics",
-    channel: "Studio Gerak",
+    videoTitle: "How to make smooth transitions in motion graphics",
+    channel: "Motion Studio",
     chapters: [
-      { time: "0:00", title: "Pembuka" },
-      { time: "0:45", title: "Menyiapkan aset" },
-      { time: "1:40", title: "Mengatur timing" },
-      { time: "2:35", title: "Sentuhan akhir" },
+      { time: "0:00", title: "Intro" },
+      { time: "0:45", title: "Prepare assets" },
+      { time: "1:40", title: "Set timings" },
+      { time: "2:35", title: "Final touches" },
     ],
     videoDuration: 210,
     photo: "",
+    showChannel: true,
+    showTimecodes: true,
     duration: 8,
     enter: "fade",
     enterDur: 0.5,
@@ -71,7 +75,9 @@ export const ytProgressChapter: TemplateDef = defineTemplate({
     const ts = timeScale(avail, 5.6);
     const at = (sec: number) => sec * ts;
     const videoTitle = str(c.params, "videoTitle", "");
-    const channel = str(c.params, "channel", "Studio Gerak");
+    const channel = str(c.params, "channel", "Motion Studio");
+    const showChannel = bool(c.params, "showChannel", true);
+    const showTimecodes = bool(c.params, "showTimecodes", true);
     const totalRaw = num(c.params, "videoDuration", 210);
     const total = Math.max(10, totalRaw);
     const chapters = readChapters(c.params)
@@ -104,9 +110,11 @@ export const ytProgressChapter: TemplateDef = defineTemplate({
     ctx.fillRect(0, H * 0.5, W, H * 0.5);
 
     // Top overlay: channel + video title.
-    brandBadge(sc, "youtube", 76, 70, 24);
-    drawText(ctx, channel, 112, 63, { size: 24 * S, weight: 650, color: "#ffffff", baseline: "middle", maxWidth: 420 });
-    drawText(ctx, videoTitle, 112, 96, { size: 21 * S, weight: 500, color: "rgba(255,255,255,0.72)", baseline: "middle", maxWidth: W - 240 });
+    if (showChannel) {
+      brandBadge(sc, "youtube", 76, 70, 24);
+      drawText(ctx, channel, 112, 63, { size: 24 * S, weight: 650, color: "#ffffff", baseline: "middle", maxWidth: 420 });
+      drawText(ctx, videoTitle, 112, 96, { size: 21 * S, weight: 500, color: "rgba(255,255,255,0.72)", baseline: "middle", maxWidth: W - 240 });
+    }
     const chapterIdx = Math.max(0, chapters.reduce((acc, ch, i) => (ch.start <= curTime ? i : acc), 0));
     const countLabel = `Bab ${chapterIdx + 1}/${Math.max(1, chapters.length)}`;
     fillRR(ctx, W - 190, 48, 144, 44, 22, "rgba(0,0,0,0.5)");
@@ -195,20 +203,22 @@ export const ytProgressChapter: TemplateDef = defineTemplate({
     fillCircle(ctx, kx, barY + barH / 2, barH - 1, accent);
 
     // Chapter time markers under the bar (first, middle, last only if space).
-    const labels = chapters.length <= 4 ? chapters : [chapters[0], current, chapters[chapters.length - 1]];
-    for (let i = 0; i < labels.length; i++) {
-      const ch = labels[i];
-      if (!ch) continue;
-      const x = clamp(barX + (ch.start / total) * barW, barX, barX + barW - 50);
-      const active = ch.start === current?.start;
-      drawText(ctx, formatTimeCode(ch.start), x, barY + barH + 24, {
-        size: 18 * S,
-        weight: active ? 700 : 500,
-        color: active ? "#ffffff" : "rgba(255,255,255,0.6)",
-        baseline: "middle",
-        maxWidth: 90,
-        alpha: clamp01((t - at(0.3)) / 0.5),
-      });
+    if (showTimecodes) {
+      const labels = chapters.length <= 4 ? chapters : [chapters[0], current, chapters[chapters.length - 1]];
+      for (let i = 0; i < labels.length; i++) {
+        const ch = labels[i];
+        if (!ch) continue;
+        const x = clamp(barX + (ch.start / total) * barW, barX, barX + barW - 50);
+        const active = ch.start === current?.start;
+        drawText(ctx, formatTimeCode(ch.start), x, barY + barH + 24, {
+          size: 18 * S,
+          weight: active ? 700 : 500,
+          color: active ? "#ffffff" : "rgba(255,255,255,0.6)",
+          baseline: "middle",
+          maxWidth: 90,
+          alpha: clamp01((t - at(0.3)) / 0.5),
+        });
+      }
     }
     strokeRR(ctx, 1, 1, W - 2, H - 2, 35, "rgba(255,255,255,0.14)", 2);
     ctx.restore();

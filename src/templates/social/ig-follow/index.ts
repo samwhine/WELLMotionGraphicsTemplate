@@ -26,20 +26,22 @@ export const igFollow: TemplateDef = defineTemplate({
   id: "ig-follow",
   name: "Instagram follow",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Kartu saran akun Instagram dengan avatar, statistik, tombol Ikuti yang diklik kursor, dan grid foto.",
+  categoryLabel: "Social",
+  description: "Instagram account suggestion cards with avatars, statistics, cursor-clicked Follow buttons, and photo grids.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten" },
-    { key: "bio", label: "Bio", type: "textarea", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "posts", label: "Postingan", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "followers", label: "Pengikut", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "followLabel", label: "Teks tombol ikuti", type: "text", group: "Konten" },
-    { key: "followingLabel", label: "Teks setelah diikuti", type: "text", group: "Konten" },
-    { key: "toggleFollow", label: "Tombol berubah saat diklik", type: "boolean", group: "Gerak" },
-    { key: "photos", label: "Foto grid (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content" },
+    { key: "bio", label: "Bio", type: "textarea", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "posts", label: "Post", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "followers", label: "Followers", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "followLabel", label: "Follow button text", type: "text", group: "Content" },
+    { key: "followingLabel", label: "Text after following", type: "text", group: "Content" },
+    { key: "toggleFollow", label: "Buttons change when clicked", type: "boolean", group: "Motion" },
+    { key: "photos", label: "Photo grid (3 photos)", type: "photos", group: "Content", maxPhotos: 3, minPhotos: 1 },
+    { key: "showStats", label: "Show post & follower counts", type: "boolean", group: "Content" },
+    { key: "photoRadius", label: "Photo corner radius", type: "slider", group: "Style", min: 0, max: 48, step: 1 },
   ],
   defaults: {
     style: "light",
@@ -47,13 +49,15 @@ export const igFollow: TemplateDef = defineTemplate({
     avatar: "",
     name: "Nadia Kusuma",
     username: "@nadia.motion",
-    bio: "Motion designer. Bikin transisi halus dan cerita visual yang enak ditonton.",
+    bio: "Motion designer. Create smooth transitions and visual stories that are enjoyable to watch.",
     verified: true,
     posts: 96,
     followers: 24800,
-    followLabel: "Ikuti",
-    followingLabel: "Mengikuti",
+    followLabel: "Follow",
+    followingLabel: "Following",
     toggleFollow: true,
+    showStats: true,
+    photoRadius: 26,
     photos: [
       { src: "sample:4", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:5", zoom: 1, panX: 0, panY: 0 },
@@ -80,14 +84,16 @@ export const igFollow: TemplateDef = defineTemplate({
     const verified = bool(c.params, "verified", true);
     const posts = num(c.params, "posts", 96);
     const followers = num(c.params, "followers", 24800);
-    const followLabel = str(c.params, "followLabel", "Ikuti");
-    const followingLabel = str(c.params, "followingLabel", "Mengikuti");
+    const followLabel = str(c.params, "followLabel", "Follow");
+    const followingLabel = str(c.params, "followingLabel", "Following");
     const toggleFollow = bool(c.params, "toggleFollow", true);
+    const showStats = bool(c.params, "showStats", true);
+    const photoRadius = num(c.params, "photoRadius", 26);
 
     // Header row.
     brandBadge(sc, "instagram", 74, 78, 26);
-    drawText(ctx, "Disarankan untuk kamu", 116, 79, { size: 24 * S, weight: 600, color: muted, baseline: "middle", maxWidth: 620 });
-    drawText(ctx, "Lihat semua", 954, 79, { size: 22 * S, weight: 600, color: accent, align: "right", baseline: "middle", maxWidth: 220 });
+    drawText(ctx, "Recommended for you", 116, 79, { size: 24 * S, weight: 600, color: muted, baseline: "middle", maxWidth: 620 });
+    drawText(ctx, "See all", 954, 79, { size: 22 * S, weight: 600, color: accent, align: "right", baseline: "middle", maxWidth: 220 });
 
     // Top gradient strip under header.
     ctx.save();
@@ -123,12 +129,14 @@ export const igFollow: TemplateDef = defineTemplate({
       const nw = drawText(ctx, name, 244, 226, { size: 42 * S, weight: 700, color: primary, baseline: "top", maxWidth: 520 });
       if (verified) verifiedBadge(ctx, 244 + nw + 24 * S, 226 + 19 * S, 15 * S, "#1d9bf0");
       drawText(ctx, username, 244, 284, { size: 26 * S, weight: 500, color: muted, baseline: "top", maxWidth: 520 });
-      const countTitle = `${formatCompact(posts)} postingan`;
-      const countSub = `${formatCompact(followers)} pengikut`;
-      const w1 = measureWidth(ctx, countTitle, 24 * S, 650);
-      drawText(ctx, countTitle, 244, 334, { size: 24 * S, weight: 650, color: primary, baseline: "middle", maxWidth: 300 });
-      drawText(ctx, "·", 244 + w1 + 14 * S, 334, { size: 24 * S, weight: 600, color: muted, baseline: "middle" });
-      drawText(ctx, countSub, 244 + w1 + 30 * S, 334, { size: 24 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 360 });
+      if (showStats) {
+        const countTitle = `${formatCompact(posts)} postingan`;
+        const countSub = `${formatCompact(followers)} pengikut`;
+        const w1 = measureWidth(ctx, countTitle, 24 * S, 650);
+        drawText(ctx, countTitle, 244, 334, { size: 24 * S, weight: 650, color: primary, baseline: "middle", maxWidth: 300 });
+        drawText(ctx, "·", 244 + w1 + 14 * S, 334, { size: 24 * S, weight: 600, color: muted, baseline: "middle" });
+        drawText(ctx, countSub, 244 + w1 + 30 * S, 334, { size: 24 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 360 });
+      }
       ctx.restore();
     }
 
@@ -206,7 +214,7 @@ export const igFollow: TemplateDef = defineTemplate({
       ctx.scale(s, s);
       ctx.rotate((1 - ease("expo-out", clamp01(p))) * (i === 1 ? 0 : i === 0 ? -0.05 : 0.05));
       ctx.translate(-tcx, -tcy);
-      drawRefPhoto(ctx, photoAt(sc, i, i + 4), x, gridY, tileW, gridH, { radius: 26 });
+      drawRefPhoto(ctx, photoAt(sc, i, i + 4), x, gridY, tileW, gridH, { radius: photoRadius });
       ctx.restore();
     }
 

@@ -9,27 +9,27 @@ import { slideOffset, trackStep, type SlideDirection } from "./collage-motion";
 const META: Record<SlideDirection, { id: string; name: string; description: string }> = {
   left: {
     id: "slide-left",
-    name: "Slide kiri",
+    name: "Left slide",
     description:
-      "Satu foto keluar ke kiri, foto berikutnya masuk dari kanan. Atur tahan per foto, kecepatan transisi, radius, bingkai, dan judul opsional. 2–10 foto.",
+      "One photo comes out to the left, the next photo comes in from the right. Set hold per photo, transition speed, radius, frame and optional title. 2–10 photos.",
   },
   right: {
     id: "slide-right",
-    name: "Slide kanan",
+    name: "Slide right",
     description:
-      "Satu foto keluar ke kanan, foto berikutnya masuk dari kiri. Atur tahan per foto, kecepatan transisi, radius, bingkai, dan judul opsional. 2–10 foto.",
+      "One photo comes out to the right, the next photo comes in from the left. Set hold per photo, transition speed, radius, frame and optional title. 2–10 photos.",
   },
   up: {
     id: "slide-up",
-    name: "Slide atas",
+    name: "Top slide",
     description:
-      "Satu foto keluar naik ke atas, foto berikutnya masuk dari bawah. Atur tahan per foto, kecepatan transisi, radius, bingkai, dan judul opsional. 2–10 foto.",
+      "One photo comes in from the top, the next photo comes in from the bottom. Set hold per photo, transition speed, radius, frame and optional title. 2–10 photos.",
   },
   down: {
     id: "slide-down",
-    name: "Slide bawah",
+    name: "Slide down",
     description:
-      "Satu foto keluar turun ke bawah, foto berikutnya masuk dari atas. Atur tahan per foto, kecepatan transisi, radius, bingkai, dan judul opsional. 2–10 foto.",
+      "One photo comes out down, the next photo comes in from above. Set hold per photo, transition speed, radius, frame and optional title. 2–10 photos.",
   },
 };
 
@@ -41,16 +41,16 @@ export function createSlideTemplate(direction: SlideDirection): TemplateDef {
     omitFields: ["color"],
     name: meta.name,
     category: "collage",
-    categoryLabel: "Foto: kolase",
+    categoryLabel: "Photo: collage",
     description: meta.description,
     minPhotos: 2,
     maxPhotos: 10,
     schema: [
       ...photoFields(10, 2, false, ["photoStagger"]),
-      { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Momen kita" },
-      { key: "hold", label: "Tahan per foto (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
-      { key: "transDur", label: "Kecepatan transisi (dtk)", type: "slider", group: "Gerak", min: 0.2, max: 1.2, step: 0.05 },
-      { key: "frame", label: "Bingkai kartu", type: "boolean", group: "Gaya" },
+      { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Our moment" },
+      { key: "hold", label: "Hold per photo (sec)", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+      { key: "transDur", label: "Transition speed (sec)", type: "slider", group: "Motion", min: 0.2, max: 1.2, step: 0.05 },
+      { key: "frame", label: "Card frame", type: "boolean", group: "Style" },
     ],
     defaults: photoBaseDefaults(4, {
       duration: 6,
@@ -62,7 +62,7 @@ export function createSlideTemplate(direction: SlideDirection): TemplateDef {
       hold: 0.95,
       transDur: 0.55,
       frame: true,
-      title: "Momen kita",
+      title: "Our moment",
       kenBurns: true,
       spring: "lembut",
     }),

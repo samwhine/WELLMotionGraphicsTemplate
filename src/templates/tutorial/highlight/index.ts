@@ -7,7 +7,7 @@ import {
   strokeRR,
   withAlpha,
 } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
 import { closeScene, openScene, timeScale } from "../../_shared/social-kit";
@@ -22,21 +22,25 @@ interface Word {
 
 export const highlight: TemplateDef = defineTemplate({
   id: "highlight",
-  name: "Highlight",
+  name: "Highlights",
   category: "tutorial",
   categoryLabel: "Tutorial",
-  description: "Stabilo bergerak menyorot kata kunci di dalam kalimat, dengan label kecil di atas kartu.",
+  description: "The highlighter moves to highlight key words in sentences, with small labels on top of the cards.",
   schema: [
-    { key: "label", label: "Label kartu", type: "text", group: "Konten" },
-    { key: "before", label: "Teks sebelum sorotan", type: "text", group: "Konten" },
-    { key: "highlight", label: "Teks yang disorot", type: "text", group: "Konten" },
-    { key: "after", label: "Teks sesudah sorotan", type: "text", group: "Konten" },
+    { key: "label", label: "Card label", type: "text", group: "Content" },
+    { key: "before", label: "Text before highlight", type: "text", group: "Content" },
+    { key: "highlight", label: "Highlighted text", type: "text", group: "Content" },
+    { key: "after", label: "Text after highlight", type: "text", group: "Content" },
+    { key: "center", label: "Center the text", type: "boolean", group: "Style" },
+    { key: "markerHeight", label: "Marker thickness", type: "slider", group: "Style", min: 0.6, max: 1.2, step: 0.01 },
   ],
   defaults: {
-    label: "Tips cepat",
-    before: "Simpan pekerjaanmu dengan menekan",
+    label: "Quick tip",
+    before: "Save your work by pressing",
     highlight: "Ctrl + S",
-    after: "supaya tidak ada perubahan yang hilang.",
+    after: "so that no changes are lost.",
+    center: false,
+    markerHeight: 0.96,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -57,6 +61,8 @@ export const highlight: TemplateDef = defineTemplate({
     const before = str(c.params, "before", "");
     const hlText = str(c.params, "highlight", "");
     const after = str(c.params, "after", "");
+    const centered = bool(c.params, "center", false);
+    const markerHeight = Math.max(0.6, Math.min(1.2, num(c.params, "markerHeight", 0.96)));
 
     // Build the word list; highlight words carry the marker flag.
     const tokens: { text: string; hl: boolean }[] = [];
@@ -108,6 +114,10 @@ export const highlight: TemplateDef = defineTemplate({
     const blockH = layout.lines.length * lineH;
     const top = Math.max(64 + labelH, (H - blockH) / 2 + 14);
     const space = size * 0.26;
+    const lineWidths = layout.lines.map((line) => {
+      const last = line[line.length - 1];
+      return last ? last.x + last.w : 0;
+    });
 
     // Label pill.
     if (label) {
@@ -143,7 +153,8 @@ export const highlight: TemplateDef = defineTemplate({
       if (lineIn <= 0.002) continue;
       const yTop = top + li * lineH;
       const baseMid = yTop + lineH / 2;
-      const startX = padX + (1 - lineIn) * 12;
+      const lineOffset = centered ? Math.max(0, (maxW - lineWidths[li]) / 2) : 0;
+      const startX = padX + lineOffset + (1 - lineIn) * 12;
 
       // Marker rect for contiguous highlighted words on this line.
       const hls = line.filter((w) => w.hl);
@@ -152,7 +163,7 @@ export const highlight: TemplateDef = defineTemplate({
         const last = hls[hls.length - 1];
         const mx = startX + first.x - 8 * S;
         const mw = last.x + last.w - first.x + 16 * S;
-        const mh = size * 0.96;
+        const mh = size * markerHeight;
         const my = baseMid - mh * 0.52;
         const sweep = clamp01((t - at(0.66 + li * 0.14)) / 0.5);
         if (sweep > 0.001) {

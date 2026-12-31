@@ -12,9 +12,9 @@ export function generateStaticParams(): { id: string }[] {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const tpl = getTemplate(id);
-  if (!tpl) return { title: "Template tidak ditemukan — WELL Motion" };
+  if (!tpl) return { title: "Template not found | WELL Motion" };
   return {
-    title: `${tpl.name} — WELL Motion`,
+    title: `${tpl.name} | WELL Motion`,
     description: tpl.description,
   };
 }

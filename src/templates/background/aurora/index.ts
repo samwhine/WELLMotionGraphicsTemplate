@@ -11,14 +11,18 @@ export const bgAurora: TemplateDef = defineTemplate({
   name: "Aurora",
   category: "background",
   categoryLabel: "Background",
-  description: "Loop pita cahaya aurora yang melambai lembut di langit malam berbintang (atau langit terang).",
+  description: "Loop of gently waving bands of aurora light in a starry night sky (or light sky).",
   schema: [
-    { key: "bands", label: "Jumlah pita", type: "slider", group: "Gaya", min: 2, max: 5, step: 1 },
-    { key: "intensity", label: "Intensitas", type: "slider", group: "Gaya", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "bands", label: "Number of ribbons", type: "slider", group: "Style", min: 2, max: 5, step: 1 },
+    { key: "intensity", label: "Intensity", type: "slider", group: "Style", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "ribbonSize", label: "Ribbon thickness", type: "slider", group: "Style", min: 0.6, max: 1.5, step: 0.05 },
+    { key: "speed", label: "Flow speed", type: "slider", group: "Motion", min: 0.25, max: 2, step: 0.05 },
   ],
   defaults: {
     bands: 4,
     intensity: 1,
+    ribbonSize: 1,
+    speed: 1,
     accent: "#36e0b0",
     duration: 9,
     enter: "fade",
@@ -32,10 +36,12 @@ export const bgAurora: TemplateDef = defineTemplate({
     const { ctx, width: W, height: H, theme } = c;
     const t = c.t;
     const dur = Math.max(0.5, c.duration);
-    const phase = (t / dur) * Math.PI * 2;
+    const speed = Math.max(0.1, num(c.params, "speed", 1));
+    const phase = (t / dur) * Math.PI * 2 * speed;
     const dark = theme.mode !== "light";
     const n = Math.max(2, Math.min(5, Math.round(num(c.params, "bands", 4))));
     const intensity = Math.max(0.2, num(c.params, "intensity", 1));
+    const ribbonSize = Math.max(0.2, num(c.params, "ribbonSize", 1));
     const accent = theme.accent;
     const minS = Math.min(W, H);
 
@@ -78,7 +84,7 @@ export const bgAurora: TemplateDef = defineTemplate({
       const color = hueShift(accent, offsets[b % offsets.length], 0.95, dark ? 1.05 : 0.9);
       const baseY = H * (0.14 + b * (0.46 / n));
       const amp = H * (0.055 + 0.022 * (b % 2));
-      const thickness = H * (0.2 + 0.06 * Math.sin(phase + b * 1.4));
+      const thickness = H * (0.2 + 0.06 * Math.sin(phase + b * 1.4)) * ribbonSize;
       const freq = 1.7 + (b % 3) * 0.55;
       const speedDir = b % 2 === 0 ? 1 : -1;
       const top: { x: number; y: number }[] = [];

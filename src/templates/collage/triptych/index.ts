@@ -11,17 +11,19 @@ export const collageTriptych: TemplateDef = defineTemplate({
   omitFields: ["color"],
   name: "Triptych",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Tiga panel vertikal bergantian maju satu kolom: foto bergeser naik dari kolom ke kolom dengan jeda halus. Atur tahan, kecepatan, judul, dan subjudul. 3–10 foto.",
+    "Three vertical panels alternate moving forward one column: the photos slide up from column to column with subtle breaks. Set hold, speed, title and subtitle. 3–10 photos.",
   minPhotos: 3,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 3, false, ["photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Tiga sisi cerita" },
-    { key: "subtitle", label: "Subjudul (opsional)", type: "text", group: "Konten", placeholder: "Satu momen, tiga sudut pandang" },
-    { key: "hold", label: "Tahan per kolom (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
-    { key: "transDur", label: "Kecepatan geser (dtk)", type: "slider", group: "Gerak", min: 0.2, max: 1.2, step: 0.05 },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Three sides of the story" },
+    { key: "subtitle", label: "Subtitle (optional)", type: "text", group: "Content", placeholder: "One moment, three points of view" },
+    { key: "hold", label: "Hold per column (sec)", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+    { key: "transDur", label: "Shear speed (sec)", type: "slider", group: "Motion", min: 0.2, max: 1.2, step: 0.05 },
+    { key: "showBadges", label: "Panel number", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -32,8 +34,10 @@ export const collageTriptych: TemplateDef = defineTemplate({
     gap: 18,
     hold: 0.9,
     transDur: 0.55,
-    title: "Tiga sisi cerita",
-    subtitle: "Satu momen, tiga sudut pandang",
+    title: "Three sides of the story",
+    subtitle: "One moment, three points of view",
+    showBadges: true,
+    border: false,
     kenBurns: true,
     spring: "lembut",
   }),
@@ -50,6 +54,8 @@ export const collageTriptych: TemplateDef = defineTemplate({
     const trans = Math.max(0.05, num(params, "transDur", 0.55));
     const title = str(params, "title", "").trim();
     const subtitle = str(params, "subtitle", "").trim();
+    const showBadges = bool(params, "showBadges", true);
+    const showBorder = bool(params, "border", false);
     const gap = Math.max(0, num(params, "gap", 18)) * u;
     const radius = Math.max(0, num(params, "radius", 26)) * u;
     const fs = num(params, "fontSize", 100) / 100;
@@ -107,11 +113,13 @@ export const collageTriptych: TemplateDef = defineTemplate({
       }
 
       // Bottom scrim keeps the panel number legible over any photo.
-      const scrim = ctx.createLinearGradient(0, stage.y + stage.h * 0.74, 0, stage.y + stage.h);
-      scrim.addColorStop(0, "rgba(0,0,0,0)");
-      scrim.addColorStop(1, "rgba(0,0,0,0.42)");
-      ctx.fillStyle = scrim;
-      ctx.fillRect(x, stage.y + stage.h * 0.74, colW, stage.h * 0.26);
+      if (showBadges) {
+        const scrim = ctx.createLinearGradient(0, stage.y + stage.h * 0.74, 0, stage.y + stage.h);
+        scrim.addColorStop(0, "rgba(0,0,0,0)");
+        scrim.addColorStop(1, "rgba(0,0,0,0.42)");
+        ctx.fillStyle = scrim;
+        ctx.fillRect(x, stage.y + stage.h * 0.74, colW, stage.h * 0.26);
+      }
 
       // Inner rim.
       roundRectPath(ctx, x + 0.75 * u, stage.y + 0.75 * u, colW - 1.5 * u, stage.h - 1.5 * u, Math.max(0, cR - 0.75 * u));
@@ -119,17 +127,28 @@ export const collageTriptych: TemplateDef = defineTemplate({
       ctx.lineWidth = Math.max(1, 1.5 * u);
       ctx.stroke();
 
+      // Optional crisp white gallery frame.
+      if (showBorder) {
+        const inset = Math.max(4 * u, Math.min(colW, stage.h) * 0.028);
+        roundRectPath(ctx, x + inset, stage.y + inset, colW - inset * 2, stage.h - inset * 2, Math.max(0, cR - inset * 0.6));
+        ctx.strokeStyle = "rgba(255,255,255,0.92)";
+        ctx.lineWidth = Math.max(2, 4.5 * u);
+        ctx.stroke();
+      }
+
       // Panel badge.
-      const activeIndex = wrapIndex((step.p >= 0.5 ? step.to : step.from) + j, n);
-      const badgeSize = Math.min(22 * u * fs, colW * 0.085);
-      drawText(ctx, `${String(activeIndex + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`, x + colW * 0.5, stage.y + stage.h - Math.max(22 * u, badgeSize * 1.1), {
-        size: badgeSize,
-        weight: 650,
-        color: "rgba(255,255,255,0.9)",
-        align: "center",
-        baseline: "middle",
-        maxWidth: colW - 24 * u,
-      });
+      if (showBadges) {
+        const activeIndex = wrapIndex((step.p >= 0.5 ? step.to : step.from) + j, n);
+        const badgeSize = Math.min(22 * u * fs, colW * 0.085);
+        drawText(ctx, `${String(activeIndex + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`, x + colW * 0.5, stage.y + stage.h - Math.max(22 * u, badgeSize * 1.1), {
+          size: badgeSize,
+          weight: 650,
+          color: "rgba(255,255,255,0.9)",
+          align: "center",
+          baseline: "middle",
+          maxWidth: colW - 24 * u,
+        });
+      }
       ctx.restore();
     }
 

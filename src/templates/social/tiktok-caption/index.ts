@@ -32,29 +32,33 @@ interface WordBox {
 export const tiktokCaption: TemplateDef = defineTemplate({
   id: "tiktok-caption",
   omitFields: ["color"],
-  name: "Caption per kata TikTok",
+  name: "Caption per word TikTok",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Video vertikal dengan caption yang muncul kata per kata dan kata aktif disorot pil aksen, lengkap dengan rel aksi TikTok.",
+  categoryLabel: "Social",
+  description: "Vertical videos with captions that appear word by word and active words are highlighted with accent pills, complete with TikTok action rails.",
   schema: [
-    { key: "username", label: "Username kreator", type: "text", group: "Konten" },
-    { key: "caption", label: "Caption", type: "textarea", group: "Konten" },
-    { key: "hashtags", label: "Hashtag", type: "text", group: "Konten", placeholder: "#motion #tutorial" },
-    { key: "music", label: "Nama audio", type: "text", group: "Konten" },
-    { key: "likes", label: "Jumlah suka", type: "number", group: "Konten", min: 0, max: 99999999, step: 100 },
-    { key: "comments", label: "Jumlah komentar", type: "number", group: "Konten", min: 0, max: 999999, step: 10 },
-    { key: "highlight", label: "Sorot kata aktif dengan pil aksen", type: "boolean", group: "Gaya" },
+    { key: "username", label: "Creator username", type: "text", group: "Content" },
+    { key: "caption", label: "Captions", type: "textarea", group: "Content" },
+    { key: "hashtags", label: "Hashtags", type: "text", group: "Content", placeholder: "#motion #tutorial" },
+    { key: "music", label: "Audio name", type: "text", group: "Content" },
+    { key: "likes", label: "Number of likes", type: "number", group: "Content", min: 0, max: 99999999, step: 100 },
+    { key: "comments", label: "Number of comments", type: "number", group: "Content", min: 0, max: 999999, step: 10 },
+    { key: "highlight", label: "Highlight active words with accent pills", type: "boolean", group: "Style" },
+    { key: "showTabs", label: "Show the top tabs", type: "boolean", group: "Style" },
+    { key: "showRail", label: "Show the action rail", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#FE2C55",
     username: "@nadia.motion",
-    caption: "Satu gerakan kecil yang konsisten bisa mengubah frame biasa jadi cerita.",
-    hashtags: "#motion #tutorial #transisi",
-    music: "Suara asli — nadia.motion",
+    caption: "One small, consistent movement can turn an ordinary frame into a story.",
+    hashtags: "#motion #tutorial #transition",
+    music: "Original sound · nadia.motion",
     likes: 128000,
     comments: 1284,
     highlight: true,
+    showTabs: true,
+    showRail: true,
     duration: 5.5,
     enter: "fade",
     enterDur: 0.4,
@@ -73,10 +77,12 @@ export const tiktokCaption: TemplateDef = defineTemplate({
     const username = normalizeHandle(str(c.params, "username", "nadia.motion"));
     const captionText = str(c.params, "caption", "");
     const hashtags = str(c.params, "hashtags", "");
-    const music = str(c.params, "music", "Suara asli");
+    const music = str(c.params, "music", "Original sound");
     const likes = num(c.params, "likes", 128000);
     const comments = num(c.params, "comments", 1284);
     const highlight = bool(c.params, "highlight", true);
+    const showTabs = bool(c.params, "showTabs", true);
+    const showRail = bool(c.params, "showRail", true);
 
     // Video background.
     clipCard(sc, 48);
@@ -101,38 +107,42 @@ export const tiktokCaption: TemplateDef = defineTemplate({
     ctx.fillRect(0, 600, W, 820);
 
     // Top tabs.
-    const tabsIn = reveal(t, at(0.04), 0.4);
-    ctx.save();
-    ctx.globalAlpha *= tabsIn;
-    drawText(ctx, "Mengikuti", 250, 82, { size: 30 * S, weight: 550, color: "rgba(255,255,255,0.62)", align: "center", baseline: "middle", maxWidth: 260 });
-    drawText(ctx, "Untuk Kamu", 616, 82, { size: 32 * S, weight: 750, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 320 });
-    fillRR(ctx, 616 - 62, 112, 124, 6, 3, accent);
-    drawStrokeGlyph(ctx, "search", 926, 80, 42, "#ffffff", 4.2);
-    ctx.restore();
+    if (showTabs) {
+      const tabsIn = reveal(t, at(0.04), 0.4);
+      ctx.save();
+      ctx.globalAlpha *= tabsIn;
+      drawText(ctx, "Following", 250, 82, { size: 30 * S, weight: 550, color: "rgba(255,255,255,0.62)", align: "center", baseline: "middle", maxWidth: 260 });
+      drawText(ctx, "For you", 616, 82, { size: 32 * S, weight: 750, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 320 });
+      fillRR(ctx, 616 - 62, 112, 124, 6, 3, accent);
+      drawStrokeGlyph(ctx, "search", 926, 80, 42, "#ffffff", 4.2);
+      ctx.restore();
+    }
 
     // Right rail (compact).
     const railX = 896;
-    const railIn = reveal(t, at(0.16), 0.42);
-    ctx.save();
-    ctx.globalAlpha *= railIn;
-    const avP = pop(sc, at(0.14), 0.9, "memantul");
-    if (avP > 0.002) {
+    if (showRail) {
+      const railIn = reveal(t, at(0.16), 0.42);
       ctx.save();
-      ctx.globalAlpha *= clamp01(avP * 2.2);
-      ctx.translate(railX, 944);
-      const s = 0.7 + 0.3 * Math.min(1.08, avP);
-      ctx.scale(s, s);
-      ctx.translate(-railX, -944);
-      socialAvatar(ctx, railX, 944, 46, { img: avatarImg(sc), name: username, accent, ring: "#ffffff", ringWidth: 4 });
+      ctx.globalAlpha *= railIn;
+      const avP = pop(sc, at(0.14), 0.9, "memantul");
+      if (avP > 0.002) {
+        ctx.save();
+        ctx.globalAlpha *= clamp01(avP * 2.2);
+        ctx.translate(railX, 944);
+        const s = 0.7 + 0.3 * Math.min(1.08, avP);
+        ctx.scale(s, s);
+        ctx.translate(-railX, -944);
+        socialAvatar(ctx, railX, 944, 46, { img: avatarImg(sc), name: username, accent, ring: "#ffffff", ringWidth: 4 });
+        ctx.restore();
+      }
+      drawHeart(ctx, railX, 1130, 82 * S, { filled: true, color: accent });
+      drawText(ctx, formatCompact(likes), railX, 1204, { size: 29 * S, weight: 650, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 240 });
+      drawGlyph(ctx, "comment", railX, 1300, 70 * S, "#ffffff", 5.5);
+      drawText(ctx, formatCompact(comments), railX, 1364, { size: 29 * S, weight: 650, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 240 });
+      drawGlyph(ctx, "share", railX, 1456, 68 * S, "#ffffff", 5.5);
+      drawText(ctx, "Share", railX, 1520, { size: 22 * S, weight: 600, color: "rgba(255,255,255,0.86)", align: "center", baseline: "middle", maxWidth: 240 });
       ctx.restore();
     }
-    drawHeart(ctx, railX, 1130, 82 * S, { filled: true, color: accent });
-    drawText(ctx, formatCompact(likes), railX, 1204, { size: 29 * S, weight: 650, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 240 });
-    drawGlyph(ctx, "comment", railX, 1300, 70 * S, "#ffffff", 5.5);
-    drawText(ctx, formatCompact(comments), railX, 1364, { size: 29 * S, weight: 650, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 240 });
-    drawGlyph(ctx, "share", railX, 1456, 68 * S, "#ffffff", 5.5);
-    drawText(ctx, "Bagikan", railX, 1520, { size: 22 * S, weight: 600, color: "rgba(255,255,255,0.86)", align: "center", baseline: "middle", maxWidth: 240 });
-    ctx.restore();
 
     // Caption word layout.
     const words = captionText.trim().split(/\s+/).filter(Boolean);

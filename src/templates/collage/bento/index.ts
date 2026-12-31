@@ -1,4 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
+import { drawText, fillRR, measureWidth, strokeRR } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
@@ -11,12 +12,16 @@ export const collageBento: TemplateDef = defineTemplate({
   omitFields: ["color", "fontSize"],
   name: "Bento",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Kolase bento asimetris untuk 2–6 foto dengan animasi masuk spring.",
+  categoryLabel: "Photo collage",
+  description: "Asymmetric bento collage for 2–6 photos with spring entry animation.",
   minPhotos: 2,
   maxPhotos: 6,
-  schema: photoFields(6, 2),
-  defaults: photoBaseDefaults(5, { duration: 4.5, enter: "fade", photoTransition: "zoom", radius: 34, gap: 14 }),
+  schema: [
+    ...photoFields(6, 2),
+    { key: "caption", label: "Caption", type: "text", group: "Content" },
+    { key: "border", label: "Thin white border", type: "boolean", group: "Style" },
+  ],
+  defaults: { ...photoBaseDefaults(5, { duration: 4.5, enter: "fade", photoTransition: "zoom", radius: 34, gap: 14 }), caption: "", border: false },
   getDuration: simpleDuration,
   render(c) {
     const { ctx, safe, params, assets, u } = c;
@@ -59,5 +64,28 @@ export const collageBento: TemplateDef = defineTemplate({
       );
       ctx.restore();
     });
+    // Premium finishing: hairline border and caption pill.
+    const caption = str(params, "caption", "").trim();
+    if (bool(params, "border", false)) {
+      rects.forEach((r) => strokeRR(ctx, r.x, r.y, r.w, r.h, radius, "rgba(255,255,255,0.4)", Math.max(1.5, 2 * u)));
+    }
+    if (caption) {
+      const capIn = clamp01(springProgress(timing.local, 0.12, spring, 0.55));
+      const size = 26 * u;
+      const tw = measureWidth(ctx, caption, size, 700);
+      const padX = 22 * u;
+      const pillW = Math.min(safe.w * 0.86, tw + padX * 2);
+      const pillH = 56 * u;
+      const px = safe.x + (safe.w - pillW) / 2;
+      const py = safe.y + safe.h - pillH - 22 * u;
+      ctx.save();
+      ctx.globalAlpha *= capIn;
+      fillRR(ctx, px, py, pillW, pillH, pillH / 2, "rgba(0,0,0,0.55)");
+      drawText(ctx, caption, safe.x + safe.w / 2, py + pillH / 2, {
+        size, weight: 700, color: "#ffffff", align: "center", baseline: "middle", maxWidth: pillW - padX * 2,
+      });
+      ctx.restore();
+    }
+
   },
 });

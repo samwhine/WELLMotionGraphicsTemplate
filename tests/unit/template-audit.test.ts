@@ -146,7 +146,7 @@ describe("audit schema semua template", () => {
     expect(warnings).toEqual([]);
   });
 
-  it("tidak ada opsi select yang tidak mengubah hasil render (no-op) di 92 template", () => {
+  it("tidak ada opsi select yang tidak mengubah hasil render (no-op) di 117 template", () => {
     const errors: string[] = [];
     const noops: string[] = [];
     for (const tpl of TEMPLATES) {

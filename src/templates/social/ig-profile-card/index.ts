@@ -29,24 +29,26 @@ import {
 
 export const igProfileCard: TemplateDef = defineTemplate({
   id: "ig-profile-card",
-  name: "Kartu profil Instagram",
+  name: "Instagram profile card",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Kartu profil bergaya Instagram dengan banner gradasi, avatar, bio, statistik count-up, tombol ikuti, dan grid 3 foto.",
+  categoryLabel: "Social",
+  description: "Instagram-style profile card with gradient banner, avatar, bio, count-up stats, follow button, and 3-photo grid.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten", placeholder: "@username" },
-    { key: "bio", label: "Bio", type: "textarea", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "posts", label: "Jumlah postingan", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "followers", label: "Pengikut", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "following", label: "Mengikuti", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "followLabel", label: "Teks tombol ikuti", type: "text", group: "Konten" },
-    { key: "followingLabel", label: "Teks setelah diikuti", type: "text", group: "Konten" },
-    { key: "secondaryLabel", label: "Teks tombol kedua", type: "text", group: "Konten" },
-    { key: "toggleFollow", label: "Tombol berubah saat diklik", type: "boolean", group: "Gerak" },
-    { key: "photos", label: "Foto grid (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content", placeholder: "@username" },
+    { key: "bio", label: "Bio", type: "textarea", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "posts", label: "Number of posts", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "followers", label: "Followers", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "following", label: "Following", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "followLabel", label: "Follow button text", type: "text", group: "Content" },
+    { key: "followingLabel", label: "Text after following", type: "text", group: "Content" },
+    { key: "secondaryLabel", label: "Second button text", type: "text", group: "Content" },
+    { key: "toggleFollow", label: "Buttons change when clicked", type: "boolean", group: "Motion" },
+    { key: "photos", label: "Photo grid (3 photos)", type: "photos", group: "Content", maxPhotos: 3, minPhotos: 1 },
+    { key: "showStats", label: "Show stats panel", type: "boolean", group: "Content" },
+    { key: "showPhotoGrid", label: "Show photo grid", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -54,15 +56,17 @@ export const igProfileCard: TemplateDef = defineTemplate({
     avatar: "",
     name: "Kayla Putri",
     username: "@kayla.works",
-    bio: "Motion designer & content creator.\nBikin visual yang bikin orang berhenti scroll.",
+    bio: "Motion designer & content creator.\\nCreate visuals that make people stop scrolling.",
     verified: true,
     posts: 128,
     followers: 12480,
     following: 312,
-    followLabel: "Ikuti",
-    followingLabel: "Mengikuti",
-    secondaryLabel: "Pesan",
+    followLabel: "Follow",
+    followingLabel: "Following",
+    secondaryLabel: "Message",
     toggleFollow: true,
+    showStats: true,
+    showPhotoGrid: true,
     photos: [
       { src: "sample:1", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:2", zoom: 1, panX: 0, panY: 0 },
@@ -90,10 +94,12 @@ export const igProfileCard: TemplateDef = defineTemplate({
     const posts = num(c.params, "posts", 128);
     const followers = num(c.params, "followers", 12480);
     const following = num(c.params, "following", 312);
-    const followLabel = str(c.params, "followLabel", "Ikuti");
-    const followingLabel = str(c.params, "followingLabel", "Mengikuti");
-    const secondaryLabel = str(c.params, "secondaryLabel", "Pesan");
+    const followLabel = str(c.params, "followLabel", "Follow");
+    const followingLabel = str(c.params, "followingLabel", "Following");
+    const secondaryLabel = str(c.params, "secondaryLabel", "Message");
     const toggleFollow = bool(c.params, "toggleFollow", true);
+    const showStats = bool(c.params, "showStats", true);
+    const showPhotoGrid = bool(c.params, "showPhotoGrid", true);
 
     // Cover banner (clipped to the card corners).
     clipCard(sc, 44);
@@ -164,32 +170,34 @@ export const igProfileCard: TemplateDef = defineTemplate({
     }
 
     // Stats panel with count-up.
-    tonePanel(sc, 40, 612, 920, 140, 32);
-    const stats: [number, string][] = [
-      [posts, "Postingan"],
-      [followers, "Pengikut"],
-      [following, "Mengikuti"],
-    ];
-    const countStart = at(0.32);
-    for (let i = 0; i < 3; i++) {
-      const cx = 193.33 + i * 306.67;
-      const v = countValue(t, 0, stats[i][0], countStart + i * 0.07 * ts, 1.0 * ts);
-      drawText(ctx, formatThousands(v), cx, 660, {
-        size: 36 * S,
-        weight: 700,
-        color: primary,
-        align: "center",
-        baseline: "middle",
-        maxWidth: 270,
-      });
-      drawText(ctx, stats[i][1], cx, 706, {
-        size: 21 * S,
-        weight: 500,
-        color: muted,
-        align: "center",
-        baseline: "middle",
-        maxWidth: 270,
-      });
+    if (showStats) {
+      tonePanel(sc, 40, 612, 920, 140, 32);
+      const stats: [number, string][] = [
+        [posts, "Postingan"],
+        [followers, "Pengikut"],
+        [following, "Following"],
+      ];
+      const countStart = at(0.32);
+      for (let i = 0; i < 3; i++) {
+        const cx = 193.33 + i * 306.67;
+        const v = countValue(t, 0, stats[i][0], countStart + i * 0.07 * ts, 1.0 * ts);
+        drawText(ctx, formatThousands(v), cx, 660, {
+          size: 36 * S,
+          weight: 700,
+          color: primary,
+          align: "center",
+          baseline: "middle",
+          maxWidth: 270,
+        });
+        drawText(ctx, stats[i][1], cx, 706, {
+          size: 21 * S,
+          weight: 500,
+          color: muted,
+          align: "center",
+          baseline: "middle",
+          maxWidth: 270,
+        });
+      }
     }
 
     // Buttons.
@@ -259,20 +267,22 @@ export const igProfileCard: TemplateDef = defineTemplate({
     const tileH = 196;
     const gap = 14;
     const tileW = (920 - gap * 2) / 3;
-    for (let i = 0; i < 3; i++) {
-      const p = pop(sc, at(1.22 + i * 0.09), 0.85, "memantul");
-      if (p <= 0.002) continue;
-      const x = 40 + i * (tileW + gap);
-      const cx = x + tileW / 2;
-      const cy = gridY + tileH / 2;
-      ctx.save();
-      ctx.globalAlpha *= clamp01(p * 2.2);
-      ctx.translate(cx, cy);
-      const s = 0.72 + 0.28 * p;
-      ctx.scale(s, s);
-      ctx.translate(-cx, -cy);
-      drawRefPhoto(ctx, photoAt(sc, i, i + 1), x, gridY, tileW, tileH, { radius: 22 });
-      ctx.restore();
+    if (showPhotoGrid) {
+      for (let i = 0; i < 3; i++) {
+        const p = pop(sc, at(1.22 + i * 0.09), 0.85, "memantul");
+        if (p <= 0.002) continue;
+        const x = 40 + i * (tileW + gap);
+        const cx = x + tileW / 2;
+        const cy = gridY + tileH / 2;
+        ctx.save();
+        ctx.globalAlpha *= clamp01(p * 2.2);
+        ctx.translate(cx, cy);
+        const s = 0.72 + 0.28 * p;
+        ctx.scale(s, s);
+        ctx.translate(-cx, -cy);
+        drawRefPhoto(ctx, photoAt(sc, i, i + 1), x, gridY, tileW, tileH, { radius: 22 });
+        ctx.restore();
+      }
     }
 
     if (toggleFollow) drawClickCursor(sc, bx, by, clickAt, { from: [600, 1060], size: 64, tint: "#ffffff" });

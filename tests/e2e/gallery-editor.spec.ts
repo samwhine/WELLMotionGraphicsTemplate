@@ -13,13 +13,13 @@ import {
 } from "./helpers";
 
 test.describe("Galeri & Editor", () => {
-  test("galeri menampilkan 92 template, kategori, pencarian, dan keadaan kosong", async ({ page }) => {
+  test("galeri menampilkan 117 template, kategori, pencarian, dan keadaan kosong", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/");
+    await page.goto("/templates/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.getByTestId("gallery-count")).toHaveText("92 template");
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
-    await expect(page.locator('[data-testid^="thumb-"]')).toHaveCount(92);
+    await expect(page.getByTestId("gallery-count")).toHaveText("117 templates");
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
+    await expect(page.locator('[data-testid^="thumb-"]')).toHaveCount(117);
 
     // Branding: wordmark WELL termuat dan favicon terpasang di head.
     const brandImg = page.getByTestId("brand-logo").locator("img");
@@ -45,27 +45,27 @@ test.describe("Galeri & Editor", () => {
       await expect(btn).toHaveAttribute("aria-selected", "true");
       const cards = page.locator('[data-testid^="template-card-"]');
       const n = await cards.count();
-      await expect(page.getByTestId("gallery-count")).toHaveText(`${n} template`);
+      await expect(page.getByTestId("gallery-count")).toHaveText(`${n} templates`);
       const cats = await cards.evaluateAll((els) => els.map((e) => e.getAttribute("data-category")));
       expect(new Set(cats)).toEqual(new Set([catId]));
     }
 
     await page.getByTestId("gallery-cat-all").click();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
 
     // Pencarian.
     await page.getByTestId("gallery-search").fill("chat");
     const searchCount = await page.locator('[data-testid^="template-card-"]').count();
     expect(searchCount).toBeGreaterThan(0);
-    expect(searchCount).toBeLessThan(92);
-    await expect(page.getByTestId("gallery-count")).toHaveText(`${searchCount} template`);
+    expect(searchCount).toBeLessThan(117);
+    await expect(page.getByTestId("gallery-count")).toHaveText(`${searchCount} templates`);
 
     // Tidak ada hasil → empty state, tombol "Tampilkan semua template" mengembalikan 64 kartu.
     await page.getByTestId("gallery-search").fill("zzzz-tidak-ada-template");
     await expect(page.getByTestId("gallery-empty")).toBeVisible();
-    await expect(page.getByTestId("gallery-count")).toHaveText("0 template");
-    await page.getByTestId("gallery-empty").getByRole("button", { name: "Tampilkan semua template" }).click();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await expect(page.getByTestId("gallery-count")).toHaveText("0 templates");
+    await page.getByTestId("gallery-empty").getByRole("button", { name: "Show all templates" }).click();
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
     await expect(page.getByTestId("gallery-search")).toHaveValue("");
 
     // Navigasi ke /check dan /studio.
@@ -76,8 +76,8 @@ test.describe("Galeri & Editor", () => {
 
   test("buka template dari kartu galeri lalu kembali ke galeri", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/");
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await page.goto("/templates/");
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
     await page.getByTestId("template-card-lower-third").scrollIntoViewIfNeeded();
     await page.getByTestId("template-card-lower-third").click();
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
@@ -85,7 +85,7 @@ test.describe("Galeri & Editor", () => {
     await expect(page.getByTestId("stage-canvas")).toBeVisible();
     await page.getByTestId("back-to-gallery").click();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
     expect(errors).toEqual([]);
   });
 
@@ -187,7 +187,7 @@ test.describe("Galeri & Editor", () => {
     const wrongPath = join(EXPORT_DIR, "preset-salah.json");
     writeFileSync(wrongPath, JSON.stringify({ app: "aplikasi-lain", version: 1 }), "utf8");
     await page.getByTestId("preset-open-input").setInputFiles(wrongPath);
-    await expect(page.getByTestId("preset-error")).toContainText(/bukan preset/i);
+    await expect(page.getByTestId("preset-error")).toContainText(/not a .*preset/i);
 
     // Template tidak dikenal di preset → error jelas.
     const unknownTplPath = join(EXPORT_DIR, "preset-template-asing.json");
@@ -197,7 +197,7 @@ test.describe("Galeri & Editor", () => {
       "utf8",
     );
     await page.getByTestId("preset-open-input").setInputFiles(unknownTplPath);
-    await expect(page.getByTestId("preset-error")).toContainText(/tidak ditemukan/i);
+    await expect(page.getByTestId("preset-error")).toContainText(/not found/i);
 
     expect(errors).toEqual([]);
   });
@@ -242,9 +242,9 @@ test.describe("Galeri & Editor", () => {
 
   test("mobile 390×844: galeri dan editor tidak overflow horizontal", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/templates/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(92);
+    await expect(page.locator('[data-testid^="template-card-"]')).toHaveCount(117);
     const galleryOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(galleryOverflow).toBeLessThanOrEqual(1);
     await page.getByTestId("gallery-search").scrollIntoViewIfNeeded();

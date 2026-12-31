@@ -22,19 +22,21 @@ import {
 
 export const igPostPopup: TemplateDef = defineTemplate({
   id: "ig-post-popup",
-  name: "Post Instagram",
+  name: "Instagram posts",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Post Instagram dengan foto, aksi suka/komentar/bagikan/simpan, caption, dan ketuk dua kali yang memunculkan hati.",
+  categoryLabel: "Social",
+  description: "Instagram posts with photos, like/comment/share/save actions, captions, and double-taps that bring up hearts.",
   schema: [
-    { key: "photo", label: "Foto post", type: "image", group: "Konten" },
-    { key: "name", label: "Nama akun", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "caption", label: "Caption", type: "textarea", group: "Konten" },
-    { key: "likes", label: "Jumlah suka", type: "number", group: "Konten", min: 0, max: 9999999, step: 1 },
-    { key: "comments", label: "Jumlah komentar", type: "number", group: "Konten", min: 0, max: 999999, step: 1 },
-    { key: "doubleTap", label: "Kursor ketuk dua kali foto", type: "boolean", group: "Gerak" },
+    { key: "photo", label: "Photo post", type: "image", group: "Content" },
+    { key: "name", label: "Account name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "caption", label: "Captions", type: "textarea", group: "Content" },
+    { key: "likes", label: "Number of likes", type: "number", group: "Content", min: 0, max: 9999999, step: 1 },
+    { key: "comments", label: "Number of comments", type: "number", group: "Content", min: 0, max: 999999, step: 1 },
+    { key: "doubleTap", label: "The cursor double-taps the photo", type: "boolean", group: "Motion" },
+    { key: "showCaption", label: "Show caption", type: "boolean", group: "Content" },
+    { key: "photoRadius", label: "Photo corner radius", type: "slider", group: "Style", min: 0, max: 48, step: 1 },
   ],
   defaults: {
     style: "light",
@@ -43,10 +45,12 @@ export const igPostPopup: TemplateDef = defineTemplate({
     name: "Nadia Kusuma",
     username: "@nadia.motion",
     verified: true,
-    caption: "Satu frame, satu cerita. Geser dikit biar makin hidup.",
+    caption: "One frame, one story. Move it a little to make it livelier.",
     likes: 2438,
     comments: 128,
     doubleTap: true,
+    showCaption: true,
+    photoRadius: 30,
     duration: 5,
     enter: "slide-up",
     enterDur: 0.55,
@@ -69,6 +73,8 @@ export const igPostPopup: TemplateDef = defineTemplate({
     const likes = num(c.params, "likes", 2438);
     const comments = num(c.params, "comments", 128);
     const doubleTap = c.params.doubleTap !== false;
+    const showCaption = bool(c.params, "showCaption", true);
+    const photoRadius = num(c.params, "photoRadius", 30);
 
     // Header.
     const hIn = reveal(t, at(0.04), 0.42);
@@ -105,7 +111,7 @@ export const igPostPopup: TemplateDef = defineTemplate({
       ctx.translate(-cx, -cy);
       const hit = photoAt(sc, 0, 1);
       const kb = 1.03 + 0.05 * ease("ease-out", clamp01(t / Math.max(0.5, avail)));
-      drawRefPhoto(ctx, hit, px, py, pw, ph, { radius: 30, zoomBoost: kb });
+      drawRefPhoto(ctx, hit, px, py, pw, ph, { radius: photoRadius, zoomBoost: kb });
 
       // Double-tap burst heart.
       const tapAt = at(1.02);
@@ -147,16 +153,18 @@ export const igPostPopup: TemplateDef = defineTemplate({
     const aIn = reveal(t, at(0.34), 0.42);
     ctx.save();
     ctx.globalAlpha *= aIn;
-    drawText(ctx, `${formatThousands(likes + (liked ? 1 : 0))} suka`, 52, 936, { size: 26 * S, weight: 650, color: primary, baseline: "middle", maxWidth: 500 });
-    const capH = drawParagraph(ctx, caption, 52, 972, {
-      size: 27 * S,
-      weight: 450,
-      color: primary,
-      maxWidth: 892,
-      lineHeight: 36 * S,
-      maxLines: 2,
-    });
-    drawText(ctx, `Lihat semua ${formatThousands(comments)} komentar`, 52, 972 + capH + 28, {
+    drawText(ctx, `${formatThousands(likes + (liked ? 1 : 0))} likes`, 52, 936, { size: 26 * S, weight: 650, color: primary, baseline: "middle", maxWidth: 500 });
+    const capH = showCaption
+      ? drawParagraph(ctx, caption, 52, 972, {
+          size: 27 * S,
+          weight: 450,
+          color: primary,
+          maxWidth: 892,
+          lineHeight: 36 * S,
+          maxLines: 2,
+        })
+      : 0;
+    drawText(ctx, `View all ${formatThousands(comments)} comments`, 52, 972 + capH + 28, {
       size: 24 * S,
       weight: 500,
       color: muted,

@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawText, fillRR, linearGradient, measureWidth, strokeRR, wrapLines } from "../../../engine/draw";
-import { defineTemplate, recordList, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, recordList, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   brandBadge,
@@ -27,36 +27,38 @@ export const igDm: TemplateDef = defineTemplate({
   id: "ig-dm",
   name: "DM Instagram",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Layar percakapan direct message dengan gelembung pesan bergantian, indikator mengetik, dan kolom kirim.",
+  categoryLabel: "Social",
+  description: "Direct message conversation screen with alternating message bubbles, typing indicators, and send fields.",
   schema: [
-    { key: "avatar", label: "Foto avatar lawan bicara", type: "image", group: "Konten" },
-    { key: "name", label: "Nama lawan bicara", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten" },
+    { key: "avatar", label: "Photo of the interlocutor's avatar", type: "image", group: "Content" },
+    { key: "name", label: "Name of interlocutor", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content" },
     {
       key: "messages",
-      label: "Pesan",
+      label: "Messages",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 8,
       itemLabelKey: "text",
       itemFields: [
         {
           key: "side",
-          label: "Pengirim",
+          label: "Sender",
           type: "select",
           options: [
-            { value: "them", label: "Lawan bicara" },
-            { value: "me", label: "Saya" },
+            { value: "them", label: "Interlocutor" },
+            { value: "me", label: "I am" },
           ],
         },
-        { key: "text", label: "Isi pesan", type: "textarea" },
+        { key: "text", label: "Message content", type: "textarea" },
       ],
-      defaultItem: { side: "them", text: "Halo!" },
+      defaultItem: { side: "them", text: "Hello!" },
     },
-    { key: "showTyping", label: "Indikator mengetik di header", type: "boolean", group: "Gerak" },
-    { key: "inputPlaceholder", label: "Teks kolom pesan", type: "text", group: "Konten" },
+    { key: "showTyping", label: "Typing indicator in the header", type: "boolean", group: "Motion" },
+    { key: "inputPlaceholder", label: "Message column text", type: "text", group: "Content" },
+    { key: "inputAccent", label: "Accent fill on the message field", type: "boolean", group: "Style" },
+    { key: "showBrandFooter", label: "Show the Instagram mark at the bottom", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -65,13 +67,15 @@ export const igDm: TemplateDef = defineTemplate({
     name: "Raka Mahendra",
     username: "@raka.frames",
     messages: [
-      { side: "them", text: "Halo! Aset buat konten minggu ini udah siap belum?" },
-      { side: "me", text: "Udah dong, tinggal rapihin transisi penutupnya aja." },
-      { side: "them", text: "Sip, kirim preview-nya kalau udah jadi ya." },
-      { side: "me", text: "Oke, nanti langsung aku share link-nya." },
+      { side: "them", text: "Hello! Are the assets for this week's content ready yet?" },
+      { side: "me", text: "That's it, just tidy up the closing transition." },
+      { side: "them", text: "OK, send a preview when it's ready." },
+      { side: "me", text: "OK, I'll share the link straight away." },
     ],
     showTyping: true,
-    inputPlaceholder: "Kirim pesan...",
+    inputPlaceholder: "Send message...",
+    inputAccent: true,
+    showBrandFooter: true,
     duration: 6,
     enter: "slide-up",
     enterDur: 0.55,
@@ -89,7 +93,9 @@ export const igDm: TemplateDef = defineTemplate({
     const name = str(c.params, "name", "Raka Mahendra");
     const username = normalizeHandle(str(c.params, "username", "raka.frames"));
     const showTyping = c.params.showTyping !== false;
-    const placeholder = str(c.params, "inputPlaceholder", "Kirim pesan...");
+    const placeholder = str(c.params, "inputPlaceholder", "Send message...");
+    const inputAccent = bool(c.params, "inputAccent", true);
+    const showBrandFooter = bool(c.params, "showBrandFooter", true);
     const messages: DmItem[] = recordList(c.params, "messages")
       .map((r): DmItem => ({ side: str(r, "side", "them") === "me" ? "me" : "them", text: str(r, "text", "") }))
       .filter((m) => m.text.trim() !== "")
@@ -121,7 +127,7 @@ export const igDm: TemplateDef = defineTemplate({
       }
     }
     if (typingNow) {
-      drawText(ctx, "sedang mengetik", 202, 108, { size: 21 * S, weight: 500, color: accent, baseline: "middle", maxWidth: 320 });
+      drawText(ctx, "is typing", 202, 108, { size: 21 * S, weight: 500, color: accent, baseline: "middle", maxWidth: 320 });
       for (let k = 0; k < 3; k++) {
         const lift = 0.5 + 0.5 * Math.sin(t * 9 - k * 0.9);
         ctx.save();
@@ -133,7 +139,7 @@ export const igDm: TemplateDef = defineTemplate({
         ctx.restore();
       }
     } else {
-      drawText(ctx, "Aktif sekarang", 202, 108, { size: 21 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 320 });
+      drawText(ctx, "Active now", 202, 108, { size: 21 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 320 });
     }
     fillCircleAccent(ctx, 934, 88, 24, accent);
     drawGlyph(ctx, "camera", 934, 88, 34, "#ffffff", 3.5);
@@ -206,15 +212,23 @@ export const igDm: TemplateDef = defineTemplate({
     const barY = H - 142;
     fillRR(ctx, 44, barY, W - 88, 92, 46, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.08)" : "#1a1f2e");
     strokeRR(ctx, 45, barY + 1, W - 90, 90, 45, theme.border, 1.5);
-    fillRR(ctx, 118, barY + 14, W - 260, 64, 32, accent);
-    drawText(ctx, placeholder, 146, barY + 47, { size: 26 * S, weight: 500, color: "rgba(255,255,255,0.94)", baseline: "middle", maxWidth: W - 350 });
+    if (inputAccent) {
+      fillRR(ctx, 118, barY + 14, W - 260, 64, 32, accent);
+      drawText(ctx, placeholder, 146, barY + 47, { size: 26 * S, weight: 500, color: "rgba(255,255,255,0.94)", baseline: "middle", maxWidth: W - 350 });
+    } else {
+      fillRR(ctx, 118, barY + 14, W - 260, 64, 32, sc.light ? theme.surface2 : sc.glass ? "rgba(255,255,255,0.1)" : "#232838");
+      strokeRR(ctx, 119, barY + 15, W - 262, 62, 31, theme.border, 1.5);
+      drawText(ctx, placeholder, 146, barY + 47, { size: 26 * S, weight: 500, color: primary, baseline: "middle", maxWidth: W - 350 });
+    }
     drawGlyph(ctx, "plus", 82, barY + 46, 36, primary, 4);
     drawGlyph(ctx, "send", W - 86, barY + 45, 38, accent, 4);
     ctx.restore();
 
     // Brand mark & meta footer.
-    brandBadge(sc, "instagram", 76, 1046, 22);
-    drawText(ctx, `Instagram · ${formatTimeCode(0)}`, 112, 1047, { size: 20 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 300 });
+    if (showBrandFooter) {
+      brandBadge(sc, "instagram", 76, 1046, 22);
+      drawText(ctx, `Instagram · ${formatTimeCode(0)}`, 112, 1047, { size: 20 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 300 });
+    }
     void ease;
     closeScene(sc);
   },

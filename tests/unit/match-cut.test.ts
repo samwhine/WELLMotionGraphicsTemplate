@@ -166,7 +166,7 @@ describe("match cut ZLabz", () => {
   it("highlight di isi (bukan judul) tetap di-zoom dan di-highlight", () => {
     const tpl = getTemplate("match-cut-news")!;
     const base = resolveParams(tpl, tpl.defaults);
-    const params = { ...base, headline: "Kabar pagi tanpa kata kunci", highlight: "potongan gambar" };
+    const params = { ...base, headline: "Kabar pagi tanpa kata kunci", highlight: "moving text" };
     const a = templateSig(tpl, params, [0.8, 1.5]);
     const b = templateSig(tpl, { ...params, highlight: "tidak ada di teks" }, [0.8, 1.5]);
     expect(a).not.toBe(b);

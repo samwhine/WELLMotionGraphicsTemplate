@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawParagraph, drawText, fillRR, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   brandBadge,
@@ -21,33 +21,37 @@ import {
 
 export const redditPost: TemplateDef = defineTemplate({
   id: "reddit-post",
-  name: "Post Reddit",
+  name: "Reddit post",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Post Reddit dengan subreddit, judul, foto, dan baris aksi vote yang menyala oranye saat panah atas diklik kursor.",
+  categoryLabel: "Social",
+  description: "Reddit post with subreddit, title, photo, and vote action bar that lights up orange when the up arrow is clicked.",
   schema: [
-    { key: "subreddit", label: "Subreddit", type: "text", group: "Konten", placeholder: "r/motiondesign" },
-    { key: "author", label: "Penulis", type: "text", group: "Konten", placeholder: "u/nama" },
-    { key: "time", label: "Waktu posting", type: "text", group: "Konten", placeholder: "3 jam lalu" },
-    { key: "flair", label: "Flair (opsional)", type: "text", group: "Konten", placeholder: "Tutorial" },
-    { key: "title", label: "Judul postingan", type: "textarea", group: "Konten" },
-    { key: "photo", label: "Foto postingan", type: "image", group: "Konten" },
-    { key: "upvotes", label: "Jumlah upvote", type: "number", group: "Konten", min: 0, max: 9999999, step: 1 },
-    { key: "comments", label: "Jumlah komentar", type: "number", group: "Konten", min: 0, max: 9999999, step: 1 },
-    { key: "clickUpvote", label: "Kursor menekan upvote", type: "boolean", group: "Gerak" },
+    { key: "subreddit", label: "Subreddits", type: "text", group: "Content", placeholder: "r/motiondesign" },
+    { key: "author", label: "Author", type: "text", group: "Content", placeholder: "u/name" },
+    { key: "time", label: "Posting time", type: "text", group: "Content", placeholder: "3 hours ago" },
+    { key: "flair", label: "Flair (optional)", type: "text", group: "Content", placeholder: "Tutorials" },
+    { key: "title", label: "Post title", type: "textarea", group: "Content" },
+    { key: "photo", label: "Post photo", type: "image", group: "Content" },
+    { key: "upvotes", label: "Number of upvotes", type: "number", group: "Content", min: 0, max: 9999999, step: 1 },
+    { key: "comments", label: "Number of comments", type: "number", group: "Content", min: 0, max: 9999999, step: 1 },
+    { key: "clickUpvote", label: "The cursor presses upvote", type: "boolean", group: "Motion" },
+    { key: "joinLabel", label: "Join button text", type: "text", group: "Content" },
+    { key: "showPhoto", label: "Show post photo", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FF4500",
     subreddit: "r/motiondesign",
     author: "u/nadia.motion",
-    time: "3 jam lalu",
+    time: "3 hours ago",
     flair: "Tutorial",
-    title: "Akhirnya selesai juga sistem transisi otomatis buat 20 template sekaligus",
+    title: "Finally, the automatic transition system for 20 templates at once is complete",
     photo: "",
     upvotes: 1280,
     comments: 164,
     clickUpvote: true,
+    joinLabel: "Join",
+    showPhoto: true,
     duration: 5.5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -64,13 +68,15 @@ export const redditPost: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
 
     const subreddit = str(c.params, "subreddit", "r/motiondesign");
-    const author = str(c.params, "author", "u/nama");
-    const time = str(c.params, "time", "3 jam lalu");
+    const author = str(c.params, "author", "u/name");
+    const time = str(c.params, "time", "3 hours ago");
     const flair = str(c.params, "flair", "").trim();
     const title = str(c.params, "title", "");
     const upvotes = num(c.params, "upvotes", 1280);
     const comments = num(c.params, "comments", 164);
     const clickUpvote = c.params.clickUpvote !== false;
+    const joinLabel = str(c.params, "joinLabel", "Join").trim() || "Join";
+    const showPhoto = bool(c.params, "showPhoto", true);
 
     // Header row.
     const hIn = reveal(t, at(0.04), 0.42);
@@ -81,8 +87,9 @@ export const redditPost: TemplateDef = defineTemplate({
     const metaX = 116 + Math.min(subW, 320) + 12 * S;
     drawText(ctx, `·  ${author}  ·  ${time}`, metaX, 74, { size: 22 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 946 - metaX - 170 });
     // Join button.
-    fillRR(ctx, 822, 46, 130, 56, 28, accent);
-    drawText(ctx, "Gabung", 887, 75, { size: 23 * S, weight: 700, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 110 });
+    const joinW = Math.min(220, Math.max(130, measureWidth(ctx, joinLabel, 23 * S, 700) + 46 * S));
+    fillRR(ctx, 952 - joinW, 46, joinW, 56, 28, accent);
+    drawText(ctx, joinLabel, 952 - joinW / 2, 75, { size: 23 * S, weight: 700, color: "#ffffff", align: "center", baseline: "middle", maxWidth: joinW - 24 });
     ctx.restore();
     fillRR(ctx, 48, 124, W - 96, 2, 1, theme.border);
 
@@ -126,9 +133,9 @@ export const redditPost: TemplateDef = defineTemplate({
 
     // Photo.
     const photoY = titleTop + titleH + 24;
-    const photoH = 468;
+    const photoH = showPhoto ? 468 : 0;
     const pIn = pop(sc, at(0.28), 0.9, "lembut");
-    if (pIn > 0.002) {
+    if (showPhoto && pIn > 0.002) {
       ctx.save();
       ctx.globalAlpha *= clamp01(pIn * 2.4);
       const cx = W / 2;
@@ -189,7 +196,7 @@ export const redditPost: TemplateDef = defineTemplate({
     drawText(ctx, cText, cpx + 58, ay + 1, { size: 25 * S, weight: 650, color: primary, baseline: "middle", maxWidth: cw - 64 });
 
     // Share pill.
-    const sLabel = "Bagikan";
+    const sLabel = "Share";
     const sw = 64 + measureWidth(ctx, sLabel, 25 * S, 650);
     const spx = cpx + cw + 14;
     fillRR(ctx, spx, py, sw, ph, 31, theme.isGlass ? "rgba(255,255,255,0.1)" : theme.surface2);
@@ -207,7 +214,7 @@ export const redditPost: TemplateDef = defineTemplate({
     ctx.save();
     ctx.globalAlpha *= fIn;
     fillRR(ctx, 52, footerY - 44, W - 104, 1.5, 1, theme.border);
-    drawText(ctx, `Lihat semua ${formatThousands(comments)} komentar`, 52, footerY, { size: 24 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 620 });
+    drawText(ctx, `View all ${formatThousands(comments)} comments`, 52, footerY, { size: 24 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 620 });
     drawText(ctx, `${formatCompact(score)} upvote`, 948, footerY, { size: 23 * S, weight: 550, color: muted, align: "right", baseline: "middle", maxWidth: 260 });
     ctx.restore();
 

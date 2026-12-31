@@ -28,22 +28,24 @@ export const xPostCard: TemplateDef = defineTemplate({
   id: "x-post-card",
   name: "Post X",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Post X dengan teks, foto, baris aksi balas/repost/suka/tayangan, dan kursor yang menyukai postingan.",
+  categoryLabel: "Social",
+  description: "X post card with avatar, verified badge, body text, photo, and a full action row.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama tampilan", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "text", label: "Isi postingan", type: "textarea", group: "Konten" },
-    { key: "time", label: "Waktu posting", type: "text", group: "Konten", placeholder: "2 j" },
-    { key: "likes", label: "Jumlah suka", type: "number", group: "Konten", min: 0, max: 99999999, step: 1 },
-    { key: "reposts", label: "Jumlah repost", type: "number", group: "Konten", min: 0, max: 9999999, step: 1 },
-    { key: "comments", label: "Jumlah balasan", type: "number", group: "Konten", min: 0, max: 9999999, step: 1 },
-    { key: "views", label: "Tayangan", type: "number", group: "Konten", min: 0, max: 999999999, step: 100 },
-    { key: "withPhoto", label: "Tampilkan foto", type: "boolean", group: "Konten" },
-    { key: "photo", label: "Foto postingan", type: "image", group: "Konten" },
-    { key: "likeDemo", label: "Kursor menyukai postingan", type: "boolean", group: "Gerak" },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Display name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "text", label: "Post content", type: "textarea", group: "Content" },
+    { key: "time", label: "Posting time", type: "text", group: "Content", placeholder: "2 j" },
+    { key: "likes", label: "Number of likes", type: "number", group: "Content", min: 0, max: 99999999, step: 1 },
+    { key: "reposts", label: "Number of reposts", type: "number", group: "Content", min: 0, max: 9999999, step: 1 },
+    { key: "comments", label: "Number of replies", type: "number", group: "Content", min: 0, max: 9999999, step: 1 },
+    { key: "views", label: "Impressions", type: "number", group: "Content", min: 0, max: 999999999, step: 100 },
+    { key: "withPhoto", label: "Show photos", type: "boolean", group: "Content" },
+    { key: "photo", label: "Post photo", type: "image", group: "Content" },
+    { key: "likeDemo", label: "The cursor likes the post", type: "boolean", group: "Motion" },
+    { key: "showActions", label: "Show the action row", type: "boolean", group: "Content" },
+    { key: "showMeta", label: "Show the metadata footer", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -52,7 +54,7 @@ export const xPostCard: TemplateDef = defineTemplate({
     name: "Raka Mahendra",
     username: "@raka.frames",
     verified: true,
-    text: "Baru selesai bikin sistem gerak yang bisa dipakai ulang untuk semua konten. Sekali atur, tinggal ganti cerita.",
+    text: "Just finished creating a motion system that can be reused for all content. Once set, just change the story.",
     time: "2 j",
     likes: 1280,
     reposts: 96,
@@ -61,6 +63,8 @@ export const xPostCard: TemplateDef = defineTemplate({
     withPhoto: true,
     photo: "",
     likeDemo: true,
+    showActions: true,
+    showMeta: true,
     duration: 5.5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -86,6 +90,8 @@ export const xPostCard: TemplateDef = defineTemplate({
     const views = num(c.params, "views", 48200);
     const withPhoto = c.params.withPhoto !== false;
     const likeDemo = c.params.likeDemo !== false;
+    const showActions = bool(c.params, "showActions", true);
+    const showMeta = bool(c.params, "showMeta", true);
 
     // Header.
     const hIn = reveal(t, at(0.04), 0.42);
@@ -149,39 +155,43 @@ export const xPostCard: TemplateDef = defineTemplate({
     const likeX = 448;
     const likeBurst = 1 + 0.3 * Math.sin(Math.min(1, likeP) * Math.PI);
 
-    ctx.save();
-    ctx.globalAlpha *= reveal(t, at(0.34), 0.4);
-    // Reply
-    drawReplyArrow(ctx, 78, ay, 34 * S, muted);
-    drawText(ctx, formatCompact(comments), 106, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 110 });
-    // Repost
-    drawRepost(ctx, 244, ay, 34 * S, muted);
-    drawText(ctx, formatCompact(reposts), 272, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 110 });
-    // Like
-    ctx.save();
-    ctx.translate(likeX, ay + 2 * S);
-    ctx.scale(likeBurst * (1 - 0.08 * press), likeBurst * (1 - 0.08 * press));
-    if (liked) drawHeart(ctx, 0, 0, 36 * S, { filled: true, color: "#f91880" });
-    else drawHeart(ctx, 0, 0, 36 * S, { filled: false, stroke: muted });
-    ctx.restore();
-    drawText(ctx, formatCompact(likes + (liked ? 1 : 0)), likeX + 28, ay + 1, { size: 23 * S, weight: 550, color: liked ? "#f91880" : muted, baseline: "middle", maxWidth: 110 });
-    // Views
-    drawBars(ctx, 614, ay, 32 * S, muted);
-    drawText(ctx, formatCompact(views), 640, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 120 });
-    // Bookmark + share
-    drawGlyph(ctx, "bookmark", 862, ay, 34 * S, muted, 4);
-    drawGlyph(ctx, "share", 926, ay, 34 * S, muted, 4);
-    ctx.restore();
+    if (showActions) {
+      ctx.save();
+      ctx.globalAlpha *= reveal(t, at(0.34), 0.4);
+      // Reply
+      drawReplyArrow(ctx, 78, ay, 34 * S, muted);
+      drawText(ctx, formatCompact(comments), 106, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 110 });
+      // Repost
+      drawRepost(ctx, 244, ay, 34 * S, muted);
+      drawText(ctx, formatCompact(reposts), 272, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 110 });
+      // Like
+      ctx.save();
+      ctx.translate(likeX, ay + 2 * S);
+      ctx.scale(likeBurst * (1 - 0.08 * press), likeBurst * (1 - 0.08 * press));
+      if (liked) drawHeart(ctx, 0, 0, 36 * S, { filled: true, color: "#f91880" });
+      else drawHeart(ctx, 0, 0, 36 * S, { filled: false, stroke: muted });
+      ctx.restore();
+      drawText(ctx, formatCompact(likes + (liked ? 1 : 0)), likeX + 28, ay + 1, { size: 23 * S, weight: 550, color: liked ? "#f91880" : muted, baseline: "middle", maxWidth: 110 });
+      // Views
+      drawBars(ctx, 614, ay, 32 * S, muted);
+      drawText(ctx, formatCompact(views), 640, ay + 1, { size: 23 * S, weight: 550, color: muted, baseline: "middle", maxWidth: 120 });
+      // Bookmark + share
+      drawGlyph(ctx, "bookmark", 862, ay, 34 * S, muted, 4);
+      drawGlyph(ctx, "share", 926, ay, 34 * S, muted, 4);
+      ctx.restore();
+    }
 
     // Metadata footer.
-    fillRR(ctx, 56, ay + 56, 888, 1.5, 1, theme.border);
-    const meta = `09.41 · 25 Des 2026 · ${formatThousands(views)} Tayangan`;
-    drawText(ctx, meta, 56, ay + 92, { size: 22 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 760 });
-    // tiny accent tick
-    fillCircle(ctx, 872, ay + 92, 7 * S, accent);
-    drawText(ctx, "X", 872, ay + 93, { size: 13 * S, weight: 800, color: "#ffffff", align: "center", baseline: "middle" });
+    if (showMeta) {
+      fillRR(ctx, 56, ay + 56, 888, 1.5, 1, theme.border);
+      const meta = `09.41 · 25 Des 2026 · ${formatThousands(views)} Tayangan`;
+      drawText(ctx, meta, 56, ay + 92, { size: 22 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 760 });
+      // tiny accent tick
+      fillCircle(ctx, 872, ay + 92, 7 * S, accent);
+      drawText(ctx, "X", 872, ay + 93, { size: 13 * S, weight: 800, color: "#ffffff", align: "center", baseline: "middle" });
+    }
 
-    if (likeDemo) {
+    if (likeDemo && showActions) {
       drawClickCursor(sc, likeX + 2, ay + 8 * S, clickAt, { from: [700, fineY(photoY, photoH, ay)], size: 60, tint: "#f91880" });
     }
     void H;

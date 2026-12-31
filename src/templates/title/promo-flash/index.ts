@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -12,25 +12,29 @@ export const promoFlash: TemplateDef = defineTemplate({
   id: "promo-flash",
   name: "Flash promo",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Poster promo miring dengan pita aksen besar, angka diskon raksasa yang memantul, pil kode kupon putus-putus, dan kilau bintang.",
+  categoryLabel: "Title",
+  description: "Tilted promo poster with big accent ribbons, giant bouncing discount numbers, dotted coupon code pills, and sparkling stars.",
   schema: [
-    { key: "kicker", label: "Kicker", type: "text", group: "Konten", placeholder: "PROMO TERBATAS" },
-    { key: "value", label: "Angka / nilai besar", type: "text", group: "Konten", placeholder: "50%" },
-    { key: "headline", label: "Judul promo", type: "text", group: "Konten", placeholder: "DISKON HARI INI" },
-    { key: "sub", label: "Subjudul", type: "text", group: "Konten" },
-    { key: "code", label: "Kode kupon (opsional)", type: "text", group: "Konten", placeholder: "HEMAT50" },
-    { key: "note", label: "Catatan kecil", type: "text", group: "Konten" },
+    { key: "kicker", label: "Kicker", type: "text", group: "Content", placeholder: "PROMO TERBATAS" },
+    { key: "value", label: "Large numbers/values", type: "text", group: "Content", placeholder: "50%" },
+    { key: "headline", label: "Promo title", type: "text", group: "Content", placeholder: "DISCOUNT TODAY" },
+    { key: "sub", label: "Subtitle", type: "text", group: "Content" },
+    { key: "code", label: "Coupon code (optional)", type: "text", group: "Content", placeholder: "SAVE50" },
+    { key: "note", label: "Small note", type: "text", group: "Content" },
+    { key: "tilt", label: "Band tilt (degrees)", type: "slider", group: "Style", min: -8, max: 8, step: 0.5 },
+    { key: "sparkles", label: "Sparkling stars", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#facc15",
-    kicker: "PROMO TERBATAS",
+    kicker: "LIMITED PROMOTION",
     value: "50%",
-    headline: "DISKON HARI INI",
-    sub: "Untuk semua produk pilihan",
-    code: "HEMAT50",
-    note: "Berlaku sampai akhir bulan ini.",
+    headline: "DISCOUNT TODAY",
+    sub: "For all selected products",
+    code: "SAVE50",
+    note: "Valid until the end of this month.",
+    tilt: -4.5,
+    sparkles: true,
     duration: 4.4,
     enter: "fade",
     exit: "fade",
@@ -60,10 +64,12 @@ export const promoFlash: TemplateDef = defineTemplate({
     const sub = str(params, "sub", "").trim();
     const code = str(params, "code", "").trim();
     const note = str(params, "note", "").trim();
+    const tiltDeg = Math.min(8, Math.max(-8, num(params, "tilt", -4.5)));
+    const sparkles = bool(params, "sparkles", true);
 
     const bandH = Math.min(safe.h * 0.48, 480 * u);
     const bandCenterY = cy - safe.h * 0.06;
-    const rot = (-4.5 * Math.PI) / 180;
+    const rot = (tiltDeg * Math.PI) / 180;
     const bandReveal = ease("expo-out", clamp01(local / 0.45));
     const bandScale = 0.04 + 0.96 * bandReveal;
 
@@ -215,7 +221,7 @@ export const promoFlash: TemplateDef = defineTemplate({
 
     // Twinkling accent sparks in the open corners.
     const tw = ease("expo-out", clamp01((local - 0.2) / 0.4));
-    if (tw > 0.002) {
+    if (tw > 0.002 && sparkles) {
       const s1 = Math.max(10 * u, Math.min(safe.w, safe.h) * 0.022);
       const p1 = 0.7 + 0.3 * Math.sin(local * 7.5);
       const p2 = 0.7 + 0.3 * Math.sin(local * 7.5 + 2.1);

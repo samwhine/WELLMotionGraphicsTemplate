@@ -9,18 +9,20 @@ import { orbitPlacements, wrapIndex } from "../../_shared/collage-motion";
 export const collageOrbitRing: TemplateDef = defineTemplate({
   id: "orbit-ring",
   omitFields: ["color"],
-  name: "Orbit ring",
+  name: "Ring orbits",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Foto-foto mengorbit melingkar di atas elips: yang di depan tampil lebih besar dan di atas yang lain. Atur kecepatan putar, radius, dan judul. 2–10 foto.",
+    "The photos orbit circularly on an ellipse: the ones in the front appear larger and above the others. Set play speed, radius and title. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["gap", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Orbit kenangan" },
-    { key: "speed", label: "Kecepatan orbit (putaran)", type: "slider", group: "Gerak", min: 0.3, max: 2.5, step: 0.05 },
-    { key: "orbitRadius", label: "Radius orbit (%)", type: "slider", group: "Gaya", min: 60, max: 110, step: 2 },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Orbit of memories" },
+    { key: "speed", label: "Orbital speed (spin)", type: "slider", group: "Motion", min: 0.3, max: 2.5, step: 0.05 },
+    { key: "orbitRadius", label: "Orbital radius (%)", type: "slider", group: "Style", min: 60, max: 110, step: 2 },
+    { key: "showIndex", label: "Index badge on front card", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -31,7 +33,9 @@ export const collageOrbitRing: TemplateDef = defineTemplate({
     gap: 16,
     speed: 1,
     orbitRadius: 100,
-    title: "Orbit kenangan",
+    showIndex: true,
+    border: false,
+    title: "Orbit of memories",
     kenBurns: true,
     spring: "lembut",
   }),
@@ -47,6 +51,8 @@ export const collageOrbitRing: TemplateDef = defineTemplate({
     const speed = Math.max(0.1, num(params, "speed", 1));
     const orbitPct = Math.max(50, num(params, "orbitRadius", 100)) / 100;
     const title = str(params, "title", "").trim();
+    const showIndex = bool(params, "showIndex", true);
+    const showBorder = bool(params, "border", false);
     const radius = Math.max(0, num(params, "radius", 26)) * u;
     const fs = num(params, "fontSize", 100) / 100;
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
@@ -139,8 +145,16 @@ export const collageOrbitRing: TemplateDef = defineTemplate({
       ctx.lineWidth = Math.max(1, 1.6 * u);
       ctx.stroke();
 
+      if (showBorder) {
+        const inset = Math.max(2, Math.min(w, h) * 0.045);
+        roundRectPath(ctx, -w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, Math.max(0, Math.min(radius, h / 2) - inset * 0.5));
+        ctx.strokeStyle = "rgba(255,255,255,0.92)";
+        ctx.lineWidth = Math.max(2, 4 * u);
+        ctx.stroke();
+      }
+
       // Front card gets a small index pill.
-      if (pl.depth >= 0.965) {
+      if (showIndex && pl.depth >= 0.965) {
         const pillH = Math.max(22 * u, 32 * u * fs);
         const pillW = pillH * 2.3;
         const px = -w / 2 + w * 0.06;
@@ -172,7 +186,7 @@ export const collageOrbitRing: TemplateDef = defineTemplate({
         baseline: "middle",
         maxWidth: Math.max(40, area.w - 170 * u),
       });
-      drawText(ctx, `${n} foto`, area.x + area.w, midY + 1 * u, {
+      drawText(ctx, `${n} photos`, area.x + area.w, midY + 1 * u, {
         size: Math.min(24 * u * fs, titleSize * 0.46),
         weight: 600,
         color: withAlpha(theme.text, 0.5),

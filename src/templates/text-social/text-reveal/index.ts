@@ -1,6 +1,6 @@
-import { clamp01, ease, segment } from "../../../engine/easing";
-import { drawText, fontString, wrapLines } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { clamp, clamp01, ease, segment } from "../../../engine/easing";
+import { drawText, fillRR, fontString, withAlpha, wrapLines } from "../../../engine/draw";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -53,27 +53,31 @@ export const textReveal: TemplateDef = defineTemplate({
   id: "text-reveal",
   name: "Text reveal",
   category: "text-social",
-  categoryLabel: "Teks & sosmed",
-  description: "Teks muncul bertahap per huruf, kata, atau baris: naik lembut dengan blur yang menajam.",
+  categoryLabel: "Text & social",
+  description: "Text appears incrementally per letter, word, or line: rising gently with sharpening blur.",
   schema: [
-    { key: "text", label: "Teks", type: "textarea", group: "Konten", placeholder: "Tulis teks utama" },
+    { key: "text", label: "Text", type: "textarea", group: "Content", placeholder: "Write the main text" },
     {
       key: "mode",
-      label: "Mode reveal",
+      label: "Reveal mode",
       type: "select",
-      group: "Konten",
+      group: "Content",
       options: [
-        { value: "letters", label: "Per huruf" },
-        { value: "words", label: "Per kata" },
-        { value: "lines", label: "Per baris" },
+        { value: "letters", label: "Per letter" },
+        { value: "words", label: "Per say" },
+        { value: "lines", label: "Per line" },
       ],
     },
-    { key: "highlight", label: "Kata aksen (opsional)", type: "text", group: "Konten", placeholder: "Kata yang diberi warna aksen" },
+    { key: "highlight", label: "Accent words (optional)", type: "text", group: "Content", placeholder: "Words are given an accent color" },
+    { key: "underline", label: "Underline the accent words", type: "boolean", group: "Style" },
+    { key: "lineHeight", label: "Line spacing", type: "slider", group: "Style", min: 1, max: 1.5, step: 0.01 },
   ],
   defaults: {
-    text: "Setiap ide layak bergerak.",
+    text: "Every idea deserves to move.",
     mode: "words",
-    highlight: "bergerak",
+    highlight: "move",
+    underline: true,
+    lineHeight: 1.14,
     duration: 4,
     enter: "fade",
     exit: "fade",
@@ -91,7 +95,7 @@ export const textReveal: TemplateDef = defineTemplate({
     const { local, avail } = contentTiming(c);
     if (local < 0) return;
 
-    const text = str(c.params, "text", "Setiap ide layak bergerak.").trim();
+    const text = str(c.params, "text", "Every idea deserves to move.").trim();
     if (!text) return;
     const modeRaw = str(c.params, "mode", "words");
     const mode = modeRaw === "letters" || modeRaw === "lines" ? modeRaw : "words";
@@ -107,7 +111,8 @@ export const textReveal: TemplateDef = defineTemplate({
     const maxHeight = safe.h * 0.78;
     let size = (landscape ? 132 : 104) * u * fs;
     const weight = 760;
-    const lineFactor = 1.14;
+    const lineFactor = clamp(num(c.params, "lineHeight", 1.14), 1, 1.5);
+    const underline = bool(c.params, "underline", true);
 
     let lines: string[] = [];
     // Shrink until every wrapped line fits horizontally and the block fits vertically.
@@ -188,6 +193,15 @@ export const textReveal: TemplateDef = defineTemplate({
       ctx.save();
       ctx.globalAlpha *= alpha;
       if (blurOn && blur > 0.25) ctx.filter = `blur(${blur.toFixed(2)}px)`;
+      if (underline && unit.accent) {
+        const uw = Math.max(unit.w * 0.94, 4);
+        const uh = Math.max(3 * u, size * 0.07);
+        const uy = unit.y + rise + size * 0.44;
+        ctx.save();
+        ctx.globalAlpha *= clamp01(p * 1.5);
+        fillRR(ctx, unit.x + (unit.w - uw) / 2, uy, uw, uh, uh / 2, withAlpha(accent, 0.5));
+        ctx.restore();
+      }
       drawText(ctx, unit.text, unit.x, unit.y + rise, {
         size,
         weight,

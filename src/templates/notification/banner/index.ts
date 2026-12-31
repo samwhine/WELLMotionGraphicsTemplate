@@ -1,5 +1,6 @@
+import { fillRR, withAlpha } from "../../../engine/draw";
 import { clamp01, ease, segment } from "../../../engine/easing";
-import { num, str, defineTemplate, simpleDuration } from "../../../engine/schema";
+import { bool, num, str, defineTemplate, simpleDuration } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -8,28 +9,31 @@ import {
   drawNotifCard,
   layoutNotifCard,
   NOTIF_GLYPH_OPTIONS,
+  notifClipRR,
   notifGlyph,
   type NotifData,
 } from "../../_shared/notif-ui";
 
 export const notificationBanner: TemplateDef = defineTemplate({
   id: "banner",
-  name: "Banner notifikasi",
+  name: "Notification banners",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Banner notifikasi gaya ponsel: turun dari atas, tahan sejenak, lalu naik kembali.",
+  categoryLabel: "Notification",
+  description: "Phone style notification banner: down from the top, hold for a moment, then up again.",
   schema: [
-    { key: "appName", label: "Nama app", type: "text", group: "Konten", placeholder: "Nama aplikasi" },
-    { key: "glyph", label: "Ikon aplikasi", type: "select", group: "Konten", options: NOTIF_GLYPH_OPTIONS },
-    { key: "title", label: "Judul", type: "text", group: "Konten", placeholder: "Judul notifikasi" },
-    { key: "body", label: "Isi", type: "textarea", group: "Konten", placeholder: "Isi notifikasi" },
-    { key: "time", label: "Jam", type: "text", group: "Konten", placeholder: "09:41" },
+    { key: "appName", label: "App name", type: "text", group: "Content", placeholder: "Application name" },
+    { key: "glyph", label: "Application icon", type: "select", group: "Content", options: NOTIF_GLYPH_OPTIONS },
+    { key: "title", label: "Title", type: "text", group: "Content", placeholder: "Notification title" },
+    { key: "body", label: "Contents", type: "textarea", group: "Content", placeholder: "Fill in the notification" },
+    { key: "time", label: "Hours", type: "text", group: "Content", placeholder: "09:41" },
+    { key: "accentBar", label: "Accent line on the left", type: "boolean", group: "Style" },
+    { key: "countdown", label: "Auto-dismiss line", type: "boolean", group: "Motion" },
   ],
   defaults: {
     appName: "Drive",
     glyph: "upload",
-    title: "Upload selesai",
-    body: "4 file berhasil diunggah ke folder Proyek.",
+    title: "Upload is complete",
+    body: "4 files successfully uploaded to Project folder.",
     time: "09:41",
     duration: 4.5,
     enter: "none",
@@ -38,6 +42,8 @@ export const notificationBanner: TemplateDef = defineTemplate({
     exitDur: 0.45,
     delay: 0.15,
     easing: "spring",
+    accentBar: false,
+    countdown: false,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -46,13 +52,15 @@ export const notificationBanner: TemplateDef = defineTemplate({
     const accent = theme.accent;
     const primary = textColor(c.params, theme);
     const muted = theme.muted;
-    const { local } = contentTiming(c);
+    const { local, avail } = contentTiming(c);
     const springPreset = str(c.params, "spring", "lembut");
+    const accentBar = bool(c.params, "accentBar", false);
+    const countdown = bool(c.params, "countdown", false);
 
     const cardW = Math.min(safe.w * 0.9, 820 * u);
     const data: NotifData = {
       appName: str(c.params, "appName", "Drive"),
-      title: str(c.params, "title", "Upload selesai"),
+      title: str(c.params, "title", "Upload is complete"),
       body: str(c.params, "body", ""),
       time: str(c.params, "time", ""),
       glyph: notifGlyph(c.params, "glyph", "upload"),
@@ -73,9 +81,20 @@ export const notificationBanner: TemplateDef = defineTemplate({
     // Keluar (naik kembali ke atas) ditangani exit effect mesin pada jendela exitDur.
     if (local < 0) return;
 
+    const cardY = restY + enterOffset;
     ctx.save();
     ctx.globalAlpha *= inAlpha;
-    drawNotifCard(ctx, restX, restY + enterOffset, data, lay, theme, accent, primary, muted, u);
+    drawNotifCard(ctx, restX, cardY, data, lay, theme, accent, primary, muted, u);
+    if (accentBar || countdown) {
+      ctx.save();
+      notifClipRR(ctx, restX, cardY, cardW, lay.h, 30 * u);
+      if (accentBar) fillRR(ctx, restX, cardY, 7 * u, lay.h, 0, accent);
+      if (countdown) {
+        const remain = 1 - clamp01(local / Math.max(0.3, avail));
+        fillRR(ctx, restX, cardY + lay.h - 5 * u, cardW * remain, 5 * u, 0, withAlpha(accent, 0.9));
+      }
+      ctx.restore();
+    }
     ctx.restore();
   },
 });

@@ -200,25 +200,25 @@ describe("serializePreset & parsePreset", () => {
   });
 
   it("menolak JSON rusak", () => {
-    expect(() => parsePreset("{bukan json", getTemplate)).toThrow("File preset bukan JSON yang valid.");
-    expect(() => parsePreset("", getTemplate)).toThrow("File preset bukan JSON yang valid.");
-    expect(() => parsePreset("[]", getTemplate)).toThrow("File ini bukan preset WELLMotionGraphicsTemplate.");
-    expect(() => parsePreset("null", getTemplate)).toThrow("File ini bukan preset WELLMotionGraphicsTemplate.");
-    expect(() => parsePreset('"teks"', getTemplate)).toThrow("File ini bukan preset WELLMotionGraphicsTemplate.");
+    expect(() => parsePreset("{bukan json", getTemplate)).toThrow("The preset file is not valid JSON.");
+    expect(() => parsePreset("", getTemplate)).toThrow("The preset file is not valid JSON.");
+    expect(() => parsePreset("[]", getTemplate)).toThrow("This file is not a WELLMotionGraphicsTemplate preset.");
+    expect(() => parsePreset("null", getTemplate)).toThrow("This file is not a WELLMotionGraphicsTemplate preset.");
+    expect(() => parsePreset('"teks"', getTemplate)).toThrow("This file is not a WELLMotionGraphicsTemplate preset.");
   });
 
   it("menolak file dengan app atau versi yang salah", () => {
     expect(() => parsePreset(JSON.stringify({ app: "aplikasi-lain", version: 1 }), getTemplate)).toThrow(
-      "File ini bukan preset WELLMotionGraphicsTemplate.",
+      "This file is not a WELLMotionGraphicsTemplate preset.",
     );
-    expect(() => parsePreset(JSON.stringify({ app: PRESET_APP, version: 99 }), getTemplate)).toThrow("Versi preset tidak didukung");
-    expect(() => parsePreset(JSON.stringify({ app: PRESET_APP, version: "1" }), getTemplate)).toThrow("Versi preset tidak didukung");
+    expect(() => parsePreset(JSON.stringify({ app: PRESET_APP, version: 99 }), getTemplate)).toThrow("Unsupported preset version");
+    expect(() => parsePreset(JSON.stringify({ app: PRESET_APP, version: "1" }), getTemplate)).toThrow("Unsupported preset version");
   });
 
   it("menolak templateId yang hilang atau tidak dikenal", () => {
-    expect(() => parsePreset(presetJson({ templateId: "" }), getTemplate)).toThrow("tidak menyebutkan template asal");
-    expect(() => parsePreset(presetJson({ templateId: 42 }), getTemplate)).toThrow("tidak menyebutkan template asal");
-    expect(() => parsePreset(presetJson({ templateId: "template-hantu" }), getTemplate)).toThrow('Template "template-hantu" tidak ditemukan');
+    expect(() => parsePreset(presetJson({ templateId: "" }), getTemplate)).toThrow("does not name a source template");
+    expect(() => parsePreset(presetJson({ templateId: 42 }), getTemplate)).toThrow("does not name a source template");
+    expect(() => parsePreset(presetJson({ templateId: "template-hantu" }), getTemplate)).toThrow('Template "template-hantu" was not found');
   });
 
   it("params yang hilang/rusak di file tetap menghasilkan params lengkap dan aman", () => {

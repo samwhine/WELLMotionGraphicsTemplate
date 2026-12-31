@@ -68,7 +68,7 @@ export function AppShell({ initialTemplateId }: { initialTemplateId: string | nu
 function RouteLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center text-sm text-label-2" data-testid="route-loading">
-      Memuat template…
+      Loading template…
     </div>
   );
 }

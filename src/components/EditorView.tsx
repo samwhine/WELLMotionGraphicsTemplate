@@ -46,36 +46,36 @@ function choiceFor(kind: ExportKind, isFeed: boolean, caps: ExportCapabilities |
     if (kind === "zip-png") {
       return {
         id: "zip-png",
-        label: "ZIP PNG semua slide",
+        label: "ZIP PNG of all slides",
         badge: "Feed",
         icon: "zip",
-        description: "Satu PNG resolusi penuh per slide di dalam ZIP. Paling tajam untuk diunggah sebagai carousel.",
+        description: "One full resolution PNG per slide inside the ZIP. Sharpest for uploading as a carousel.",
       };
     }
     if (kind === "zip-jpg") {
       return {
         id: "zip-jpg",
-        label: "ZIP JPG semua slide",
+        label: "ZIP JPG of all slides",
         badge: "Feed",
         icon: "zip",
-        description: "Satu JPG per slide di dalam ZIP. Ukuran file lebih kecil, tanpa transparansi.",
+        description: "One JPG per slide in ZIP. Smaller file size, no transparency.",
       };
     }
     if (kind === "png") {
       return {
         id: "png",
-        label: "PNG slide aktif",
+        label: "PNG active slide",
         badge: "Still",
         icon: "image",
-        description: "Satu gambar PNG dari slide yang sedang dipratinjau.",
+        description: "One PNG image of the slide being previewed.",
       };
     }
     return {
       id: "jpg",
-      label: "JPG slide aktif",
+      label: "JPG active slide",
       badge: "Still",
       icon: "image",
-      description: "Satu gambar JPG dari slide yang sedang dipratinjau.",
+      description: "One JPG image of the slide being previewed.",
     };
   }
   if (kind === "mp4") {
@@ -84,11 +84,11 @@ function choiceFor(kind: ExportKind, isFeed: boolean, caps: ExportCapabilities |
       label: "MP4 (H.264)",
       badge: "Video",
       icon: "video",
-      description: `Video ${seconds} dtk dengan background solid — siap diedit di Premiere Pro, CapCut, atau DaVinci Resolve.`,
+      description: `Video ${seconds}s with a solid background, ready to edit in Premiere Pro, CapCut, or DaVinci Resolve.`,
       disabledReason: !caps
         ? needCaps
         : !caps.mp4
-          ? "Encoder H.264 (WebCodecs) tidak tersedia di browser ini. Pakai Chrome/Edge terbaru, atau pilih WebM alpha / ZIP PNG."
+          ? "H.264 encoder (WebCodecs) is not available in this browser. Use the latest Chrome/Edge, or choose WebM alpha / ZIP PNG."
           : null,
     };
   }
@@ -96,40 +96,40 @@ function choiceFor(kind: ExportKind, isFeed: boolean, caps: ExportCapabilities |
     return {
       id: "webm-alpha",
       label: "WebM (VP9 + alpha)",
-      badge: "Transparan",
+      badge: "Transparent",
       icon: "alpha",
-      description: `Video ${seconds} dtk dengan latar transparan (VP9 alpha). Cocok untuk overlay di editor video.`,
+      description: `Video ${seconds}s with a transparent background (VP9 alpha). Great for overlaying in a video editor.`,
       disabledReason: !caps
         ? needCaps
         : !caps.webmAlpha
-          ? "Encoder VP9 (WebCodecs) tidak tersedia di browser ini. Pakai Chrome/Edge terbaru, atau ekspor ZIP PNG transparan."
+          ? "VP9 encoder (WebCodecs) is not available in this browser. Use the latest Chrome/Edge, or export a transparent ZIP PNG."
           : null,
     };
   }
   if (kind === "zip-png") {
     return {
       id: "zip-png",
-      label: "ZIP PNG sequence (transparan)",
+      label: "ZIP PNG sequence (transparent)",
       badge: "Alpha",
       icon: "zip",
-      description: `Urutan PNG ${seconds} dtk dengan latar transparan. Fallback yang selalu tersedia dan siap diimpor ke editor video.`,
+      description: `PNG sequence of ${seconds}s with a transparent background. Always-available fallback, ready to import into a video editor.`,
     };
   }
   if (kind === "png") {
     return {
       id: "png",
-      label: "PNG satu frame",
+      label: "PNG single frame",
       badge: "Still",
       icon: "image",
-      description: "Satu gambar PNG resolusi penuh dari komposisi akhir (dengan background).",
+      description: "One full resolution PNG image of the final composition (with background).",
     };
   }
   return {
     id: "jpg",
-    label: "JPG satu frame",
+    label: "JPG single frame",
     badge: "Still",
     icon: "image",
-    description: "Satu gambar JPG resolusi penuh dari komposisi akhir — ringan untuk thumbnail.",
+    description: "One full resolution JPG image of the final composition, light for a thumbnail.",
   };
 }
 
@@ -195,9 +195,9 @@ export function EditorView() {
   if (!template) {
     return (
       <div className="p-8 text-center text-sm text-label-2">
-        Template tidak ditemukan.{" "}
+        Template not found.{" "}
         <button type="button" className="btn btn-plain btn-sm" onClick={() => closeToGalleryRoute()}>
-          Kembali ke galeri
+          Back to gallery
         </button>
       </div>
     );
@@ -224,7 +224,7 @@ export function EditorView() {
     } catch (err) {
       useUiStore
         .getState()
-        .showToast(`Gagal memeriksa dukungan browser: ${err instanceof Error ? err.message : "kesalahan tidak dikenal"}`, "error");
+        .showToast(`Failed to check browser support: ${err instanceof Error ? err.message : "unknown error"}`, "error");
     } finally {
       setProbing(false);
     }
@@ -315,9 +315,9 @@ export function EditorView() {
       const name = presetFileName(template.id, presetName || template.name);
       downloadBlob(blob, name);
       setPresetError(null);
-      useUiStore.getState().showToast("Preset disimpan sebagai file JSON (tanpa foto unggahan).", "success");
+      useUiStore.getState().showToast("Presets are saved as JSON files (no upload photos).", "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Preset gagal disimpan.";
+      const msg = err instanceof Error ? err.message : "Preset failed to save.";
       setPresetError(msg);
       useUiStore.getState().showToast(msg, "error");
     }
@@ -333,9 +333,9 @@ export function EditorView() {
       if (parsed.template.id !== state.templateId) openTemplateRoute(parsed.template.id, parsed.params);
       else state.replaceParams(parsed.params);
       setPresetError(null);
-      useUiStore.getState().showToast(`Preset "${parsed.name}" dimuat untuk template ${parsed.template.name}.`, "success");
+      useUiStore.getState().showToast(`Preset "${parsed.name}" loaded for template ${parsed.template.name}.`, "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Preset tidak bisa dibuka.";
+      const msg = err instanceof Error ? err.message : "Presets cannot be opened.";
       setPresetError(msg);
       useUiStore.getState().showToast(msg, "error");
     } finally {
@@ -359,7 +359,7 @@ export function EditorView() {
             data-testid="back-to-gallery"
           >
             <ArrowLeft className="h-4 w-4" />
-            Galeri
+            Gallery
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -403,7 +403,7 @@ export function EditorView() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => useEditorStore.getState().reset()}
-              title="Reset ke default template"
+              title="Reset to template defaults"
               data-testid="reset-template"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export function EditorView() {
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={openStudio} data-testid="open-studio">
               <Clapperboard className="h-3.5 w-3.5" />
-              Buka di Studio
+              Open in Studio
             </button>
             <button
               type="button"
@@ -431,7 +431,7 @@ export function EditorView() {
         <div className="min-w-0 space-y-4">
           <TemplateStage template={template} params={params} />
 
-          <section className="panel p-4 sm:p-5" aria-label="Preset dan tips">
+          <section className="panel p-4 sm:p-5" aria-label="Presets and tips">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <h2 className="flex items-center gap-2 text-[16px] font-semibold text-label">
@@ -439,9 +439,9 @@ export function EditorView() {
                   Preset JSON
                 </h2>
                 <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-label-2">
-                  Simpan kombinasi teks, warna, dan efek sebagai file <code className="rounded bg-fill-2 px-1 py-0.5 font-mono text-[12px] text-label">.wellpreset.json</code>{" "}
-                  lalu buka di perangkat lain. Foto unggahan tidak ikut disimpan (diganti placeholder sampel); file
-                  divalidasi saat dibuka.
+                  Save a combination of text, colors, and effects as a <code className="rounded bg-fill-2 px-1 py-0.5 font-mono text-[12px] text-label">.wellpreset.json</code>{" "}
+                  file and open it on another device. Uploaded photos are not saved (replaced with sample placeholders); the file is
+                  validated when opened.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -450,20 +450,20 @@ export function EditorView() {
                   className="input input-sm w-40"
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
-                  placeholder="Nama preset"
-                  aria-label="Nama preset"
+                  placeholder="Preset name"
+                  aria-label="Preset name"
                   data-testid="preset-name"
                 />
                 <button type="button" className="btn btn-ghost btn-sm" onClick={savePreset} data-testid="preset-save">
                   <Save className="h-3.5 w-3.5" />
-                  Simpan preset
+                  Save preset
                 </button>
                 <input
                   ref={presetInputRef}
                   type="file"
                   accept=".json,application/json"
                   className="sr-only"
-                  aria-label="Buka file preset JSON"
+                  aria-label="Open the JSON presets file"
                   data-testid="preset-open-input"
                   onChange={(e) => void openPresetFile(e.target.files?.[0])}
                 />
@@ -474,7 +474,7 @@ export function EditorView() {
                   data-testid="preset-open-btn"
                 >
                   <FolderOpen className="h-3.5 w-3.5" />
-                  Buka preset
+                  Open preset
                 </button>
               </div>
             </div>
@@ -490,7 +490,7 @@ export function EditorView() {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-separator pt-3 text-[12px] text-label-2">
               <span>
                 <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Space</kbd>{" "}
-                putar / jeda
+                play / pause
               </span>
               <span>
                 <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Ctrl+Z</kbd>{" "}
@@ -500,7 +500,7 @@ export function EditorView() {
                 <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Ctrl+Shift+Z</kbd>{" "}
                 redo
               </span>
-              <span className="text-label-3">Semua proses berjalan di browser ini — tidak ada file yang diunggah.</span>
+              <span className="text-label-3">All processes run in this browser. No files are uploaded.</span>
             </div>
           </section>
         </div>
@@ -513,8 +513,8 @@ export function EditorView() {
           title={`Export ${template.name}`}
           subtitle={
             isFeed
-              ? `${slideCount} slide · ${dims.w}×${dims.h} · gambar statis per slide`
-              : `${dims.w}×${dims.h} · ${fps} fps · ${duration.toFixed(1)} dtk`
+              ? `${slideCount} slides · ${dims.w}×${dims.h} · static image per slide`
+              : `${dims.w}×${dims.h} · ${fps} fps · ${duration.toFixed(1)}s`
           }
           choices={choices}
           defaultChoiceId={defaultChoice}
@@ -522,8 +522,8 @@ export function EditorView() {
           onClose={() => setExportOpen(false)}
           note={
             isFeed
-              ? "Carousel feed diekspor sebagai gambar per slide di dalam ZIP. Gunakan slide aktif untuk still PNG/JPG."
-              : "MP4 memakai background sesuai pengaturan (solid/gradient) dan audio tidak ada di mode Template. WebM alpha & ZIP PNG dibuat transparan. Dukungan encoder bergantung pada browser — opsi yang tidak didukung dinonaktifkan dengan alasan."
+              ? "Carousel feeds are exported as images per slide in a ZIP. Use the active slide for PNG/JPG stills."
+              : "MP4 uses the background according to the settings (solid/gradient) and audio is not present in Template mode. WebM alpha & ZIP PNG made transparent. Encoder support is browser dependent, unsupported options are disabled for a reason."
           }
         />
       ) : null}

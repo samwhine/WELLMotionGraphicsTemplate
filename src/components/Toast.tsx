@@ -34,7 +34,7 @@ export function Toast() {
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Tutup notifikasi"
+          aria-label="Close notifications"
           className="-mr-1 ml-1 rounded-md p-0.5 opacity-60 transition hover:bg-fill hover:opacity-100"
         >
           <X className="h-3.5 w-3.5" />

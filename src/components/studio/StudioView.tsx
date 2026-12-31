@@ -89,35 +89,35 @@ function buildChoices(caps: ExportCapabilities | null, hasAudioClips: boolean, d
       label: "MP4 (H.264)",
       badge: "Video",
       icon: "video",
-      description: `Video ${seconds} dtk dengan background proyek${
-        hasAudioClips ? " + audio hasil mixdown klip (volume & mute diterapkan)" : " · belum ada klip audio"
-      }. Siap untuk YouTube, Reels, atau editor video.`,
+      description: `Video ${seconds}s with the project background${
+        hasAudioClips ? " + audio clip mixdown (volume & mute applied)" : " and no audio clips yet"
+      }. Ready for YouTube, Reels, or a video editor.`,
       disabledReason: !caps
         ? needCaps
         : !caps.mp4
-          ? "Encoder H.264 (WebCodecs) tidak tersedia di browser ini. Pakai Chrome/Edge terbaru, atau pilih WebM alpha / ZIP PNG."
+          ? "H.264 encoder (WebCodecs) is not available in this browser. Use the latest Chrome/Edge, or choose WebM alpha / ZIP PNG."
           : null,
     },
     {
       id: "webm-alpha",
       label: "WebM (VP9 + alpha)",
-      badge: "Transparan",
+      badge: "Transparent",
       icon: "alpha",
-      description: `Video ${seconds} dtk dengan latar transparan${
-        hasAudioClips ? " dan audio Opus bila encoder tersedia" : ""
-      }. Cocok untuk overlay di atas rekaman lain.`,
+      description: `Video ${seconds}s with a transparent background${
+        hasAudioClips ? " and Opus audio when an encoder is available" : ""
+      }. Great for overlaying on other footage.`,
       disabledReason: !caps
         ? needCaps
         : !caps.webmAlpha
-          ? "Encoder VP9 (WebCodecs) tidak tersedia di browser ini. Pakai Chrome/Edge terbaru, atau ekspor ZIP PNG transparan."
+          ? "VP9 encoder (WebCodecs) is not available in this browser. Use the latest Chrome/Edge, or export a transparent ZIP PNG."
           : null,
     },
     {
       id: "zip-png",
-      label: "ZIP PNG sequence (transparan)",
+      label: "ZIP PNG sequence (transparent)",
       badge: "Alpha",
       icon: "zip",
-      description: `Urutan PNG ${seconds} dtk (frame_001.png, …) dengan latar transparan. Fallback yang selalu tersedia dan siap diimpor ke editor video.`,
+      description: `PNG sequence of ${seconds}s (frame_001.png, …) with a transparent background. Always-available fallback, ready to import into a video editor.`,
       disabledReason: null,
     },
     {
@@ -125,7 +125,7 @@ function buildChoices(caps: ExportCapabilities | null, hasAudioClips: boolean, d
       label: "PNG satu frame (playhead)",
       badge: "Still",
       icon: "image",
-      description: "Satu gambar PNG resolusi penuh pada posisi playhead saat ini, dengan background proyek.",
+      description: "One full resolution PNG image at the current playhead position, with the project background.",
       disabledReason: null,
     },
     {
@@ -133,7 +133,7 @@ function buildChoices(caps: ExportCapabilities | null, hasAudioClips: boolean, d
       label: "JPG satu frame (playhead)",
       badge: "Still",
       icon: "image",
-      description: "Satu gambar JPG resolusi penuh pada posisi playhead — ringan untuk thumbnail.",
+      description: "One full-resolution JPG image at playhead position, light for thumbnails.",
       disabledReason: null,
     },
   ];
@@ -220,8 +220,7 @@ export function StudioView() {
     return (
       <div className="flex min-h-screen items-center justify-center gap-3 text-sm text-label-2" data-testid="studio-loading">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Menyiapkan proyek Studio…
-      </div>
+        Preparing Studio project?</div>
     );
   }
 
@@ -239,7 +238,7 @@ export function StudioView() {
   const openExport = async () => {
     if (probing) return;
     if (totalClips === 0) {
-      useUiStore.getState().showToast("Timeline masih kosong. Tambahkan template, video, gambar, atau teks dulu.", "error");
+      useUiStore.getState().showToast("The timeline is still empty. Add templates, videos, images, or text first.", "error");
       return;
     }
     setProbing(true);
@@ -250,7 +249,7 @@ export function StudioView() {
     } catch (err) {
       useUiStore
         .getState()
-        .showToast(`Gagal memeriksa dukungan browser: ${err instanceof Error ? err.message : "kesalahan tidak dikenal"}`, "error");
+        .showToast(`Gagal memeriksa dukungan browser: ${err instanceof Error ? err.message : "unknown error"}`, "error");
     } finally {
       setProbing(false);
     }
@@ -264,14 +263,14 @@ export function StudioView() {
     await document.fonts.ready.catch(() => undefined);
     const st = useStudioStore.getState();
     const proj = st.project;
-    if (!proj) throw new Error("Tidak ada proyek untuk diekspor.");
+    if (!proj) throw new Error("There are no projects to export.");
     const assetList = st.assets;
     const kind = choiceId as ExportKind;
     const dur = Math.max(0.1, timelineDuration(proj));
     const transparent = kind === "webm-alpha" || kind === "zip-png";
     const isVideo = kind === "mp4" || kind === "webm-alpha";
     const ext: Record<string, string> = { mp4: "mp4", "webm-alpha": "webm", "zip-png": "zip", png: "png", jpg: "jpg" };
-    const fileName = `studio-${slugify(proj.name, "proyek")}.${ext[kind] ?? kind}`;
+    const fileName = `studio-${slugify(proj.name, "project")}.${ext[kind] ?? kind}`;
 
     let audio: AudioBuffer | null = null;
     if (isVideo) {
@@ -320,7 +319,7 @@ export function StudioView() {
   const newProject = () => {
     useStudioStore.getState().newProject(project.ratio, fps);
     setPanelTab("library");
-    useUiStore.getState().showToast("Proyek Studio baru dibuat.", "info");
+    useUiStore.getState().showToast("A new Studio project is created.", "info");
   };
 
   const setTab = (tab: PanelTab) => setPanelTab(tab);
@@ -332,11 +331,11 @@ export function StudioView() {
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => router.push("/")}
+            onClick={() => router.push("/templates/")}
             data-testid="studio-back"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Galeri</span>
+            <span className="hidden sm:inline">Gallery</span>
           </button>
           <div className="flex min-w-[190px] flex-1 items-center gap-2">
             <Image
@@ -353,8 +352,8 @@ export function StudioView() {
               className="input input-sm min-w-[110px] max-w-[230px] flex-1 font-semibold"
               value={project.name}
               onChange={(e) => useStudioStore.getState().setProjectName(e.target.value)}
-              aria-label="Nama proyek Studio"
-              placeholder="Nama proyek"
+              aria-label="Studio project name"
+              placeholder="Project name"
               data-testid="studio-name"
             />
             <span className="hidden rounded-full border border-separator bg-fill-2 px-2 py-0.5 font-mono text-[10px] text-label-2 lg:inline">
@@ -368,7 +367,7 @@ export function StudioView() {
               <select
                 className="input input-sm !w-auto !py-1.5"
                 value={project.ratio}
-                aria-label="Rasio proyek"
+                aria-label="Project ratio"
                 data-testid="studio-ratio"
                 onChange={(e) => useStudioStore.getState().setProjectRatio(e.target.value)}
               >
@@ -384,7 +383,7 @@ export function StudioView() {
               <select
                 className="input input-sm !w-auto !py-1.5"
                 value={fps}
-                aria-label="FPS proyek"
+                aria-label="Project FPS"
                 data-testid="studio-fps"
                 onChange={(e) => useStudioStore.getState().setProjectFps(Number(e.target.value))}
               >
@@ -398,17 +397,17 @@ export function StudioView() {
                 className="swatch !h-6 !w-7"
                 value={bgColor}
                 disabled={bgTransparent}
-                aria-label="Warna background proyek"
+                aria-label="Project background color"
                 data-testid="studio-bg-color"
                 onChange={(e) => {
                   setLastBg(e.target.value);
                   useStudioStore.getState().setProjectBg(e.target.value);
                 }}
               />
-              <span className="text-[11px] text-label-2">Transparan</span>
+              <span className="text-[11px] text-label-2">Transparent</span>
               <SwitchButton
                 checked={bgTransparent}
-                label="Background transparan (berlaku untuk export WebM alpha & ZIP PNG)"
+                label="Transparent background (valid for WebM alpha & ZIP PNG exports)"
                 testId="studio-bg-toggle"
                 onChange={(next) => useStudioStore.getState().setProjectBg(next ? "transparent" : lastBg)}
               />
@@ -440,7 +439,7 @@ export function StudioView() {
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={newProject} data-testid="studio-new">
               <Plus className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Proyek baru</span>
+              <span className="hidden md:inline">New project</span>
             </button>
             <button
               type="button"
@@ -463,7 +462,7 @@ export function StudioView() {
         </div>
 
         <aside className="panel flex max-h-[78vh] min-h-[420px] min-w-0 flex-col overflow-hidden lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-90px)]">
-          <div className="grid grid-cols-2 gap-1 border-b border-separator p-2" role="tablist" aria-label="Panel Studio">
+          <div className="grid grid-cols-2 gap-1 border-b border-separator p-2" role="tablist" aria-label="Studio panel">
             <button
               type="button"
               role="tab"
@@ -511,27 +510,26 @@ export function StudioView() {
       <footer className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-4 text-[11px] leading-relaxed text-label-2">
         <span className="inline-flex items-center gap-1.5">
           <Info className="h-3.5 w-3.5" />
-          Proyek hanya tersimpan di memori tab ini — memuat ulang halaman menghapus semuanya. Exportkan dulu sebelum
-          menutup.
+          The project is kept only in this tab&apos;s memory. Reloading the page erases everything. Export first before closing.
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <kbd className="rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Space</kbd> putar/jeda
+          <kbd className="rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Space</kbd> play/pause
           <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">S</kbd> split
-          <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Del</kbd> hapus
+          <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Del</kbd> delete
           <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Ctrl+Z</kbd> undo
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Settings2 className="h-3.5 w-3.5" />
-          Maksimal 3 menit · {totalClips} klip · playhead {formatClock(time, true)} · total {formatClock(duration, true)} ·{" "}
+          Max 3 minutes · {totalClips} clips · playhead {formatClock(time, true)} · total {formatClock(duration, true)} ·{" "}
           {assets.length} media
         </span>
       </footer>
 
       {exportOpen ? (
         <ExportDialog
-          title="Export proyek Studio"
-          subtitle={`${project.width}×${project.height} · ${fps} fps · ${duration.toFixed(1)} dtk · ${totalClips} klip${
-            hasAudioClips ? " · dengan audio" : ""
+          title="Export Studio project"
+          subtitle={`${project.width}×${project.height} · ${fps} fps · ${duration.toFixed(1)}s · ${totalClips} clips${
+            hasAudioClips ? "· with audio" : ""
           }`}
           choices={choices}
           defaultChoiceId={defaultChoice}
@@ -541,13 +539,10 @@ export function StudioView() {
             <>
               <span className="flex items-start gap-1.5">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none text-orange-text" />
-                Export memakai resolusi penuh proyek ({project.width}×{project.height}) dan bisa memakan waktu untuk
-                proyek panjang. Biarkan tab ini terbuka sampai selesai; tombol Batalkan menghentikan proses tanpa
-                menghasilkan file.
+                Export uses the project&apos;s full resolution ({project.width}×{project.height}) and can take a while for long projects. Keep this tab open until it finishes; the Cancel button stops the process without producing a file.
               </span>
               <span className="mt-1.5 block">
-                MP4 berisi background proyek + audio mixdown (jika ada). WebM alpha &amp; ZIP PNG transparan dan selalu
-                mengabaikan background. PNG/JPG still diambil dari frame pada posisi playhead saat ini.
+                MP4 contains the project background + audio mixdown (if any). WebM alpha &amp; ZIP PNG are transparent and always ignore the background. PNG/JPG stills are taken from the frame at the current playhead position.
               </span>
             </>
           }

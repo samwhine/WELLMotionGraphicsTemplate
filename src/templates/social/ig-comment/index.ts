@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawParagraph, drawText, fillCircle, fillRR, measureWidth, wrapLines } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   brandBadge,
@@ -23,40 +23,44 @@ const TIMES = ["2 j", "5 j", "1 h"];
 
 export const igComment: TemplateDef = defineTemplate({
   id: "ig-comment",
-  name: "Komentar Instagram",
+  name: "Instagram Comments",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Bagian komentar Instagram dengan avatar, centang biru, suka yang diklik kursor, dan kolom balasan.",
+  categoryLabel: "Social",
+  description: "Instagram comments section with avatars, blue ticks, hover-click likes and reply fields.",
   schema: [
     {
       key: "comments",
-      label: "Daftar komentar",
+      label: "List of comments",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 4,
       itemLabelKey: "user",
       itemFields: [
-        { key: "user", label: "Nama pengguna", type: "text", placeholder: "nama.user" },
-        { key: "text", label: "Isi komentar", type: "textarea", placeholder: "Komentar..." },
-        { key: "likes", label: "Jumlah suka", type: "number", min: 0, max: 999999, step: 1 },
-        { key: "verified", label: "Terverifikasi", type: "boolean" },
+        { key: "user", label: "Username", type: "text", placeholder: "user.name" },
+        { key: "text", label: "Fill in the comments", type: "textarea", placeholder: "Comments..." },
+        { key: "likes", label: "Number of likes", type: "number", min: 0, max: 999999, step: 1 },
+        { key: "verified", label: "Verified", type: "boolean" },
       ],
-      defaultItem: { user: "nama.user", text: "Keren banget!", likes: 12, verified: false },
+      defaultItem: { user: "user.name", text: "So cool!", likes: 12, verified: false },
     },
-    { key: "likeFirst", label: "Kursor menyukai komentar pertama", type: "boolean", group: "Gerak" },
-    { key: "inputPlaceholder", label: "Teks kolom balasan", type: "text", group: "Konten" },
+    { key: "likeFirst", label: "The cursor likes the first comment", type: "boolean", group: "Motion" },
+    { key: "inputPlaceholder", label: "Reply column text", type: "text", group: "Content" },
+    { key: "showReplyBar", label: "Show the reply field at the bottom", type: "boolean", group: "Content" },
+    { key: "showLikeCount", label: "Show the like count", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#E1306C",
     comments: [
-      { user: "dimas.pratama", text: "Transisi nya halus banget, penasaran bikinnya gimana?", likes: 42, verified: false },
-      { user: "sarah.kreatif", text: "Warnanya enak dilihat, langsung pengen coba preset gelapnya!", likes: 18, verified: true },
-      { user: "bima.works", text: "Boleh minta tutorial versi panjangnya dong.", likes: 7, verified: false },
+      { user: "dimas.pratama", text: "The transition is really smooth, curious how to make it?", likes: 42, verified: false },
+      { user: "sarah.kreatif", text: "The color is nice to look at, I immediately want to try the dark preset!", likes: 18, verified: true },
+      { user: "bima.works", text: "Can I ask for the long version of the tutorial?", likes: 7, verified: false },
     ],
     likeFirst: true,
-    inputPlaceholder: "Tambahkan komentar...",
+    inputPlaceholder: "Add a comment...",
+    showReplyBar: true,
+    showLikeCount: true,
     duration: 5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -73,11 +77,13 @@ export const igComment: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
     const comments = readComments(c.params).slice(0, 4);
     const likeFirst = c.params.likeFirst !== false;
-    const placeholder = str(c.params, "inputPlaceholder", "Tambahkan komentar...");
+    const placeholder = str(c.params, "inputPlaceholder", "Add a comment...");
+    const showReplyBar = bool(c.params, "showReplyBar", true);
+    const showLikeCount = bool(c.params, "showLikeCount", true);
 
     // Header.
     brandBadge(sc, "instagram", 78, 82, 24);
-    drawText(ctx, "Komentar", W / 2, 83, { size: 34 * S, weight: 700, color: primary, align: "center", baseline: "middle", maxWidth: 500 });
+    drawText(ctx, "Comments", W / 2, 83, { size: 34 * S, weight: 700, color: primary, align: "center", baseline: "middle", maxWidth: 500 });
     drawText(ctx, `${formatThousands(128 + (likeFirst ? 1 : 0))}`, 934, 83, { size: 24 * S, weight: 600, color: muted, align: "right", baseline: "middle", maxWidth: 120 });
     fillRR(ctx, 48, 126, 904, 2, 1, sc.theme.border);
 
@@ -114,7 +120,7 @@ export const igComment: TemplateDef = defineTemplate({
       });
       void lines;
 
-      drawText(ctx, "Balas", 140 + 4, y + 86 + bodyH + 16, { size: 22 * S, weight: 600, color: muted, baseline: "middle", maxWidth: 160 });
+      drawText(ctx, "Reply", 140 + 4, y + 86 + bodyH + 16, { size: 22 * S, weight: 600, color: muted, baseline: "middle", maxWidth: 160 });
 
       // Like column: heart + count.
       const hx = 906;
@@ -125,7 +131,7 @@ export const igComment: TemplateDef = defineTemplate({
       ctx.scale(popScale, popScale);
       drawHeart(ctx, 0, 2 * S, 36 * S, isLiked ? { filled: true, color: "#ff3040" } : { filled: false, stroke: primary });
       ctx.restore();
-      drawText(ctx, formatThousands(count), hx, hy + 42 * S, { size: 20 * S, weight: 600, color: isLiked ? "#ff3040" : muted, align: "center", baseline: "middle", maxWidth: 120 });
+      if (showLikeCount) drawText(ctx, formatThousands(count), hx, hy + 42 * S, { size: 20 * S, weight: 600, color: isLiked ? "#ff3040" : muted, align: "center", baseline: "middle", maxWidth: 120 });
 
       // Separator.
       if (i < comments.length - 1) fillRR(ctx, 140, y + rowH - 34, 770, 1.5, 1, sc.theme.border);
@@ -134,10 +140,10 @@ export const igComment: TemplateDef = defineTemplate({
 
     // Bottom reply bar.
     const barIn = reveal(t, at(0.42), 0.45);
-    if (barIn > 0.002) {
+    if (showReplyBar && barIn > 0.002) {
       const barY = 1004;
       tonePanel(sc, 48, barY, 904, 96, 48);
-      socialAvatar(ctx, 104, barY + 48, 30, { name: "kamu", accent });
+      socialAvatar(ctx, 104, barY + 48, 30, { name: "you", accent });
       drawText(ctx, placeholder, 150, barY + 49, { size: 25 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 580 });
       fillCircle(ctx, 896, barY + 48, 34, accent);
       // paper-plane style arrow

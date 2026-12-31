@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease, segment } from "../../../engine/easing";
 import { drawText, fillRR, measureWidth, withAlpha } from "../../../engine/draw";
-import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -50,25 +50,29 @@ function valueYAt(pts: { x: number; y: number }[], x: number): number {
 
 export const areaChart: TemplateDef = defineTemplate({
   id: "area-chart",
-  name: "Area chart",
+  name: "Chart area",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Grafik area dengan isian gradient yang tersingkap progresif, garis scan yang mengikuti kurva, penanda puncak, dan titik terakhir yang berdenyut.",
+  description: "Area graph with a progressively revealed gradient fill, scan lines that follow the curve, peak markers, and a pulsating final point.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "data", label: "Data (pisah koma)", type: "text", group: "Konten", help: "Contoh: 12, 28, 22, 46, 58, 51, 78, 92" },
-    { key: "labels", label: "Label (pisah koma)", type: "text", group: "Konten", help: "Contoh: Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu" },
-    { key: "suffix", label: "Akhiran nilai", type: "text", group: "Konten", help: "Misal % atau rb" },
-    { key: "showGrid", label: "Tampilkan grid & sumbu", type: "boolean", group: "Konten" },
-    { key: "showPeak", label: "Sorot nilai puncak", type: "boolean", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "data", label: "Data (comma separated)", type: "text", group: "Content", help: "Example: 12, 28, 22, 46, 58, 51, 78, 92" },
+    { key: "labels", label: "Label (comma separated)", type: "text", group: "Content", help: "Example: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug" },
+    { key: "suffix", label: "Value suffix", type: "text", group: "Content", help: "For example % or rb" },
+    { key: "showGrid", label: "Show grid & axes", type: "boolean", group: "Content" },
+    { key: "showPeak", label: "Highlight peak values", type: "boolean", group: "Content" },
+    { key: "ticks", label: "Grid line count", type: "slider", group: "Content", min: 2, max: 8, step: 1 },
+    { key: "lineWidth", label: "Curve thickness", type: "slider", group: "Style", min: 0.5, max: 2, step: 0.05 },
   ],
   defaults: {
-    title: "Pertumbuhan Audiens",
+    title: "Audience Growth",
     data: "12, 28, 22, 46, 58, 51, 78, 92",
-    labels: "Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu",
+    labels: "Jan, Feb, Mar, Apr, May, Jun, Jul, Aug",
     suffix: " rb",
     showGrid: true,
     showPeak: true,
+    ticks: 4,
+    lineWidth: 1,
     duration: 5.5,
     enter: "fade",
     exit: "fade",
@@ -99,6 +103,8 @@ export const areaChart: TemplateDef = defineTemplate({
     const suffix = str(c.params, "suffix", "");
     const showGrid = bool(c.params, "showGrid", true);
     const showPeak = bool(c.params, "showPeak", true);
+    const tickCount = clamp(Math.round(num(c.params, "ticks", 4)), 2, 8);
+    const curveWidth = clamp(num(c.params, "lineWidth", 1), 0.3, 2.5);
     const accent = theme.accent;
     const textCol = frame.textCol;
 
@@ -131,7 +137,7 @@ export const areaChart: TemplateDef = defineTemplate({
     // Axis + grid.
     const axisAlpha = clamp01(lt / 0.4);
     if (showGrid) {
-      const ticks = 4;
+      const ticks = tickCount;
       ctx.save();
       ctx.lineWidth = Math.max(1, 1.5 * u);
       for (let k = 0; k <= ticks; k++) {
@@ -202,11 +208,11 @@ export const areaChart: TemplateDef = defineTemplate({
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.shadowColor = withAlpha(accent, 0.45);
-      ctx.shadowBlur = 22 * u;
+      ctx.shadowBlur = 22 * u * (0.5 + 0.5 * curveWidth);
       ctx.shadowOffsetY = 7 * u;
       traceSmooth(ctx, pts);
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 5.5 * u;
+      ctx.lineWidth = 5.5 * u * curveWidth;
       ctx.stroke();
       ctx.restore();
     }

@@ -30,17 +30,19 @@ export const followSubscribe: TemplateDef = defineTemplate({
   id: "follow-subscribe",
   name: "Follow / subscribe",
   category: "text-social",
-  categoryLabel: "Teks & sosmed",
-  description: "Kartu profil dengan cursor yang bergerak, menekan tombol Ikuti, lalu berubah menjadi Mengikuti dan jumlah bertambah.",
+  categoryLabel: "Text & social",
+  description: "Profile card with moving cursor, pressing the Follow button, then changes to Following and the count increases.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama", type: "text", group: "Konten", placeholder: "Nama" },
-    { key: "handle", label: "Username", type: "text", group: "Konten", placeholder: "@username" },
-    { key: "count", label: "Jumlah", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "countLabel", label: "Label jumlah", type: "text", group: "Konten", placeholder: "pengikut" },
-    { key: "followLabel", label: "Teks tombol awal", type: "text", group: "Konten", placeholder: "Ikuti" },
-    { key: "followingLabel", label: "Teks tombol setelah diklik", type: "text", group: "Konten", placeholder: "Mengikuti" },
-    { key: "initialFollowing", label: "Mulai dari Mengikuti", type: "boolean", group: "Konten" },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Name", type: "text", group: "Content", placeholder: "Name" },
+    { key: "handle", label: "Username", type: "text", group: "Content", placeholder: "@username" },
+    { key: "count", label: "Amount", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "countLabel", label: "Quantity label", type: "text", group: "Content", placeholder: "followers" },
+    { key: "followLabel", label: "Home button text", type: "text", group: "Content", placeholder: "Follow" },
+    { key: "followingLabel", label: "Button text after click", type: "text", group: "Content", placeholder: "Following" },
+    { key: "initialFollowing", label: "Start from Following", type: "boolean", group: "Content" },
+    { key: "verified", label: "Verified badge", type: "boolean", group: "Style" },
+    { key: "avatarRing", label: "Avatar ring", type: "boolean", group: "Style" },
   ],
   defaults: {
     avatar: "",
@@ -48,9 +50,11 @@ export const followSubscribe: TemplateDef = defineTemplate({
     handle: "@sintaprameswari",
     count: 128400,
     countLabel: "pengikut",
-    followLabel: "Ikuti",
-    followingLabel: "Mengikuti",
+    followLabel: "Follow",
+    followingLabel: "Following",
     initialFollowing: false,
+    verified: true,
+    avatarRing: true,
     duration: 5,
     enter: "slide-up",
     exit: "fade",
@@ -75,10 +79,12 @@ export const followSubscribe: TemplateDef = defineTemplate({
     const handle = str(c.params, "handle", "@sintaprameswari");
     const countBase = num(c.params, "count", 128400);
     const countLabel = str(c.params, "countLabel", "pengikut");
-    const followLabel = str(c.params, "followLabel", "Ikuti");
-    const followingLabel = str(c.params, "followingLabel", "Mengikuti");
+    const followLabel = str(c.params, "followLabel", "Follow");
+    const followingLabel = str(c.params, "followingLabel", "Following");
     const startFollowing = bool(c.params, "initialFollowing", false);
     const endFollowing = !startFollowing;
+    const verified = bool(c.params, "verified", true);
+    const avatarRing = bool(c.params, "avatarRing", true);
 
     const horizontal = safe.w / safe.h >= 1.2;
     const pad = horizontal ? 40 * u : 44 * u;
@@ -169,8 +175,8 @@ export const followSubscribe: TemplateDef = defineTemplate({
         asset: assets.getImage(str(c.params, "avatar", "")),
         initials: name || "A",
         accent,
-        ring: withAlpha(accent, 0.9),
-        ringWidth: 3.5 * u,
+        ring: avatarRing ? withAlpha(accent, 0.9) : undefined,
+        ringWidth: avatarRing ? 3.5 * u : 0,
       });
       ctx.restore();
     }
@@ -178,6 +184,9 @@ export const followSubscribe: TemplateDef = defineTemplate({
     // Name, handle.
     const pName = fade(0.1);
     if (pName > 0) {
+      const badgeR = nameSize * 0.3;
+      const nameMax = Math.max(40 * u, textW - (verified ? badgeR * 2.7 : 0));
+      const nameW = Math.min(nameMax, measure(ctx, name, nameSize, 700));
       ctx.save();
       ctx.globalAlpha *= pName;
       drawText(ctx, name, textX, nameMid + (1 - pName) * 12 * u, {
@@ -186,8 +195,17 @@ export const followSubscribe: TemplateDef = defineTemplate({
         color: primary,
         align: textAlign,
         baseline: "middle",
-        maxWidth: textW,
+        maxWidth: nameMax,
       });
+      if (verified) {
+        const bx = textAlign === "center" ? textX + nameW / 2 + badgeR * 1.35 : textX + nameW + badgeR * 1.35;
+        const by = nameMid + (1 - pName) * 12 * u + 1;
+        ctx.save();
+        ctx.globalAlpha *= pName;
+        fillCircle(ctx, bx, by, badgeR, accent);
+        drawGlyph(ctx, "check", bx, by, badgeR * 1.15, tsInk(accent), 2.6 * u);
+        ctx.restore();
+      }
       ctx.restore();
     }
     const pHandle = fade(0.14);

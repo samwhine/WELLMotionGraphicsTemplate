@@ -81,7 +81,7 @@ function required(id: string): TemplateDef {
 }
 
 describe("determinisme render", () => {
-  it("semua 92 template menghasilkan panggilan render yang identik untuk input yang sama", () => {
+  it("semua 117 template menghasilkan panggilan render yang identik untuk input yang sama", () => {
     for (const template of TEMPLATES) {
       const params = template.defaults;
       const dur = template.getDuration(params);
@@ -93,7 +93,7 @@ describe("determinisme render", () => {
     }
   });
 
-  it("semua 92 template identik saat dirender ulang pada titik waktu berbeda", () => {
+  it("semua 117 template identik saat dirender ulang pada titik waktu berbeda", () => {
     for (const template of TEMPLATES) {
       const dur = template.getDuration(template.defaults);
       const t = Math.min(Math.max(1.4, dur * 0.6), Math.max(1.3, dur - 0.45));

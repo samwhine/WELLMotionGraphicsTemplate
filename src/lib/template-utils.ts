@@ -44,5 +44,5 @@ export function templateMatches(tpl: TemplateDef, query: string): boolean {
 
 /** Formats a duration for compact labels. */
 export function durationLabel(seconds: number): string {
-  return `${seconds.toFixed(1).replace(/\.0$/, "")} dtk`;
+  return `${seconds.toFixed(1).replace(/\.0$/, "")}s`;
 }

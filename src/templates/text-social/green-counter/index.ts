@@ -17,19 +17,21 @@ const OUTLINE = "#063d1d";
 
 export const greenCounter: TemplateDef = defineTemplate({
   id: "green-counter",
-  name: "Green screen counter (polos)",
+  name: "Green screen counter (plain)",
   category: "text-social",
-  categoryLabel: "Teks & sosial",
-  description: "Penghitung angka polos di atas layar hijau chroma-key: angka besar bergulir mulus, label opsional, warna chroma bisa diatur.",
+  categoryLabel: "Text & social",
+  description: "Plain number counter over chroma-key green screen: large numbers scroll smoothly, labels optional, chroma color can be set.",
   schema: [
-    { key: "label", label: "Label", type: "text", group: "Konten", placeholder: "Pengikut baru" },
-    { key: "from", label: "Nilai awal", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "to", label: "Nilai akhir", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
-    { key: "prefix", label: "Prefix", type: "text", group: "Konten", placeholder: "Rp" },
-    { key: "suffix", label: "Suffix", type: "text", group: "Konten", placeholder: "+" },
-    { key: "separator", label: "Pemisah ribuan (titik)", type: "boolean", group: "Konten" },
-    { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
-    { key: "chroma", label: "Warna chroma", type: "color", group: "Gaya", help: "Default #00B140. Latar selalu solid penuh agar mudah di-key." },
+    { key: "label", label: "Labels", type: "text", group: "Content", placeholder: "New followers" },
+    { key: "from", label: "Initial value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "to", label: "Final value", type: "number", group: "Content", min: 0, max: 1000000000, step: 1 },
+    { key: "prefix", label: "Prefix", type: "text", group: "Content", placeholder: "Rp" },
+    { key: "suffix", label: "Suffix", type: "text", group: "Content", placeholder: "+" },
+    { key: "separator", label: "Thousands separator (dot)", type: "boolean", group: "Content" },
+    { key: "speed", label: "Calculation speed", type: "slider", group: "Motion", min: 0.5, max: 2, step: 0.05 },
+    { key: "chroma", label: "Chroma color", type: "color", group: "Style", help: "Default #00B140. The background is always full solid so it's easy to key." },
+    { key: "outlineColor", label: "Outline color", type: "color", group: "Style" },
+    { key: "showBar", label: "Underline bar", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
@@ -37,7 +39,9 @@ export const greenCounter: TemplateDef = defineTemplate({
     bg1: DEFAULT_CHROMA,
     bg2: DEFAULT_CHROMA,
     chroma: DEFAULT_CHROMA,
-    label: "Pengikut baru",
+    outlineColor: OUTLINE,
+    showBar: true,
+    label: "New followers",
     from: 0,
     to: 12480,
     prefix: "",
@@ -56,10 +60,10 @@ export const greenCounter: TemplateDef = defineTemplate({
   omitFields: ["style", "color", "accent", "bg2"],
   fieldOverrides: {
     bg: {
-      label: "Latar",
+      label: "Background",
       options: [
-        { value: "solid", label: "Hijau solid (chroma)" },
-        { value: "transparent", label: "Transparan (alpha)" },
+        { value: "solid", label: "Solid green (chroma)" },
+        { value: "transparent", label: "Transparent (alpha)" },
       ],
     },
     bg1: { visibleWhen: { key: "bg", in: ["solid"] } },
@@ -76,6 +80,9 @@ export const greenCounter: TemplateDef = defineTemplate({
     const suffix = str(c.params, "suffix", "");
     const separator = bool(c.params, "separator", true);
     const speed = Math.max(0.5, num(c.params, "speed", 1));
+    const showBar = bool(c.params, "showBar", true);
+    const outlineRaw = str(c.params, "outlineColor", OUTLINE).trim();
+    const outline = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(outlineRaw) ? outlineRaw : OUTLINE;
     const from = Math.round(num(c.params, "from", 0));
     const to = Math.round(num(c.params, "to", 12480));
     const cx = safe.x + safe.w / 2;
@@ -110,7 +117,7 @@ export const greenCounter: TemplateDef = defineTemplate({
     ctx.globalAlpha *= fadeIn;
 
     if (label) {
-      outlinedLabel(ctx, label, cx, labelY, labelSize, INK, OUTLINE, labelSize * 0.18, 800, safe.w * 0.84);
+      outlinedLabel(ctx, label, cx, labelY, labelSize, INK, outline, labelSize * 0.18, 800, safe.w * 0.84);
     }
 
     drawCounterNumber(ctx, {
@@ -125,7 +132,7 @@ export const greenCounter: TemplateDef = defineTemplate({
       style: {
         color: INK,
         separatorColor: INK,
-        strokeColor: OUTLINE,
+        strokeColor: outline,
         strokeWidth: lay.size * 0.085,
         shadowColor: "rgba(0,0,0,0.26)",
         shadowOffsetY: lay.size * 0.04,
@@ -143,7 +150,7 @@ export const greenCounter: TemplateDef = defineTemplate({
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
       ctx.miterLimit = 2;
-      ctx.strokeStyle = OUTLINE;
+      ctx.strokeStyle = outline;
       ctx.lineWidth = auxStroke;
       ctx.strokeText(text, x, numberCy);
       ctx.fillStyle = fill;
@@ -157,7 +164,7 @@ export const greenCounter: TemplateDef = defineTemplate({
     const lineP = ease("ease-out", rawP);
     const maxLineW = Math.min(lay.totalW * 0.42, safe.w * 0.42);
     const lineW = Math.max(barH * 2, maxLineW * lineP);
-    if (lineP > 0.002) {
+    if (showBar && lineP > 0.002) {
       const g = ctx.createLinearGradient(cx - lineW / 2, 0, cx + lineW / 2, 0);
       g.addColorStop(0, INK);
       g.addColorStop(0.5, "#ffe14d");

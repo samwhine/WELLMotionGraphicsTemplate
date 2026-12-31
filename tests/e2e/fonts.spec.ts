@@ -32,7 +32,7 @@ test.describe("Pemilih font global", () => {
     const picker = page.getByTestId("font-picker");
     await expect(picker).toBeVisible();
     await expect(picker).toHaveValue("");
-    await expect(picker.locator("option").first()).toHaveText("Ikuti template");
+    await expect(picker.locator("option").first()).toHaveText("Follow the template");
     // 19 pilihan font lokal + 1 "Ikuti template".
     expect(await picker.locator("option").count()).toBe(20);
     for (const category of ["Sans", "Serif", "Display", "Mono", "Tulisan"]) {

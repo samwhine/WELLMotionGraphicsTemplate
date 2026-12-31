@@ -42,11 +42,11 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
             />
           ))}
           <span className="ml-1 text-[13px] font-medium text-label">
-            Slide {active + 1} dari {slides}
+            Slide {active + 1} of {slides}
           </span>
         </div>
         <span className="text-[12px] text-label-2">
-          Pratinjau per slide. Ubah &ldquo;Slide pratinjau&rdquo; di panel Kontrol. Export berisi semua slide.
+          Preview per slide. Change &ldquo;Preview slide&rdquo; in the Control panel. Export includes every slide.
         </span>
       </div>
     );
@@ -66,7 +66,7 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
           type="button"
           className="btn btn-primary h-11 w-11 flex-none rounded-full p-0 shadow-sm"
           onClick={toggle}
-          aria-label={playing ? "Jeda animasi" : "Putar animasi"}
+          aria-label={playing ? "Pause animation" : "Play animation"}
           data-testid="play-toggle"
         >
           {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
@@ -75,7 +75,7 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
           type="button"
           className="btn btn-ghost btn-icon h-11 w-11 flex-none rounded-full p-0"
           onClick={() => setTime(0)}
-          aria-label="Kembali ke awal"
+          aria-label="Back to the beginning"
           data-testid="play-restart"
         >
           <RotateCcw className="h-4 w-4" />
@@ -87,7 +87,7 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
           max={dur}
           step={0.01}
           value={shown}
-          aria-label="Posisi waktu animasi"
+          aria-label="Animation time position"
           data-testid="time-slider"
           onPointerDown={() => setPlaying(false)}
           onChange={(e) => {
@@ -170,7 +170,7 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
                 lastErrorParams = s.params;
                 useUiStore
                   .getState()
-                  .showToast(`Gagal merender pratinjau: ${err instanceof Error ? err.message : "kesalahan tidak dikenal"}`, "error");
+                  .showToast(`Gagal merender pratinjau: ${err instanceof Error ? err.message : "unknown error"}`, "error");
               }
             }
           }
@@ -190,7 +190,7 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
   }, [fontsReady, template, fontRevision]);
 
   return (
-    <section className="panel overflow-hidden p-3 sm:p-4" aria-label="Pratinjau template">
+    <section className="panel overflow-hidden p-3 sm:p-4" aria-label="Template preview">
       <div className="stage-bg relative flex min-h-[240px] items-center justify-center overflow-hidden rounded-[16px] border border-separator p-3 sm:p-5">
         <canvas
           ref={canvasRef}

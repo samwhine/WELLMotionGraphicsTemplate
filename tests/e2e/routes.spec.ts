@@ -17,9 +17,29 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
     expect(errors).toEqual([]);
   });
 
-  test("buka dari galeri mendorong URL; Back kembali ke galeri", async ({ page }) => {
+  test("landing page di / mengarahkan ke galeri lewat CTA", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto("/");
+    await expect(page.getByTestId("landing-view")).toBeVisible();
+    await expect(page.getByTestId("landing-hero-cta")).toBeVisible();
+    await page.getByTestId("landing-cta").click();
+    await expect(page.getByTestId("gallery-view")).toBeVisible();
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
+    expect(errors).toEqual([]);
+  });
+
+  test("landing page tidak overflow horizontal di mobile 390×844", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByTestId("landing-view")).toBeVisible();
+    await expect(page.getByTestId("landing-hero-cta")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test("buka dari galeri mendorong URL; Back kembali ke galeri", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await page.goto("/templates/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
     await page.getByTestId("template-card-lower-third").scrollIntoViewIfNeeded();
     await page.getByTestId("template-card-lower-third").click();
@@ -29,13 +49,13 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
 
     await page.goBack();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect.poll(() => pathnameOf(page)).toBe("/");
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
     expect(errors).toEqual([]);
   });
 
   test("pindah template mendorong riwayat; Back ke template sebelumnya lalu galeri", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/");
+    await page.goto("/templates/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
     await page.getByTestId("template-card-quote-card").scrollIntoViewIfNeeded();
     await page.getByTestId("template-card-quote-card").click();
@@ -67,13 +87,13 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
 
     await page.goBack();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect.poll(() => pathnameOf(page)).toBe("/");
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
     expect(errors).toEqual([]);
   });
 
   test("tombol Galeri mendorong rute / dan Back mengembalikan editor", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/");
+    await page.goto("/templates/");
     await page.getByTestId("template-card-lower-third").scrollIntoViewIfNeeded();
     await page.getByTestId("template-card-lower-third").click();
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
@@ -81,7 +101,7 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
 
     await page.getByTestId("back-to-gallery").click();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect.poll(() => pathnameOf(page)).toBe("/");
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
 
     await page.goBack();
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
@@ -89,7 +109,7 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
 
     await page.goForward();
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect.poll(() => pathnameOf(page)).toBe("/");
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
     expect(errors).toEqual([]);
   });
 
@@ -109,7 +129,7 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
     const errors = collectPageErrors(page);
     await page.goto("/?template=template-yang-tidak-ada");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
-    await expect.poll(() => pathnameOf(page)).toBe("/");
+    await expect.poll(() => pathnameOf(page)).toBe("/templates/");
     expect(await page.evaluate(() => window.location.search)).toBe("");
     expect(errors).toEqual([]);
   });
@@ -120,7 +140,7 @@ test.describe("Rute /template/<id>/ dan riwayat Back", () => {
     const res2 = await request.get("/template/lower-third/");
     expect(res2.status()).toBe(200);
     const html = await res2.text();
-    expect(html).toContain("<title>Lower third — WELL Motion</title>");
+    expect(html).toContain("<title>Lower thirds | WELL Motion</title>");
     expect(html).toContain("initialTemplateId");
   });
 });

@@ -7,7 +7,7 @@ import {
   strokeRR,
   withAlpha,
 } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { drawPulseRing } from "../../_shared/design-kit";
 import { closeScene, inkOn, openScene, pop, timeScale } from "../../_shared/social-kit";
@@ -80,21 +80,25 @@ function drawHandArrow(ctx: CanvasRenderingContext2D, p0: Pt, c: Pt, p1: Pt, p: 
 
 export const handArrow: TemplateDef = defineTemplate({
   id: "hand-arrow",
-  name: "Panah gambar tangan",
+  name: "Hand drawn arrow",
   category: "tutorial",
   categoryLabel: "Tutorial",
-  description: "Catatan singkat dengan panah gambar tangan yang menggambar sendiri ke arah tombol target.",
+  description: "A short note with a hand drawn arrow that draws itself towards the target button.",
   schema: [
-    { key: "label", label: "Teks catatan", type: "text", group: "Konten" },
-    { key: "note", label: "Keterangan", type: "textarea", group: "Konten" },
-    { key: "targetLabel", label: "Label target", type: "text", group: "Konten" },
-    { key: "flip", label: "Arah panah dari kanan bawah", type: "boolean", group: "Gaya" },
+    { key: "label", label: "Note text", type: "text", group: "Content" },
+    { key: "note", label: "Description", type: "textarea", group: "Content" },
+    { key: "targetLabel", label: "Target labels", type: "text", group: "Content" },
+    { key: "flip", label: "Arrow direction from bottom right", type: "boolean", group: "Style" },
+    { key: "tape", label: "Tape strip on note", type: "boolean", group: "Style" },
+    { key: "pulse", label: "Target pulse ring", type: "boolean", group: "Style" },
   ],
   defaults: {
-    label: "Jangan lupa!",
-    note: "Tekan tombol ini buat menyimpan hasil kerjamu.",
-    targetLabel: "Simpan",
+    label: "Don't forget!",
+    note: "Press this button to save your work.",
+    targetLabel: "Save",
     flip: false,
+    tape: true,
+    pulse: true,
     duration: 4.5,
     enter: "fade",
     exit: "fade",
@@ -112,8 +116,10 @@ export const handArrow: TemplateDef = defineTemplate({
     const at = (s: number) => s * ts;
     const label = str(c.params, "label", "");
     const note = str(c.params, "note", "");
-    const targetLabel = str(c.params, "targetLabel", "Simpan");
+    const targetLabel = str(c.params, "targetLabel", "Save");
     const flip = c.params.flip === true;
+    const tape = bool(c.params, "tape", true);
+    const pulse = bool(c.params, "pulse", true);
 
     const noteCard = land ? { x: 96, y: 108, w: 470, h: 204 } : { x: 100, y: 250, w: 760, h: 214 };
     const target = land ? { x: 596, y: 420, w: 288, h: 100 } : { x: 486, y: 790, w: 372, h: 108 };
@@ -139,7 +145,7 @@ export const handArrow: TemplateDef = defineTemplate({
     ctx.restore();
     drawText(ctx, targetLabel, 0, 2, { size: 30 * S, weight: 650, color: inkOn(accent), align: "center", baseline: "middle", maxWidth: target.w - 44 });
     ctx.restore();
-    if (t >= at(0.82)) drawPulseRing(ctx, tcx, tcy, Math.max(target.w, target.h) * 0.5, t - at(0.82), accent, 3.5, 1.5);
+    if (pulse && t >= at(0.82)) drawPulseRing(ctx, tcx, tcy, Math.max(target.w, target.h) * 0.5, t - at(0.82), accent, 3.5, 1.5);
 
     // Notebook-style card.
     const nPop = pop(sc, at(0.05), 0.92, "tegang");
@@ -163,11 +169,13 @@ export const handArrow: TemplateDef = defineTemplate({
       fillRR(ctx, noteCard.x, noteCard.y, noteCard.w, noteCard.h, 24, theme.isGlass ? "rgba(24,26,36,0.82)" : theme.dark ? "#1c2030" : "#fffdf5");
       strokeRR(ctx, noteCard.x + 1, noteCard.y + 1, noteCard.w - 2, noteCard.h - 2, 23, theme.border, 2);
       // Tape strip on top.
-      ctx.save();
-      ctx.translate(cx, noteCard.y);
-      ctx.rotate(-0.035);
-      fillRR(ctx, -58, -14, 116, 28, 6, withAlpha(accent, 0.7));
-      ctx.restore();
+      if (tape) {
+        ctx.save();
+        ctx.translate(cx, noteCard.y);
+        ctx.rotate(-0.035);
+        fillRR(ctx, -58, -14, 116, 28, 6, withAlpha(accent, 0.7));
+        ctx.restore();
+      }
 
       const pad = 32;
       const lSize = 33 * S;

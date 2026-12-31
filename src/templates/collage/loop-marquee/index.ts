@@ -1,5 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
-import { drawPhotoCover, drawText, withAlpha } from "../../../engine/draw";
+import { drawPhotoCover, drawText, strokeRR, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -10,17 +10,19 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
   omitFields: ["color", "fontSize"],
   name: "Loop marquee",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Baris foto berjalan tanpa henti (1–3 baris, maks. 20 foto) untuk loop mulus.",
+  categoryLabel: "Photo collage",
+  description: "Photo rows run endlessly (1–3 rows, max. 20 photos) for a seamless loop.",
   minPhotos: 1,
   maxPhotos: 20,
   schema: [
     ...photoFields(20, 1, false, ["kenBurns", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Momen" },
-    { key: "rows", label: "Jumlah baris", type: "select", group: "Gaya", options: [{ value: "1", label: "1 baris" }, { value: "2", label: "2 baris" }, { value: "3", label: "3 baris" }] },
-    { key: "speed", label: "Kecepatan jalan", type: "slider", group: "Gerak", min: 20, max: 240, step: 5 },
-    { key: "rowGap", label: "Jarak antar baris", type: "slider", group: "Gaya", min: 8, max: 64, step: 2 },
-    { key: "alternate", label: "Arah bergantian", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Moment" },
+    { key: "tagline", label: "Tagline (optional)", type: "text", group: "Content", placeholder: "Moments in motion" },
+    { key: "rows", label: "Number of rows", type: "select", group: "Style", options: [{ value: "1", label: "1 line" }, { value: "2", label: "2 rows" }, { value: "3", label: "3 rows" }] },
+    { key: "speed", label: "Road speed", type: "slider", group: "Motion", min: 20, max: 240, step: 5 },
+    { key: "rowGap", label: "Distance between lines", type: "slider", group: "Style", min: 8, max: 64, step: 2 },
+    { key: "alternate", label: "Alternating directions", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(8, {
     duration: 6,
@@ -33,6 +35,8 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
     speed: 90,
     alternate: true,
     title: "",
+    tagline: "",
+    border: false,
     kenBurns: false,
     photoTransition: "zoom",
     spring: "lembut",
@@ -52,6 +56,8 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
     const radius = num(params, "radius", 24) * u;
     const alternate = bool(params, "alternate", true);
     const title = str(params, "title", "");
+    const tagline = str(params, "tagline", "").trim();
+    const showBorder = bool(params, "border", false);
     const fs = num(params, "fontSize", 100) / 100;
 
     // Gentle entrance so the loop fades/scales in without disturbing the seamless motion.
@@ -59,19 +65,31 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
     const entryEase = 1 - Math.pow(1 - entry, 3);
 
     const contentH = safe.h * 0.94;
-    const titleH = title ? Math.min(120 * u * fs, contentH * 0.16) : 0;
+    const hasHead = Boolean(title || tagline);
+    const titleH = hasHead ? Math.min(120 * u * fs, contentH * (tagline ? 0.22 : 0.16)) : 0;
     const rowsAreaH = contentH - titleH;
     const rowH = (rowsAreaH - rowGap * (rows - 1)) / rows;
     const tileW = rowH * 0.78;
 
     if (title) {
-      drawText(ctx, title, safe.x + safe.w / 2, safe.y + titleH * 0.5, {
-        size: Math.min(58 * u * fs, titleH * 0.62),
+      drawText(ctx, title, safe.x + safe.w / 2, safe.y + titleH * (tagline ? 0.34 : 0.5), {
+        size: Math.min(58 * u * fs, titleH * (tagline ? 0.5 : 0.62)),
         weight: 700,
         color: theme.text,
         align: "center",
         baseline: "middle",
         maxWidth: safe.w * 0.84,
+        alpha: entryEase,
+      });
+    }
+    if (tagline) {
+      drawText(ctx, tagline, safe.x + safe.w / 2, safe.y + titleH * (title ? 0.76 : 0.5), {
+        size: Math.min(30 * u * fs, titleH * 0.27),
+        weight: 550,
+        color: withAlpha(theme.text, 0.62),
+        align: "center",
+        baseline: "middle",
+        maxWidth: safe.w * 0.8,
         alpha: entryEase,
       });
     }
@@ -134,6 +152,19 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
           ctx.arcTo(x, y, x + tileW, y, r);
           ctx.closePath();
           ctx.stroke();
+          if (showBorder) {
+            const inset = Math.max(2, Math.min(tileW, rowH) * 0.032);
+            strokeRR(
+              ctx,
+              x + inset,
+              y + inset,
+              tileW - inset * 2,
+              rowH - inset * 2,
+              Math.max(0, r - inset * 0.6),
+              "rgba(255,255,255,0.92)",
+              Math.max(2, 4.5 * u),
+            );
+          }
         }
       }
       ctx.restore();

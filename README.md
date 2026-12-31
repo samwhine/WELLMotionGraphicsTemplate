@@ -4,11 +4,11 @@
   <img src="public/well-logo.png" alt="WELL Motion" height="44" />
 </p>
 
-Pembuat motion graphics yang berjalan sepenuhnya di browser: **92 template siap pakai** dengan editor parameter, Studio timeline, dan export video/gambar. Semua render, preset, dan export diproses lokal memakai Canvas 2D + WebCodecs — tanpa backend, tanpa akun, tanpa analytics, dan tanpa penyimpanan permanen.
+Pembuat motion graphics yang berjalan sepenuhnya di browser (UI dan template sepenuhnya berbahasa Inggris): **117 template siap pakai** dengan editor parameter, Studio timeline, dan export video/gambar. Semua render, preset, dan export diproses lokal memakai Canvas 2D + WebCodecs — tanpa backend, tanpa akun, tanpa analytics, dan tanpa penyimpanan permanen.
 
 ## Fitur
 
-- **92 template dalam 10 kategori** (background, chart, chat, kolase foto, mockup, notifikasi, sosmed, teks & sosial, judul, tutorial).
+- **117 template dalam 10 kategori** (background, chart, chat, kolase foto, mockup, notifikasi, sosmed, teks & sosial, judul, tutorial).
 - **URL statis per template**: setiap template punya halaman `/template/<id>/`; tombol Back browser kembali ke template sebelumnya lalu ke galeri.
 - **Galeri** dengan pencarian, filter kategori, dan panel preset JSON (simpan / muat / unduh `.wellpreset.json`).
 - **Editor parameter** dengan field yang muncul sesuai konteks, undo/redo, reset, dan pemilih font global (19 font lokal `@fontsource`, default "Ikuti template").
@@ -41,7 +41,7 @@ npm run start        # server statis out/ → http://127.0.0.1:4871
 | Script | Perintah | Keterangan |
 | --- | --- | --- |
 | `dev` | `next dev -p 4870` | Server pengembangan di port 4870 |
-| `build` | `next build` | Static export ke `out/` (92 halaman template) |
+| `build` | `next build` | Static export ke `out/` (117 halaman template) |
 | `start` | `node scripts/serve-out.mjs` | Server statis `out/` (default 4871) |
 | `lint` | `eslint .` | Lint |
 | `typecheck` | `tsc --noEmit` | Type check strict |
@@ -54,8 +54,9 @@ E2E membutuhkan browser Playwright: `npx playwright install chromium`. Server E2
 
 | Path | Isi |
 | --- | --- |
-| `/` | Galeri 92 template |
-| `/template/<id>/` | Editor template (halaman statis, 92 halaman) |
+| `/` | Landing page |
+| `/templates/` | Galeri 117 template |
+| `/template/<id>/` | Editor template (halaman statis, 117 halaman) |
 | `/studio` | Studio timeline |
 | `/check` | Diagnostik browser |
 
@@ -66,14 +67,14 @@ E2E membutuhkan browser Playwright: `npx playwright install chromium`. Server E2
 | `background` | 5 | Background |
 | `chart` | 6 | Chart |
 | `chat` | 3 | Chat |
-| `collage` | 20 | Foto: kolase |
+| `collage` | 25 | Foto: kolase |
 | `mockup` | 4 | Mockup |
-| `notification` | 7 | Notifikasi |
-| `social` | 25 | Sosmed |
-| `text-social` | 8 | Teks & sosial |
+| `notification` | 15 | Notifikasi |
+| `social` | 36 | Sosmed |
+| `text-social` | 9 | Teks & sosial |
 | `title` | 10 | Judul |
 | `tutorial` | 4 | Tutorial |
-| **Total** | **92** | |
+| **Total** | **117** | |
 
 ## Struktur proyek
 
@@ -87,14 +88,14 @@ src/
 ├─ lib/            Util, hooks, navigasi (History API)
 ├─ state/          Store editor & UI (zustand)
 └─ templates/
-   ├─ registry.ts  Satu-satunya registry 92 template
+   ├─ registry.ts  Satu-satunya registry 117 template
    ├─ <kategori>/<id>/index.ts   Satu template satu folder
    └─ _shared/     Helper bersama (ios-kit, chat, design-kit, social-kit,
                    match-cut, collage-*, counter-*, chart-utils, ...)
 tests/
 ├─ unit/           Vitest: easing, spring, kolase, batas foto, determinisme,
-│                  audit schema/opsi 92 template, font, match-cut, ...
-└─ e2e/            Playwright: 92 template, galeri/editor, rute, font, export,
+│                  audit schema/opsi 117 template, font, match-cut, ...
+└─ e2e/            Playwright: 117 template, galeri/editor, rute, font, export,
                    Studio, unggah kolase, /check
 docs/              TEMPLATE_API.md, COLLAGE_TEMPLATES.md, NEW_TEMPLATES_92.md
 scripts/           serve-out.mjs (server statis untuk out/)

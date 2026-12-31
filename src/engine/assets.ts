@@ -54,7 +54,7 @@ const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "imag
 
 export async function loadImageFile(file: File, maxSide = 1600): Promise<{ image: LoadedImage; url: string }> {
   if (!IMAGE_TYPES.includes(file.type) && !/\.(png|jpe?g|webp|gif|svg|avif)$/i.test(file.name)) {
-    throw new Error(`Format gambar "${file.type || file.name}" tidak didukung. Gunakan PNG, JPG, WebP, GIF, atau SVG.`);
+    throw new Error(`Image format "${file.type || file.name}" is not supported. Use PNG, JPG, WebP, GIF, or SVG.`);
   }
   const url = URL.createObjectURL(file);
   const image = new Image();
@@ -62,7 +62,7 @@ export async function loadImageFile(file: File, maxSide = 1600): Promise<{ image
   image.src = url;
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
-    image.onerror = () => reject(new Error(`Gagal membaca gambar "${file.name}".`));
+    image.onerror = () => reject(new Error(`Failed to read image "${file.name}".`));
   });
   // Downscale huge uploads once so canvas draws stay fast.
   const max = Math.max(image.naturalWidth, image.naturalHeight);

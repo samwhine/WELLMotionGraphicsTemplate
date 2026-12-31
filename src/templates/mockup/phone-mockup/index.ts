@@ -11,32 +11,36 @@ import {
   withAlpha,
   wrapLines,
 } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { drawPhoneFrame } from "../../_shared/design-kit";
 import { closeScene, inkOn, openScene, pop, reveal, timeScale } from "../../_shared/social-kit";
 
 export const phoneMockup: TemplateDef = defineTemplate({
   id: "phone-mockup",
-  name: "Mockup ponsel",
+  name: "Cell phone mockup",
   category: "mockup",
   categoryLabel: "Mockup",
-  description: "Mockup ponsel generik dengan layar foto, badge, judul, subjudul, dan chip fitur.",
+  description: "Generic phone mockup with photo screen, badge, title, subtitle and feature chips.",
   schema: [
-    { key: "photo", label: "Foto layar", type: "image", group: "Konten" },
-    { key: "badge", label: "Badge", type: "text", group: "Konten", placeholder: "Baru" },
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "subtitle", label: "Subjudul", type: "textarea", group: "Konten" },
-    { key: "chips", label: "Chip fitur (pisah koma)", type: "text", group: "Konten", placeholder: "Desain, Motion, 3D" },
-    { key: "caption", label: "Nama akun di layar", type: "text", group: "Konten", placeholder: "studio.kamu" },
+    { key: "photo", label: "Screen shot", type: "image", group: "Content" },
+    { key: "badge", label: "Badges", type: "text", group: "Content", placeholder: "New" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "subtitle", label: "Subtitle", type: "textarea", group: "Content" },
+    { key: "chips", label: "Feature chips (comma separated)", type: "text", group: "Content", placeholder: "Design, Motion, 3D" },
+    { key: "caption", label: "Account name on screen", type: "text", group: "Content", placeholder: "studio.you" },
+    { key: "showCaption", label: "Show account caption on screen", type: "boolean", group: "Content" },
+    { key: "tilt", label: "Tilt strength", type: "slider", group: "Motion", min: 0, max: 2, step: 0.05 },
   ],
   defaults: {
     photo: "",
     badge: "Baru",
-    title: "Tampil beda di setiap layar",
-    subtitle: "Tampilan bersih, gerak halus, siap untuk feed dan story.",
-    chips: "Desain, Motion, 3D",
-    caption: "studio.kamu",
+    title: "Looks different on every screen",
+    subtitle: "Clean look, smooth motion, ready for feeds and stories.",
+    chips: "Design, Motion, 3D",
+    caption: "your.studio",
+    showCaption: true,
+    tilt: 1,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -62,6 +66,8 @@ export const phoneMockup: TemplateDef = defineTemplate({
       .filter(Boolean)
       .slice(0, 4);
     const caption = str(c.params, "caption", "");
+    const showCaption = c.params.showCaption !== false;
+    const tiltAmt = Math.max(0, num(c.params, "tilt", 1));
 
     const pw = land ? 272 : 330;
     const ph = land ? 556 : 680;
@@ -158,7 +164,7 @@ export const phoneMockup: TemplateDef = defineTemplate({
       ctx.save();
       ctx.globalAlpha *= clamp01(pin * 2.4);
       ctx.translate(cx, cy);
-      const tilt = (1 - ease("expo-out", clamp01(pin))) * -0.07 + Math.sin(t * 0.9) * 0.012;
+      const tilt = ((1 - ease("expo-out", clamp01(pin))) * -0.07 + Math.sin(t * 0.9) * 0.012) * tiltAmt;
       ctx.rotate(tilt);
       const s = 0.86 + 0.14 * Math.min(1.06, pin);
       ctx.scale(s, s);
@@ -172,22 +178,25 @@ export const phoneMockup: TemplateDef = defineTemplate({
       const kb = 1 + 0.07 * ease("ease-out", clamp01(t / Math.max(0.5, avail)));
       drawPhotoCover(ctx, img, screen.x, screen.y, screen.w, screen.h, { zoom: kb });
       // Bottom scrim + mini caption chip.
-      const g = linearGradient(ctx, 0, screen.y + screen.h * 0.62, 0, screen.y + screen.h, [
-        [0, "rgba(6,8,14,0)"],
-        [1, "rgba(6,8,14,0.72)"],
-      ]);
-      ctx.fillStyle = g;
-      ctx.fillRect(screen.x, screen.y + screen.h * 0.55, screen.w, screen.h * 0.45);
-      const capY = screen.y + screen.h - 64 * S;
-      fillRR(ctx, screen.x + 22 * S, capY, 36 * S, 36 * S, 12 * S, accent);
-      drawText(ctx, "S", screen.x + 40 * S, capY + 19 * S, { size: 20 * S, weight: 700, color: inkOn(accent), align: "center", baseline: "middle" });
-      drawText(ctx, caption, screen.x + 68 * S, capY + 18 * S, {
-        size: 21 * S,
-        weight: 600,
-        color: "#ffffff",
-        baseline: "middle",
-        maxWidth: screen.w - 110 * S,
-      });
+      if (showCaption) {
+        const g = linearGradient(ctx, 0, screen.y + screen.h * 0.62, 0, screen.y + screen.h, [
+          [0, "rgba(6,8,14,0)"],
+          [1, "rgba(6,8,14,0.72)"],
+        ]);
+        ctx.fillStyle = g;
+        ctx.fillRect(screen.x, screen.y + screen.h * 0.55, screen.w, screen.h * 0.45);
+        const capY = screen.y + screen.h - 64 * S;
+        const initial = (caption.trim()[0] ?? "S").toUpperCase();
+        fillRR(ctx, screen.x + 22 * S, capY, 36 * S, 36 * S, 12 * S, accent);
+        drawText(ctx, initial, screen.x + 40 * S, capY + 19 * S, { size: 20 * S, weight: 700, color: inkOn(accent), align: "center", baseline: "middle" });
+        drawText(ctx, caption, screen.x + 68 * S, capY + 18 * S, {
+          size: 21 * S,
+          weight: 600,
+          color: "#ffffff",
+          baseline: "middle",
+          maxWidth: screen.w - 110 * S,
+        });
+      }
       ctx.restore();
 
       // Glass edge highlight on the frame.

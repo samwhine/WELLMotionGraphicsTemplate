@@ -48,8 +48,17 @@ function resolveFile(urlPath) {
   // Next 16 static export writes segment prefetch payloads to `<seg>/__next.<seg>/__PAGE__.txt`,
   // but the client router requests `<seg>/__next.<seg>.__PAGE__.txt` (dot instead of slash).
   if (target.endsWith(".__PAGE__.txt")) {
-    const nested = join(target.slice(0, -".__PAGE__.txt".length), "__PAGE__.txt");
-    if (nested.startsWith(root + sep) && existsSync(nested) && statSync(nested).isFile()) return nested;
+    const stem = target.slice(0, -".__PAGE__.txt".length);
+    const candidates = [join(stem, "__PAGE__.txt")];
+    // Dynamic routes (`[id]`): client asks for `__next.template.$d$id.__PAGE__.txt`,
+    // the export stores it under `__next.template/$d$id/__PAGE__.txt`.
+    const cut = stem.lastIndexOf(sep);
+    const base = stem.slice(cut + 1);
+    const dot = base.lastIndexOf(".");
+    if (dot > 0) candidates.push(join(stem.slice(0, cut + 1), base.slice(0, dot), base.slice(dot + 1), "__PAGE__.txt"));
+    for (const nested of candidates) {
+      if (nested.startsWith(root + sep) && existsSync(nested) && statSync(nested).isFile()) return nested;
+    }
   }
   if (!extname(target)) {
     const html = `${target}.html`;

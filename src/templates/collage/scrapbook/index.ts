@@ -10,18 +10,20 @@ import { scrapbookMetrics, scrapbookPlacements } from "../../_shared/collage-mot
 export const collageScrapbook: TemplateDef = defineTemplate({
   id: "scrapbook",
   omitFields: ["color"],
-  name: "Scrapbook",
+  name: "Scrapbooks",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Polaroid miring bertumpuk di atas kertas berbintik, lengkap dengan selotip washi, caption tulisan tangan, judul, dan stiker. 2–6 foto.",
+    "Tilted Polaroids are stacked on grainy paper, complete with washi tape, handwritten captions, titles, and stickers. 2–6 photos.",
   minPhotos: 2,
   maxPhotos: 6,
   schema: [
     ...photoFields(6, 2, false, ["gap"]),
-    { key: "title", label: "Judul", type: "text", group: "Konten", placeholder: "Buku harian kita" },
-    { key: "captions", label: "Caption per polaroid (satu per baris)", type: "textarea", group: "Konten", placeholder: "Pagi di pantai\nKopi favorit" },
-    { key: "sticker", label: "Stiker (emoji/teks pendek)", type: "text", group: "Konten", placeholder: "✨" },
+    { key: "title", label: "Title", type: "text", group: "Content", placeholder: "Our diary" },
+    { key: "captions", label: "Caption per polaroid (one per line)", type: "textarea", group: "Content", placeholder: "Morning at the beach\\nFavorite coffee" },
+    { key: "sticker", label: "Stickers (emoji/short text)", type: "text", group: "Content", placeholder: "✨" },
+    { key: "showTape", label: "Washi tape", type: "boolean", group: "Style" },
+    { key: "paperDots", label: "Paper dot pattern", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -31,9 +33,11 @@ export const collageScrapbook: TemplateDef = defineTemplate({
     radius: 12,
     gap: 14,
     photoStagger: 0.11,
-    title: "Buku harian kita",
-    captions: "Pagi di pantai\nSore yang hangat\nMalam penuh bintang\nKopi favorit\nJalan-jalan akhir pekan",
+    title: "Our diary",
+    captions: "Morning on the beach\\nWarm afternoon\\nNight full of stars\\nFavorite coffee\\nWeekend trip",
     sticker: "✨",
+    showTape: true,
+    paperDots: true,
     kenBurns: true,
     spring: "memantul",
   }),
@@ -51,6 +55,8 @@ export const collageScrapbook: TemplateDef = defineTemplate({
     const radius = Math.max(0, Math.min(40, num(params, "radius", 12))) * u;
     const title = str(params, "title", "").trim();
     const sticker = str(params, "sticker", "").trim();
+    const showTape = bool(params, "showTape", true);
+    const paperDots = bool(params, "paperDots", true);
     const captions = str(params, "captions", "")
       .split("\n")
       .map((s) => s.trim());
@@ -63,17 +69,19 @@ export const collageScrapbook: TemplateDef = defineTemplate({
     const headBand = title ? titleSize * 1.45 : 0;
 
     // Scrapbook paper dots.
-    ctx.save();
-    ctx.fillStyle = withAlpha(theme.text, theme.dark ? 0.07 : 0.08);
-    const step = Math.max(34 * u, 46 * u);
-    for (let y = area.y + step * 0.6; y < area.y + area.h; y += step) {
-      for (let x = area.x + ((Math.round((y - area.y) / step) % 2) * step) / 2; x < area.x + area.w; x += step) {
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(1.5, 2.4 * u), 0, Math.PI * 2);
-        ctx.fill();
+    if (paperDots) {
+      ctx.save();
+      ctx.fillStyle = withAlpha(theme.text, theme.dark ? 0.07 : 0.08);
+      const step = Math.max(34 * u, 46 * u);
+      for (let y = area.y + step * 0.6; y < area.y + area.h; y += step) {
+        for (let x = area.x + ((Math.round((y - area.y) / step) % 2) * step) / 2; x < area.x + area.w; x += step) {
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(1.5, 2.4 * u), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+      ctx.restore();
     }
-    ctx.restore();
 
     const cardArea = { x: area.x, y: area.y + headBand, w: area.w, h: area.h - headBand };
     const {
@@ -144,7 +152,7 @@ export const collageScrapbook: TemplateDef = defineTemplate({
       ctx.stroke();
 
       // Caption strip under the photo.
-      const cap = captions[i] || `Foto ${i + 1}`;
+      const cap = captions[i] || `Photo ${i + 1}`;
       const capSize = Math.max(12 * u, cw * 0.068 * Math.min(1.15, fs));
       const capTop = -ch / 2 + pad + ph;
       ctx.save();
@@ -163,20 +171,22 @@ export const collageScrapbook: TemplateDef = defineTemplate({
       ctx.restore();
 
       // Washi tape across the top edge, alternating angle per card.
-      const tapeW = cw * 0.36;
-      const tapeH = Math.max(12 * u, cw * 0.1);
-      ctx.save();
-      ctx.translate((i % 2 === 0 ? -1 : 1) * cw * 0.04, -ch / 2 + pad * 0.4);
-      ctx.rotate((i % 2 === 0 ? -1 : 1) * 0.16);
-      ctx.globalAlpha *= 0.78;
-      fillRR(ctx, -tapeW / 2, -tapeH / 2, tapeW, tapeH, 2 * u, "#e8cf9c");
-      ctx.globalAlpha *= 0.55;
-      ctx.fillStyle = "#f7e9c8";
-      const stripe = tapeH * 0.22;
-      for (let sx = -tapeW / 2 + tapeH * 0.5; sx < tapeW / 2 - tapeH * 0.3; sx += tapeH * 0.62) {
-        ctx.fillRect(sx, -tapeH / 2 + 1.5 * u, stripe, tapeH - 3 * u);
+      if (showTape) {
+        const tapeW = cw * 0.36;
+        const tapeH = Math.max(12 * u, cw * 0.1);
+        ctx.save();
+        ctx.translate((i % 2 === 0 ? -1 : 1) * cw * 0.04, -ch / 2 + pad * 0.4);
+        ctx.rotate((i % 2 === 0 ? -1 : 1) * 0.16);
+        ctx.globalAlpha *= 0.78;
+        fillRR(ctx, -tapeW / 2, -tapeH / 2, tapeW, tapeH, 2 * u, "#e8cf9c");
+        ctx.globalAlpha *= 0.55;
+        ctx.fillStyle = "#f7e9c8";
+        const stripe = tapeH * 0.22;
+        for (let sx = -tapeW / 2 + tapeH * 0.5; sx < tapeW / 2 - tapeH * 0.3; sx += tapeH * 0.62) {
+          ctx.fillRect(sx, -tapeH / 2 + 1.5 * u, stripe, tapeH - 3 * u);
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       ctx.restore();
     }

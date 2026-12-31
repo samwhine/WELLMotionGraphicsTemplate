@@ -78,26 +78,40 @@ function layoutChips(
 
 export const dynamicCaption: TemplateDef = defineTemplate({
   id: "dynamic-caption",
-  name: "Caption dinamis",
+  name: "Dynamic captions",
   category: "text-social",
-  categoryLabel: "Teks & sosial",
-  description: "Caption gaya video pendek: kata muncul satu per satu sebagai chip, kata yang sedang diucapkan dan kata kunci disorot warna aksen, dengan bilah progres.",
+  categoryLabel: "Text & social",
+  description: "Short video style captions: words appear one by one as chips, the currently spoken word and keywords are highlighted in accent color, with a progress bar.",
   schema: [
-    { key: "text", label: "Teks caption", type: "textarea", group: "Konten" },
-    { key: "emphasis", label: "Kata kunci yang selalu disorot", type: "text", group: "Konten", help: "Boleh beberapa kata; dicocokkan dengan kata di teks caption." },
-    { key: "position", label: "Posisi", type: "select", group: "Transform", options: [
-      { value: "center", label: "Tengah" },
-      { value: "bottom", label: "Bawah" },
+    { key: "text", label: "Caption text", type: "textarea", group: "Content" },
+    { key: "emphasis", label: "Keywords are always highlighted", type: "text", group: "Content", help: "Maybe a few words; matched with the words in the caption text." },
+    { key: "position", label: "Position", type: "select", group: "Transform", options: [
+      { value: "center", label: "Middle" },
+      { value: "bottom", label: "Bottom" },
     ] },
-    { key: "showProgress", label: "Bilah progres", type: "boolean", group: "Konten" },
+    { key: "showProgress", label: "Progress bar", type: "boolean", group: "Content" },
+    {
+      key: "textCase",
+      label: "Letter case",
+      type: "select",
+      group: "Content",
+      options: [
+        { value: "none", label: "As written" },
+        { value: "upper", label: "ALL CAPS" },
+        { value: "lower", label: "lowercase" },
+      ],
+    },
+    { key: "progressColor", label: "Progress bar color (blank = accent)", type: "color", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#ffd23f",
-    text: "Ini rahasia caption yang bikin orang betah nonton sampai kata terakhir. Coba tiru ritmenya!",
+    text: "This is the secret to captions that make people watch until the last word. Try imitating the rhythm!",
     emphasis: "rahasia",
     position: "center",
     showProgress: true,
+    textCase: "none",
+    progressColor: "",
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -114,11 +128,16 @@ export const dynamicCaption: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
     const cx = W / 2;
 
-    const rawText = str(c.params, "text", "").trim() || "Tulis caption di sini.";
-    const words = rawText.split(/\s+/).filter(Boolean).slice(0, 36);
+    const rawText = str(c.params, "text", "").trim() || "Write your caption here.";
+    const caseRaw = str(c.params, "textCase", "none");
+    let words = rawText.split(/\s+/).filter(Boolean).slice(0, 36);
+    if (caseRaw === "upper") words = words.map((w) => w.toUpperCase());
+    else if (caseRaw === "lower") words = words.map((w) => w.toLowerCase());
     const flags = markEmphasis(words, str(c.params, "emphasis", ""));
     const bottom = str(c.params, "position", "center") === "bottom";
     const showProgress = bool(c.params, "showProgress", true);
+    const barRaw = str(c.params, "progressColor", "").trim();
+    const barColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(barRaw) ? barRaw : accent;
 
     // Fit the caption block: start big, shrink until it fits in at most 4 lines.
     const maxW = W - 110;
@@ -210,10 +229,10 @@ export const dynamicCaption: TemplateDef = defineTemplate({
       fillRR(ctx, barX, barY - barH / 2, barW, barH, barH / 2, withAlpha(primary, 0.14));
       const p = clamp01(t / Math.max(0.2, avail)) * pIn;
       if (p > 0.004) {
-        fillRR(ctx, barX, barY - barH / 2, Math.max(barH, barW * p), barH, barH / 2, accent);
+        fillRR(ctx, barX, barY - barH / 2, Math.max(barH, barW * p), barH, barH / 2, barColor);
         ctx.beginPath();
         ctx.arc(barX + Math.max(barH, barW * p), barY, barH * 0.95, 0, Math.PI * 2);
-        ctx.fillStyle = accent;
+        ctx.fillStyle = barColor;
         ctx.fill();
       }
     }

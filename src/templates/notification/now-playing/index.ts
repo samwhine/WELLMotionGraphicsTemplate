@@ -128,15 +128,17 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
   id: "now-playing",
   name: "Now playing",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Kartu Now Playing dengan cover, judul, artis, bar audio dekoratif, dan progress bar yang berjalan.",
+  categoryLabel: "Notification",
+  description: "Now Playing cards with cover, title, artist, decorative audio bar, and running progress bar.",
   schema: [
-    { key: "title", label: "Judul lagu", type: "text", group: "Konten", placeholder: "Judul" },
-    { key: "artist", label: "Artis", type: "text", group: "Konten", placeholder: "Nama artis" },
-    { key: "cover", label: "Cover (opsional)", type: "image", group: "Konten" },
-    { key: "startPercent", label: "Progres awal (%)", type: "slider", group: "Gerak", min: 0, max: 85, step: 1 },
-    { key: "totalTime", label: "Durasi lagu (detik)", type: "number", group: "Konten", min: 30, max: 900, step: 1 },
-    { key: "showBars", label: "Bar audio dekoratif", type: "boolean", group: "Konten" },
+    { key: "title", label: "Song title", type: "text", group: "Content", placeholder: "Title" },
+    { key: "artist", label: "Artist", type: "text", group: "Content", placeholder: "Artist name" },
+    { key: "cover", label: "Cover (optional)", type: "image", group: "Content" },
+    { key: "startPercent", label: "Initial progress (%)", type: "slider", group: "Motion", min: 0, max: 85, step: 1 },
+    { key: "totalTime", label: "Song duration (seconds)", type: "number", group: "Content", min: 30, max: 900, step: 1 },
+    { key: "showBars", label: "Decorative audio bar", type: "boolean", group: "Content" },
+    { key: "label", label: "Header text", type: "text", group: "Content", placeholder: "NOW PLAYING" },
+    { key: "radius", label: "Corner radius", type: "slider", group: "Style", min: 20, max: 60, step: 1 },
   ],
   defaults: {
     title: "Golden Hour",
@@ -152,6 +154,8 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
     exitDur: 0.35,
     delay: 0.12,
     spring: "lembut",
+    label: "NOW PLAYING",
+    radius: 40,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -170,6 +174,8 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
     const totalTime = Math.max(10, num(c.params, "totalTime", 222));
     const startPercent = Math.max(0, Math.min(90, num(c.params, "startPercent", 18)));
     const showBars = bool(c.params, "showBars", true);
+    const labelText = str(c.params, "label", "NOW PLAYING").trim() || "NOW PLAYING";
+    const radius = Math.max(16, num(c.params, "radius", 40)) * u;
     const coverImg = assets.getImage(str(c.params, "cover", ""));
 
     const p0 = startPercent / 100;
@@ -235,7 +241,7 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
 
     const drawLabel = (x: number, y: number, align: CanvasTextAlign, alpha: number): void => {
       if (alpha <= 0.001) return;
-      const text = "NOW PLAYING";
+      const text = labelText;
       const labelSize = 18 * u * fs;
       const textW = Math.min(240 * u, measureWidth(ctx, text, labelSize, 650));
       const textX = align === "center" ? x : x + 24 * u;
@@ -309,7 +315,7 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
       const cardY = safe.y + (safe.h - cardH) / 2;
 
       drawPanel(ctx, cardX, cardY, cardW, cardH, theme, {
-        radius: 40 * u,
+        radius,
         shadow: true,
         border: true,
         tone: theme.isGlass ? "glass" : "surface",
@@ -442,7 +448,7 @@ export const notificationNowPlaying: TemplateDef = defineTemplate({
       const cx = cardX + cardW / 2;
 
       drawPanel(ctx, cardX, cardY, cardW, cardH, theme, {
-        radius: 42 * u,
+        radius: radius + 2 * u,
         shadow: true,
         border: true,
         tone: theme.isGlass ? "glass" : "surface",

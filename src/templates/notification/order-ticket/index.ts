@@ -1,6 +1,6 @@
 import { clamp01 } from "../../../engine/easing";
 import { drawText, fillCircle, fillRR, measureWidth, withAlpha, wrapLines } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -14,33 +14,35 @@ import {
 
 export const orderTicket: TemplateDef = defineTemplate({
   id: "order-ticket",
-  name: "Tiket pesanan",
+  name: "Order tickets",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Kartu notifikasi berbentuk tiket dengan garis perforasi, nomor pesanan, total, dan pil status yang muncul memantul.",
+  categoryLabel: "Notification",
+  description: "The notification card is in the form of a ticket with a perforated line, order number, total, and status pill that appears bouncing.",
   schema: [
-    { key: "appName", label: "Nama app / toko", type: "text", group: "Konten" },
-    { key: "glyph", label: "Ikon aplikasi", type: "select", group: "Konten", options: NOTIF_GLYPH_OPTIONS },
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "body", label: "Isi", type: "textarea", group: "Konten" },
-    { key: "time", label: "Waktu", type: "text", group: "Konten" },
-    { key: "orderId", label: "Nomor pesanan", type: "text", group: "Konten", placeholder: "#KS-2048" },
-    { key: "total", label: "Total", type: "text", group: "Konten", placeholder: "Rp 48.000" },
-    { key: "status", label: "Status", type: "text", group: "Konten", placeholder: "DIKONFIRMASI" },
-    { key: "eta", label: "Keterangan waktu", type: "text", group: "Konten", placeholder: "Siap dalam 8 menit" },
+    { key: "appName", label: "App/store name", type: "text", group: "Content" },
+    { key: "glyph", label: "Application icon", type: "select", group: "Content", options: NOTIF_GLYPH_OPTIONS },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "body", label: "Contents", type: "textarea", group: "Content" },
+    { key: "time", label: "Time", type: "text", group: "Content" },
+    { key: "orderId", label: "Order number", type: "text", group: "Content", placeholder: "#KS-2048" },
+    { key: "total", label: "Total", type: "text", group: "Content", placeholder: "IDR 48,000" },
+    { key: "status", label: "Status", type: "text", group: "Content", placeholder: "DIKONFIRMASI" },
+    { key: "eta", label: "Time information", type: "text", group: "Content", placeholder: "Ready in 8 minutes" },
+    { key: "radius", label: "Corner radius", type: "slider", group: "Style", min: 16, max: 48, step: 1 },
+    { key: "showPerforation", label: "Perforation line", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#22c55e",
-    appName: "Kopi Senja",
+    appName: "Dusk Coffee",
     glyph: "check",
-    title: "Pesanan diterima",
-    body: "Barista sedang menyiapkan pesananmu. Kami kabari begitu siap diambil.",
-    time: "Sekarang",
+    title: "Order accepted",
+    body: "Barista is preparing your order. We'll let you know when it's ready to be picked up.",
+    time: "Now",
     orderId: "#KS-2048",
     total: "Rp 48.000",
     status: "DIKONFIRMASI",
-    eta: "Siap dalam 8 menit",
+    eta: "Ready in 8 minutes",
     duration: 5,
     enter: "none",
     exit: "fade",
@@ -48,6 +50,8 @@ export const orderTicket: TemplateDef = defineTemplate({
     exitDur: 0.35,
     delay: 0.15,
     spring: "memantul",
+    radius: 32,
+    showPerforation: true,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -71,10 +75,11 @@ export const orderTicket: TemplateDef = defineTemplate({
     const total = str(params, "total", "").trim();
     const status = str(params, "status", "").trim().toUpperCase();
     const eta = str(params, "eta", "").trim();
+    const showPerforation = bool(params, "showPerforation", true);
 
     const cardW = Math.min(safe.w * 0.88, 820 * u);
     const pad = 28 * u;
-    const radius = 32 * u;
+    const radius = Math.max(16, num(params, "radius", 32)) * u;
     const innerW = cardW - pad * 2;
     const icon = 56 * u;
     const appSize = 22 * u * fs;
@@ -163,18 +168,20 @@ export const orderTicket: TemplateDef = defineTemplate({
 
     // ---- Perforation line ----
     const perfY = cardY + topH + perfH / 2;
-    ctx.save();
-    ctx.strokeStyle = theme.border;
-    ctx.lineWidth = Math.max(1.5, 2 * u);
-    ctx.setLineDash([10 * u, 9 * u]);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(restX + pad + 14 * u, perfY);
-    ctx.lineTo(restX + cardW - pad - 14 * u, perfY);
-    ctx.stroke();
-    ctx.restore();
-    fillCircle(ctx, restX + pad, perfY, 6 * u, accent);
-    fillCircle(ctx, restX + cardW - pad, perfY, 6 * u, accent);
+    if (showPerforation) {
+      ctx.save();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = Math.max(1.5, 2 * u);
+      ctx.setLineDash([10 * u, 9 * u]);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(restX + pad + 14 * u, perfY);
+      ctx.lineTo(restX + cardW - pad - 14 * u, perfY);
+      ctx.stroke();
+      ctx.restore();
+      fillCircle(ctx, restX + pad, perfY, 6 * u, accent);
+      fillCircle(ctx, restX + cardW - pad, perfY, 6 * u, accent);
+    }
 
     // ---- Stub ----
     let sy = cardY + topH + perfH + stubPadTop;

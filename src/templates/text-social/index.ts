@@ -7,6 +7,7 @@ import { greenCounter } from "./green-counter";
 import { greenCounterPop } from "./green-counter-pop";
 import { dynamicCaption } from "./dynamic-caption";
 import { tickerTape } from "./ticker-tape";
+import { greenCounterDigits } from "./green-counter-digits";
 
 export const textSocialTemplates: TemplateDef[] = [
   lowerThird,
@@ -17,4 +18,5 @@ export const textSocialTemplates: TemplateDef[] = [
   greenCounterPop,
   dynamicCaption,
   tickerTape,
+  greenCounterDigits,
 ];

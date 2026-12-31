@@ -9,19 +9,21 @@ import { tunnelAlpha, tunnelItems, tunnelScale } from "../../_shared/collage-mot
 export const collagePhotoTunnel: TemplateDef = defineTemplate({
   id: "photo-tunnel",
   omitFields: ["color"],
-  name: "Terowongan foto",
+  name: "Photo tunnel",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Foto-foto terbang menembus layar dari kejauhan seperti terowongan, membesar lalu melewati kamera. Atur tempo, jumlah lajur, dan judul. 2–10 foto.",
+    "Photos fly through the screen from a distance like a tunnel, zooming in and then passing through the camera. Set the tempo, number of lanes, and title. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["kenBurns", "gap", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Masuk ke dalam" },
-    { key: "tempo", label: "Tempo (dtk per foto)", type: "slider", group: "Gerak", min: 0.5, max: 1.6, step: 0.05 },
-    { key: "lanes", label: "Jumlah lajur", type: "slider", group: "Gerak", min: 2, max: 5, step: 1 },
-    { key: "showRings", label: "Cincin terowongan", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Go inside" },
+    { key: "tagline", label: "Tagline (optional)", type: "text", group: "Content", placeholder: "Every frame a doorway" },
+    { key: "tempo", label: "Tempo (seconds per photo)", type: "slider", group: "Motion", min: 0.5, max: 1.6, step: 0.05 },
+    { key: "lanes", label: "Number of lanes", type: "slider", group: "Motion", min: 2, max: 5, step: 1 },
+    { key: "showRings", label: "Tunnel ring", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -32,8 +34,10 @@ export const collagePhotoTunnel: TemplateDef = defineTemplate({
     gap: 16,
     tempo: 0.85,
     lanes: 4,
-    title: "Masuk ke dalam",
+    title: "Go inside",
+    tagline: "",
     showRings: true,
+    border: false,
     kenBurns: false,
     spring: "lembut",
   }),
@@ -49,14 +53,16 @@ export const collagePhotoTunnel: TemplateDef = defineTemplate({
     const tempo = clamp(num(params, "tempo", 0.85), 0.35, 2);
     const lanes = clamp(Math.round(num(params, "lanes", 4)), 2, 5);
     const title = str(params, "title", "").trim();
+    const tagline = str(params, "tagline", "").trim();
     const showRings = bool(params, "showRings", true);
+    const showBorder = bool(params, "border", false);
     const radius = Math.max(0, num(params, "radius", 26)) * u;
     const fs = num(params, "fontSize", 100) / 100;
 
     const margin = Math.min(safe.w, safe.h) * 0.045;
     const area = { x: safe.x + margin, y: safe.y + margin, w: safe.w - margin * 2, h: safe.h - margin * 2 };
     const titleSize = Math.min(64 * u * fs, area.h * 0.1, area.w * 0.085);
-    const titleBand = title ? titleSize * 1.45 : 0;
+    const titleBand = title || tagline ? titleSize * (title && tagline ? 2.02 : title ? 1.45 : 1.15) : 0;
     const stage = { x: area.x, y: area.y + titleBand, w: area.w, h: area.h - titleBand };
     const cx = stage.x + stage.w / 2;
     const cy = stage.y + stage.h / 2;
@@ -150,6 +156,13 @@ export const collagePhotoTunnel: TemplateDef = defineTemplate({
       ctx.strokeStyle = withAlpha("#ffffff", 0.4);
       ctx.lineWidth = Math.max(1, 1.6 * u * Math.min(1.5, sc));
       ctx.stroke();
+      if (showBorder) {
+        const inset = Math.max(2, Math.min(w, h) * 0.04);
+        roundRectPath(ctx, -w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, Math.max(0, Math.min(radius * Math.min(1.4, sc), h / 2) - inset * 0.5));
+        ctx.strokeStyle = "rgba(255,255,255,0.92)";
+        ctx.lineWidth = Math.max(1.5, 4 * u * Math.min(1.5, sc));
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -160,6 +173,15 @@ export const collagePhotoTunnel: TemplateDef = defineTemplate({
         size: titleSize,
         weight: 750,
         color: theme.text,
+        baseline: "middle",
+        maxWidth: Math.max(40, area.w - 30 * u),
+      });
+    }
+    if (tagline) {
+      drawText(ctx, tagline, area.x + 20 * u + titleSize * 0.08, area.y + (title ? titleSize * 1.42 : titleSize * 0.6), {
+        size: Math.max(12, titleSize * 0.36),
+        weight: 550,
+        color: withAlpha(theme.text, 0.62),
         baseline: "middle",
         maxWidth: Math.max(40, area.w - 30 * u),
       });

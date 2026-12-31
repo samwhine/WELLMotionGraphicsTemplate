@@ -39,7 +39,11 @@ export function drawBackground(
   const bg = str(params, "bg", "preset");
   if (bg === "transparent") return;
   ctx.save();
-  if (bg === "solid") {
+  if (bg === "green") {
+    // Chroma-key green screen, ready for keying in a video editor.
+    ctx.fillStyle = "#00b140";
+    ctx.fillRect(0, 0, W, H);
+  } else if (bg === "solid") {
     ctx.fillStyle = str(params, "bg1", "#0b0d12");
     ctx.fillRect(0, 0, W, H);
   } else if (bg === "gradient") {
@@ -641,6 +645,6 @@ export function renderFrameToCanvas(
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D tidak tersedia di browser ini.");
+  if (!ctx) throw new Error("Canvas 2D is not available in this browser.");
   renderFrame(ctx, template, params, t, W, H, assets, opts);
 }

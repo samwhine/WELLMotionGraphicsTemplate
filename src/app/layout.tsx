@@ -23,9 +23,9 @@ import "@fontsource/noto-color-emoji/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WELL Motion — Motion Graphics Template",
+  title: "WELL Motion - Motion Graphics Template",
   description:
-    "92 template motion graphics siap pakai: chat, notifikasi, kolase foto, chart, mockup, judul, tutorial, background loop, dan sosmed. Edit, export MP4/WebM alpha/PNG sequence, atau lanjutkan di Studio timeline. Semua diproses di browser.",
+    "102 ready-to-use motion graphics templates: chat, notifications, photo collages, charts, mockups, titles, tutorials, loop backgrounds, and social media. Edit, export MP4/WebM alpha/PNG sequence, or continue in the Studio timeline. All processed in the browser.",
   applicationName: "WELL Motion",
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png", sizes: "512x512" }],

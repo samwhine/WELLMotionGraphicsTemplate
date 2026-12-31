@@ -26,54 +26,58 @@ const AUTO_TIMES = ["09.41", "09.41", "09.42", "09.42", "09.43", "09.43", "09.44
 export const waChat: TemplateDef = defineTemplate({
   id: "wa-chat",
   omitFields: ["color"],
-  name: "Chat WhatsApp",
+  name: "WhatsApp chat",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Percakapan WhatsApp dengan gelembung hijau dan abu-abu, centang biru, indikator mengetik, dan kolom ketik.",
+  categoryLabel: "Social",
+  description: "WhatsApp conversation with green and gray bubbles, blue ticks, typing indicators and typing fields.",
   schema: [
-    { key: "avatar", label: "Foto avatar", type: "image", group: "Konten" },
-    { key: "name", label: "Nama kontak", type: "text", group: "Konten" },
-    { key: "statusLabel", label: "Status online", type: "text", group: "Konten", placeholder: "online" },
+    { key: "avatar", label: "Avatar photo", type: "image", group: "Content" },
+    { key: "name", label: "Contact name", type: "text", group: "Content" },
+    { key: "statusLabel", label: "Online status", type: "text", group: "Content", placeholder: "online" },
     {
       key: "messages",
-      label: "Pesan",
+      label: "Messages",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 8,
       itemLabelKey: "text",
       itemFields: [
         {
           key: "side",
-          label: "Pengirim",
+          label: "Sender",
           type: "select",
           options: [
-            { value: "them", label: "Kontak" },
-            { value: "me", label: "Saya" },
+            { value: "them", label: "Contact" },
+            { value: "me", label: "I am" },
           ],
         },
-        { key: "text", label: "Isi pesan", type: "textarea" },
-        { key: "time", label: "Jam (opsional)", type: "text", placeholder: "otomatis" },
+        { key: "text", label: "Message content", type: "textarea" },
+        { key: "time", label: "Clock (optional)", type: "text", placeholder: "automatically" },
       ],
-      defaultItem: { side: "them", text: "Halo!", time: "" },
+      defaultItem: { side: "them", text: "Hello!", time: "" },
     },
-    { key: "inputPlaceholder", label: "Teks kolom pesan", type: "text", group: "Konten" },
-    { key: "readReceipts", label: "Centang biru saat dibaca", type: "boolean", group: "Gerak" },
+    { key: "inputPlaceholder", label: "Message column text", type: "text", group: "Content" },
+    { key: "readReceipts", label: "Blue tick when read", type: "boolean", group: "Motion" },
+    { key: "showDoodle", label: "Show the chat wallpaper doodles", type: "boolean", group: "Style" },
+    { key: "showInput", label: "Show the message field", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#25D366",
     avatar: "",
-    name: "Tim Kreatif",
+    name: "Creative Team",
     statusLabel: "online",
     messages: [
-      { side: "them", text: "Halo! Moodboard untuk proyek baru udah siap belum?", time: "09.41" },
-      { side: "me", text: "Udah dong, versi gelapnya baru aja aku rapiin.", time: "09.42" },
-      { side: "them", text: "Mantap, nanti sore kita review bareng ya.", time: "09.42" },
-      { side: "me", text: "Siap, aku share link-nya sekarang.", time: "09.43" },
+      { side: "them", text: "Hello! Is the moodboard for the new project ready yet?", time: "09.41" },
+      { side: "me", text: "That's it, I've just finished the dark version.", time: "09.42" },
+      { side: "them", text: "Great, we'll review it together this afternoon.", time: "09.42" },
+      { side: "me", text: "Ready, I'll share the link now.", time: "09.43" },
     ],
-    inputPlaceholder: "Ketik pesan",
+    inputPlaceholder: "Type a message",
     readReceipts: true,
+    showDoodle: true,
+    showInput: true,
     duration: 6,
     enter: "slide-up",
     enterDur: 0.55,
@@ -91,8 +95,10 @@ export const waChat: TemplateDef = defineTemplate({
 
     const name = str(c.params, "name", "Tim Kreatif");
     const statusLabel = str(c.params, "statusLabel", "online");
-    const placeholder = str(c.params, "inputPlaceholder", "Ketik pesan");
+    const placeholder = str(c.params, "inputPlaceholder", "Type a message");
     const readReceipts = bool(c.params, "readReceipts", true);
+    const showDoodle = bool(c.params, "showDoodle", true);
+    const showInput = bool(c.params, "showInput", true);
     const messages: WaMsg[] = recordList(c.params, "messages")
       .map((r): WaMsg => ({
         side: str(r, "side", "them") === "me" ? "me" : "them",
@@ -121,32 +127,34 @@ export const waChat: TemplateDef = defineTemplate({
     clipCard(sc, 44);
     ctx.fillStyle = chatBg;
     ctx.fillRect(0, headerH, W, H - headerH);
-    ctx.save();
-    ctx.globalAlpha *= sc.light ? 0.05 : 0.045;
-    ctx.strokeStyle = "#ffffff";
-    ctx.fillStyle = "#ffffff";
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 46; i++) {
-      const gx = 30 + ((i * 263) % 940);
-      const gy = headerH + 36 + ((i * 431) % Math.floor(H - headerH - inputH - 40));
-      const kind = i % 4;
-      if (kind === 0) {
-        ctx.beginPath();
-        ctx.arc(gx, gy, 14, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (kind === 1) {
-        roundRectPath(ctx, gx - 16, gy - 11, 32, 22, 7);
-        ctx.stroke();
-      } else if (kind === 2) {
-        ctx.beginPath();
-        ctx.moveTo(gx - 14, gy + 8);
-        ctx.quadraticCurveTo(gx, gy - 18, gx + 14, gy + 8);
-        ctx.stroke();
-      } else {
-        fillCircle(ctx, gx, gy, 5, "#ffffff");
+    if (showDoodle) {
+      ctx.save();
+      ctx.globalAlpha *= sc.light ? 0.05 : 0.045;
+      ctx.strokeStyle = "#ffffff";
+      ctx.fillStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 46; i++) {
+        const gx = 30 + ((i * 263) % 940);
+        const gy = headerH + 36 + ((i * 431) % Math.floor(H - headerH - inputH - 40));
+        const kind = i % 4;
+        if (kind === 0) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 14, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (kind === 1) {
+          roundRectPath(ctx, gx - 16, gy - 11, 32, 22, 7);
+          ctx.stroke();
+        } else if (kind === 2) {
+          ctx.beginPath();
+          ctx.moveTo(gx - 14, gy + 8);
+          ctx.quadraticCurveTo(gx, gy - 18, gx + 14, gy + 8);
+          ctx.stroke();
+        } else {
+          fillCircle(ctx, gx, gy, 5, "#ffffff");
+        }
       }
+      ctx.restore();
     }
-    ctx.restore();
     ctx.restore();
 
     // Header bar.
@@ -177,12 +185,12 @@ export const waChat: TemplateDef = defineTemplate({
       if (t >= prev + 0.12 && t < arrivals[i]) typingNow = true;
     }
     if (typingNow) {
-      drawText(ctx, "sedang mengetik", 196, 110, { size: 21 * S, weight: 500, color: headerMuted, baseline: "middle", maxWidth: 420 });
+      drawText(ctx, "is typing", 196, 110, { size: 21 * S, weight: 500, color: headerMuted, baseline: "middle", maxWidth: 420 });
       for (let k = 0; k < 3; k++) {
         const lift = 0.5 + 0.5 * Math.sin(t * 9 - k * 0.9);
         ctx.save();
         ctx.globalAlpha *= 0.4 + 0.6 * lift;
-        fillCircle(ctx, 196 + measureWidth(ctx, "sedang mengetik  ", 21 * S, 500) + k * 13, 110 - lift * 3, 4, headerMuted);
+        fillCircle(ctx, 196 + measureWidth(ctx, "is typing", 21 * S, 500) + k * 13, 110 - lift * 3, 4, headerMuted);
         ctx.restore();
       }
     } else {
@@ -298,24 +306,26 @@ export const waChat: TemplateDef = defineTemplate({
     }
 
     // Input bar.
-    ctx.save();
-    roundRectPath(ctx, 0, inputTop, W, H - inputTop, 0);
-    ctx.clip();
-    ctx.fillStyle = headerBg;
-    ctx.fillRect(0, inputTop, W, inputH);
-    const barIn = reveal(t, at(0.08), 0.42);
-    ctx.globalAlpha *= barIn;
-    const fieldY = inputTop + 22;
-    const fieldH = 84;
-    const fieldX = 104;
-    const fieldW = W - fieldX - 54;
-    fillRR(ctx, fieldX, fieldY, fieldW, fieldH, 44, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "#2c2c2e");
-    drawGlyph(ctx, "smile", 62, fieldY + fieldH / 2, 42, "rgba(255,255,255,0.62)", 3.6);
-    drawText(ctx, placeholder, fieldX + 32, fieldY + fieldH / 2 + 1, { size: 26 * S, weight: 450, color: sc.light ? "#8e8e93" : "rgba(235,235,245,0.6)", baseline: "middle", maxWidth: fieldW - 130 });
-    fillCircle(ctx, fieldX + fieldW - 38, fieldY + fieldH / 2, 30, accent);
-    drawGlyph(ctx, "send", fieldX + fieldW - 38, fieldY + fieldH / 2, 28, "#ffffff", 3.2);
-    fillRR(ctx, W / 2 - 120, H - 30, 240, 8, 4, "rgba(255,255,255,0.3)");
-    ctx.restore();
+    if (showInput) {
+      ctx.save();
+      roundRectPath(ctx, 0, inputTop, W, H - inputTop, 0);
+      ctx.clip();
+      ctx.fillStyle = headerBg;
+      ctx.fillRect(0, inputTop, W, inputH);
+      const barIn = reveal(t, at(0.08), 0.42);
+      ctx.globalAlpha *= barIn;
+      const fieldY = inputTop + 22;
+      const fieldH = 84;
+      const fieldX = 104;
+      const fieldW = W - fieldX - 54;
+      fillRR(ctx, fieldX, fieldY, fieldW, fieldH, 44, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "#2c2c2e");
+      drawGlyph(ctx, "smile", 62, fieldY + fieldH / 2, 42, "rgba(255,255,255,0.62)", 3.6);
+      drawText(ctx, placeholder, fieldX + 32, fieldY + fieldH / 2 + 1, { size: 26 * S, weight: 450, color: sc.light ? "#8e8e93" : "rgba(235,235,245,0.6)", baseline: "middle", maxWidth: fieldW - 130 });
+      fillCircle(ctx, fieldX + fieldW - 38, fieldY + fieldH / 2, 30, accent);
+      drawGlyph(ctx, "send", fieldX + fieldW - 38, fieldY + fieldH / 2, 28, "#ffffff", 3.2);
+      fillRR(ctx, W / 2 - 120, H - 30, 240, 8, 4, "rgba(255,255,255,0.3)");
+      ctx.restore();
+    }
 
     void ease;
     void linearGradient;

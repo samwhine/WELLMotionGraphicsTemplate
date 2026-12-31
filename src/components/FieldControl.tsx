@@ -141,7 +141,7 @@ function ColorField({
         className="swatch"
         value={resolved}
         disabled={disabled}
-        aria-label="Pilih warna"
+        aria-label="Choose a color"
         data-testid={`${testId}-picker`}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -172,7 +172,7 @@ function ColorField({
           className="btn btn-ghost btn-sm"
           onClick={() => onChange("")}
           disabled={disabled}
-          title={clearLabel ?? "Pakai warna tema"}
+          title={clearLabel ?? "Use theme colors"}
           data-testid={`${testId}-clear`}
         >
           Auto
@@ -323,7 +323,7 @@ function ImageField({
           data-testid={`${testId}-upload`}
         >
           <Upload className="h-3.5 w-3.5" />
-          {busy ? "Memuat…" : src ? "Ganti gambar" : "Unggah gambar"}
+          {busy ? "Loading?" : src ? "Change image" : "Upload image"}
         </button>
         {src ? (
           <button
@@ -334,11 +334,11 @@ function ImageField({
             data-testid={`${testId}-clear`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            {def ? "Pakai default" : "Hapus"}
+            {def ? "Use default" : "Remove"}
           </button>
         ) : null}
         <span className="min-w-0 flex-1 truncate text-[11px] text-label-2" data-testid={`${testId}-value`}>
-          {src ? (src.startsWith("sample:") ? `Sampel #${src.slice(7)}` : "Gambar unggahan (memori)") : "Belum ada gambar"}
+          {src ? (src.startsWith("sample:") ? `Sampel #${src.slice(7)}` : "Upload image (memory)") : "No pictures yet"}
         </span>
       </div>
       {error ? (
@@ -404,7 +404,7 @@ function PhotosField({
     try {
       for (const file of files) {
         if (replaceAt == null && next.length >= maxPhotos) {
-          fail(`Batas maksimal ${maxPhotos} foto untuk template ini. Foto "${file.name}" ditolak.`);
+          fail(`This template allows up to ${maxPhotos} photos. "${file.name}" was rejected.`);
           break;
         }
         try {
@@ -432,7 +432,7 @@ function PhotosField({
 
   const addSample = () => {
     if (photos.length >= maxPhotos) {
-      fail(`Batas maksimal ${maxPhotos} foto untuk template ini. Hapus salah satu foto dulu.`);
+      fail(`This template allows up to ${maxPhotos} photos. Remove one first.`);
       return;
     }
     onChange([...photos, { src: nextSample(photos), zoom: 1, panX: 0, panY: 0 }]);
@@ -440,7 +440,7 @@ function PhotosField({
 
   const remove = (index: number) => {
     if (photos.length <= minPhotos) {
-      fail(`Minimal ${minPhotos} foto untuk template ini.`);
+      fail(`This template needs at least ${minPhotos} photos.`);
       return;
     }
     onChange(photos.filter((_, i) => i !== index));
@@ -490,7 +490,7 @@ function PhotosField({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-label">Foto {i + 1}</span>
+                    <span className="text-xs font-semibold text-label">Photo {i + 1}</span>
                     <span className="truncate text-[10px] text-label-2">
                       {photo.src.startsWith("sample:") ? `Sampel #${photo.src.slice(7)}` : "Unggahan"}
                     </span>
@@ -507,7 +507,7 @@ function PhotosField({
                       data-testid={`photo-upload-${i}`}
                     >
                       <Upload className="h-3 w-3" />
-                      Ganti
+                      Replace
                     </button>
                     <button
                       type="button"
@@ -522,7 +522,7 @@ function PhotosField({
                     <button
                       type="button"
                       className="chip px-1.5"
-                      aria-label={`Naikkan foto ${i + 1}`}
+                      aria-label={`Move photo ${i + 1} up`}
                       disabled={disabled || i === 0}
                       onClick={() => move(i, -1)}
                       data-testid={`photo-up-${i}`}
@@ -532,7 +532,7 @@ function PhotosField({
                     <button
                       type="button"
                       className="chip px-1.5"
-                      aria-label={`Turunkan foto ${i + 1}`}
+                      aria-label={`Move photo ${i + 1} down`}
                       disabled={disabled || i === photos.length - 1}
                       onClick={() => move(i, 1)}
                       data-testid={`photo-down-${i}`}
@@ -542,9 +542,9 @@ function PhotosField({
                     <button
                       type="button"
                       className="chip px-1.5 text-red hover:border-red hover:text-red"
-                      aria-label={`Hapus foto ${i + 1}`}
+                      aria-label={`Remove photo ${i + 1}`}
                       disabled={disabled || atMin}
-                      title={atMin ? `Minimal ${minPhotos} foto` : "Hapus foto"}
+                      title={atMin ? `At least ${minPhotos} photos` : "Delete photo"}
                       onClick={() => remove(i)}
                       data-testid={`photo-remove-${i}`}
                     >
@@ -568,7 +568,7 @@ function PhotosField({
                       step={0.05}
                       value={photo.zoom ?? 1}
                       disabled={disabled}
-                      aria-label={`Zoom foto ${i + 1}`}
+                      aria-label={`Zoom photo ${i + 1}`}
                       data-testid={`photo-zoom-${i}`}
                       onChange={(e) => updatePhoto(i, { zoom: Number(e.target.value) })}
                     />
@@ -576,7 +576,7 @@ function PhotosField({
                   <div className="grid grid-cols-2 gap-2">
                     <label className="block">
                       <span className="mb-1 flex justify-between text-[11px] font-medium text-label-2">
-                        <span>Geser X</span>
+                        <span>Slide</span>
                         <span className="font-mono text-label">{(photo.panX ?? 0).toFixed(2)}</span>
                       </span>
                       <input
@@ -587,14 +587,14 @@ function PhotosField({
                         step={0.05}
                         value={photo.panX ?? 0}
                         disabled={disabled}
-                        aria-label={`Geser X foto ${i + 1}`}
+                        aria-label={`Pan X photo ${i + 1}`}
                         data-testid={`photo-panx-${i}`}
                         onChange={(e) => updatePhoto(i, { panX: Number(e.target.value) })}
                       />
                     </label>
                     <label className="block">
                       <span className="mb-1 flex justify-between text-[11px] font-medium text-label-2">
-                        <span>Geser Y</span>
+                        <span>Slide Y</span>
                         <span className="font-mono text-label">{(photo.panY ?? 0).toFixed(2)}</span>
                       </span>
                       <input
@@ -605,7 +605,7 @@ function PhotosField({
                         step={0.05}
                         value={photo.panY ?? 0}
                         disabled={disabled}
-                        aria-label={`Geser Y foto ${i + 1}`}
+                        aria-label={`Pan Y photo ${i + 1}`}
                         data-testid={`photo-pany-${i}`}
                         onChange={(e) => updatePhoto(i, { panY: Number(e.target.value) })}
                       />
@@ -648,7 +648,7 @@ function PhotosField({
           data-testid={`${testId}-upload`}
         >
           <ImagePlus className="h-3.5 w-3.5" />
-          {busy ? "Memuat…" : "Unggah foto"}
+          {busy ? "Loading?" : "Upload photos"}
         </button>
         <button
           type="button"
@@ -658,7 +658,7 @@ function PhotosField({
           data-testid={`${testId}-add`}
         >
           <Plus className="h-3.5 w-3.5" />
-          Tambah sampel
+          Add samples
         </button>
         <span className="ml-auto font-mono text-[11px] text-label-2" data-testid={`${testId}-count`}>
           {photos.length}/{maxPhotos}
@@ -667,11 +667,11 @@ function PhotosField({
       <div className="text-[11px] leading-relaxed text-label-2">
         {atMax ? (
           <span className="font-medium text-orange-text" data-testid="photo-limit" role="status">
-            Batas maksimal {maxPhotos} foto tercapai. Hapus foto untuk menambah yang lain.
+            Maximum of {maxPhotos} photos reached. Remove a photo to add another.
           </span>
         ) : (
           <span>
-            Seret &amp; lepas file gambar ke sini atau tekan Unggah. Minimal {minPhotos}, maksimal {maxPhotos} foto.
+            Drag &amp; drop image files here or press Upload. Min {minPhotos}, max {maxPhotos} photos.
           </span>
         )}
       </div>
@@ -734,14 +734,14 @@ function ListField({
   };
   const add = () => {
     if (atMax) {
-      onError?.(`Maksimal ${maxItems} item untuk "${field.label}".`);
+      onError?.(`Maximum ${maxItems} items for "${field.label}".`);
       return;
     }
     onChange([...items, makeItem()]);
   };
   const remove = (i: number) => {
     if (atMin) {
-      onError?.(`Minimal ${minItems} item untuk "${field.label}".`);
+      onError?.(`Minimum ${minItems} items for "${field.label}".`);
       return;
     }
     onChange(items.filter((_, idx) => idx !== i));
@@ -794,9 +794,9 @@ function ListField({
                 <button
                   type="button"
                   className="chip px-1.5 text-red hover:border-red hover:text-red"
-                  aria-label={`Hapus item ${i + 1}`}
+                  aria-label={`Remove item ${i + 1}`}
                   disabled={disabled || atMin}
-                  title={atMin ? `Minimal ${minItems} item` : "Hapus item"}
+                  title={atMin ? `At least ${minItems} items` : "Delete items"}
                   onClick={() => remove(i)}
                   data-testid={`${testId}-remove-${i}`}
                 >
@@ -829,11 +829,11 @@ function ListField({
         data-testid={`${testId}-add`}
       >
         <Plus className="h-3.5 w-3.5" />
-        Tambah {field.label.toLowerCase()}
+        Add {field.label.toLowerCase()}
       </button>
       {atMax ? (
         <div className="text-[11px] text-orange-text" data-testid={`${testId}-limit`}>
-          Batas maksimal {maxItems} item tercapai.
+          Maximum of {maxItems} items reached.
         </div>
       ) : null}
     </div>
@@ -892,7 +892,7 @@ export function FieldControl({
           <div className="field-label">
             <span>{label}</span>
             <span className="font-mono text-[10px] font-normal text-label-3">
-              {field.minPhotos ?? 0}–{field.maxPhotos ?? 20} foto
+              {field.minPhotos ?? 0}–{field.maxPhotos ?? 20} photos
             </span>
           </div>
         )}
@@ -962,7 +962,7 @@ export function FieldControl({
           testId={testId}
           fallback={field.key === "accent" ? "#0a84ff" : "#0b0d12"}
           allowClear={field.key === "color"}
-          clearLabel="Pakai warna teks tema"
+          clearLabel="Use theme text color"
           disabled={disabled}
         />
         {help}

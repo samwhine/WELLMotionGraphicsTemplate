@@ -16,19 +16,23 @@ export const kineticTypography: TemplateDef = defineTemplate({
   id: "kinetic-typography",
   name: "Kinetic typography",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Kata muncul satu per satu dengan spring, kata penekanan berwarna aksen dan bergaris bawah.",
+  categoryLabel: "Title",
+  description: "Words appear one by one with spring, emphasis words are accent colored and underlined.",
   schema: [
-    { key: "text", label: "Teks", type: "textarea", group: "Konten", placeholder: "Bikin gerak, bukan sekadar tampil" },
-    { key: "emphasis", label: "Kata penekanan (nomor, 0 = tidak ada)", type: "number", group: "Konten", min: 0, max: 12, step: 1 },
-    { key: "subtext", label: "Subteks", type: "text", group: "Konten" },
-    { key: "uppercase", label: "Huruf kapital semua", type: "boolean", group: "Gaya" },
+    { key: "text", label: "Text", type: "textarea", group: "Content", placeholder: "Make movement, not just appear" },
+    { key: "emphasis", label: "Emphasis word (number, 0 = none)", type: "number", group: "Content", min: 0, max: 12, step: 1 },
+    { key: "subtext", label: "Subtext", type: "text", group: "Content" },
+    { key: "uppercase", label: "All capital letters", type: "boolean", group: "Style" },
+    { key: "underline", label: "Underline the emphasized word", type: "boolean", group: "Style" },
+    { key: "stagger", label: "Delay between words", type: "slider", group: "Motion", min: 0.02, max: 0.2, step: 0.01 },
   ],
   defaults: {
-    text: "Bikin gerak, bukan sekadar tampil",
+    text: "Make movement, not just appear",
     emphasis: 2,
-    subtext: "Motion graphics untuk semua layar",
+    subtext: "Motion graphics for all screens",
     uppercase: true,
+    underline: true,
+    stagger: 0.07,
     duration: 4.5,
     enter: "fade",
     exit: "fade",
@@ -54,6 +58,8 @@ export const kineticTypography: TemplateDef = defineTemplate({
     const accent = theme.accent;
     const primary = textColor(params, theme);
     const muted = theme.muted;
+    const underline = bool(params, "underline", true);
+    const stagger = Math.min(0.2, Math.max(0.02, num(params, "stagger", 0.07)));
 
     const maxW = safe.w * 0.86;
     const subSize = Math.max(18 * u, Math.min(safe.w * 0.026, 34 * u)) * fs;
@@ -62,7 +68,7 @@ export const kineticTypography: TemplateDef = defineTemplate({
     // Choose the largest size (up to a cap) that fits within 4 lines and the safe width.
     let size = Math.min(safe.h * 0.19, safe.w * 0.105) * fs;
     const enterDur = 0.62;
-    const gapPerWord = 0.07 * Math.min(1, Math.max(0.35, (timing.avail - enterDur) / (words.length * 0.07 + 0.5)));
+    const gapPerWord = stagger * Math.min(1, Math.max(0.35, (timing.avail - enterDur) / (words.length * stagger + 0.5)));
     const solve = (s: number) => {
       const space = s * 0.28;
       const lines: { tokens: { w: number; idx: number }[]; width: number }[] = [];
@@ -139,7 +145,7 @@ export const kineticTypography: TemplateDef = defineTemplate({
           }
           ctx.restore();
         }
-        if (tok.idx === emphasis) {
+        if (tok.idx === emphasis && underline) {
           // Underline grows after the emphasised word lands.
           const up = ease("expo-out", clamp01((local - at - 0.22) / 0.4));
           if (up > 0.001) {

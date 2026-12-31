@@ -8,7 +8,7 @@ import {
   withAlpha,
   type GlyphName,
 } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -18,16 +18,16 @@ import { tsRoundClip } from "../../_shared/textsocial-ui";
 const GLYPHS: GlyphName[] = ["user", "star", "mic", "camera", "play", "heart", "check", "bell", "send", "video"];
 
 const GLYPH_OPTIONS = [
-  { value: "user", label: "Pengguna" },
-  { value: "star", label: "Bintang" },
-  { value: "mic", label: "Mikrofon" },
-  { value: "camera", label: "Kamera" },
+  { value: "user", label: "User" },
+  { value: "star", label: "Star" },
+  { value: "mic", label: "Microphone" },
+  { value: "camera", label: "Camera" },
   { value: "play", label: "Play" },
-  { value: "heart", label: "Hati" },
-  { value: "check", label: "Centang" },
-  { value: "bell", label: "Lonceng" },
-  { value: "send", label: "Kirim" },
-  { value: "video", label: "Video" },
+  { value: "heart", label: "Heart" },
+  { value: "check", label: "Tick" },
+  { value: "bell", label: "Bell" },
+  { value: "send", label: "Send" },
+  { value: "video", label: "Videos" },
 ];
 
 function readGlyph(value: unknown): GlyphName {
@@ -37,25 +37,39 @@ function readGlyph(value: unknown): GlyphName {
 
 export const lowerThird: TemplateDef = defineTemplate({
   id: "lower-third",
-  name: "Lower third",
+  name: "Lower thirds",
   category: "text-social",
-  categoryLabel: "Teks & sosmed",
-  description: "Lower third bersih dengan garis aksen yang tumbuh lalu nama dan subjudul muncul dengan wipe.",
+  categoryLabel: "Text & social",
+  description: "The lower third is clean with accent lines growing and then the name and subtitle appear with a wipe.",
   schema: [
-    { key: "name", label: "Nama", type: "text", group: "Konten", placeholder: "Nama" },
-    { key: "subtitle", label: "Subjudul", type: "text", group: "Konten", placeholder: "Jabatan atau keterangan" },
-    { key: "glyph", label: "Ikon", type: "select", group: "Konten", options: GLYPH_OPTIONS },
-    { key: "position", label: "Posisi", type: "select", group: "Transform", options: [
-      { value: "left", label: "Kiri bawah" },
-      { value: "center", label: "Tengah bawah" },
-      { value: "right", label: "Kanan bawah" },
+    { key: "name", label: "Name", type: "text", group: "Content", placeholder: "Name" },
+    { key: "subtitle", label: "Subtitle", type: "text", group: "Content", placeholder: "Position or description" },
+    { key: "glyph", label: "Icon", type: "select", group: "Content", options: GLYPH_OPTIONS },
+    { key: "position", label: "Position", type: "select", group: "Transform", options: [
+      { value: "left", label: "Bottom left" },
+      { value: "center", label: "Bottom middle" },
+      { value: "right", label: "Bottom right" },
     ] },
+    {
+      key: "barStyle",
+      label: "Accent bar style",
+      type: "select",
+      group: "Style",
+      options: [
+        { value: "line", label: "Single line" },
+        { value: "double", label: "Double line" },
+        { value: "none", label: "No bar" },
+      ],
+    },
+    { key: "showIcon", label: "Show icon badge", type: "boolean", group: "Style" },
   ],
   defaults: {
     name: "Raka Pratama",
-    subtitle: "Kreator Konten · Jakarta",
+    subtitle: "Content Creator · Jakarta",
     glyph: "star",
     position: "left",
+    barStyle: "line",
+    showIcon: true,
     duration: 4,
     enter: "fade",
     exit: "fade",
@@ -80,22 +94,26 @@ export const lowerThird: TemplateDef = defineTemplate({
     const subtitle = str(c.params, "subtitle", "");
     const glyph = readGlyph(c.params.glyph);
     const position = str(c.params, "position", "left");
+    const barStyleRaw = str(c.params, "barStyle", "line");
+    const barStyle = barStyleRaw === "double" || barStyleRaw === "none" ? barStyleRaw : "line";
+    const showIcon = bool(c.params, "showIcon", true);
 
     const barW = 9 * u;
     const barGap = 16 * u;
+    const barSpan = barStyle === "none" ? 0 : barW + barGap;
     const blockH = 152 * u;
     const sideMargin = Math.max(safe.w * 0.06, safe.x + 16 * u);
-    const maxPanelW = Math.min(safe.w - sideMargin * 2 - barW - barGap, 760 * u);
+    const maxPanelW = Math.min(safe.w - sideMargin * 2 - barSpan, 760 * u);
     const panelW = Math.max(260 * u, maxPanelW);
 
     let x: number;
-    if (position === "center") x = safe.x + (safe.w - (panelW + barW + barGap)) / 2;
-    else if (position === "right") x = safe.x + safe.w - sideMargin - (panelW + barW + barGap);
+    if (position === "center") x = safe.x + (safe.w - (panelW + barSpan)) / 2;
+    else if (position === "right") x = safe.x + safe.w - sideMargin - (panelW + barSpan);
     else x = safe.x + sideMargin;
 
     const bottom = safe.y + safe.h * 0.88;
     const top = bottom - blockH;
-    const panelX = x + barW + barGap;
+    const panelX = x + barSpan;
     const panelY = top;
 
     const pBar = ease("expo-out", segment(local, 0.06 * k, 0.5 * k));
@@ -106,7 +124,7 @@ export const lowerThird: TemplateDef = defineTemplate({
     const showSubtitle = subtitle.trim().length > 0;
 
     // Accent bar grows from the top first.
-    if (pBar > 0) {
+    if (barStyle !== "none" && pBar > 0) {
       const h = Math.max(barW, blockH * pBar);
       ctx.save();
       ctx.shadowColor = withAlpha(accent, 0.35);
@@ -114,6 +132,17 @@ export const lowerThird: TemplateDef = defineTemplate({
       ctx.shadowOffsetY = 4 * u;
       fillRR(ctx, x, top, barW, h, barW / 2, accent);
       ctx.restore();
+      if (barStyle === "double") {
+        const pBar2 = ease("expo-out", segment(local, 0.16 * k, 0.74 * k));
+        if (pBar2 > 0) {
+          const w2 = 3.5 * u;
+          const h2 = Math.max(w2, blockH * 0.58 * pBar2);
+          ctx.save();
+          ctx.globalAlpha *= 0.5;
+          fillRR(ctx, x - w2 - 5 * u, bottom - h2, w2, h2, w2 / 2, accent);
+          ctx.restore();
+        }
+      }
     }
 
     // Panel slides in gently from the bar.
@@ -129,10 +158,10 @@ export const lowerThird: TemplateDef = defineTemplate({
       });
 
       const padX = 26 * u;
-      const iconR = 30 * u;
+      const iconR = showIcon ? 30 * u : 0;
       const iconCx = panelX + padX + iconR;
       const centerY = panelY + blockH / 2;
-      if (pIcon > 0) {
+      if (showIcon && pIcon > 0) {
         ctx.save();
         ctx.globalAlpha *= clamp01(pIcon * 2);
         ctx.translate(iconCx, centerY);
@@ -143,7 +172,7 @@ export const lowerThird: TemplateDef = defineTemplate({
         ctx.restore();
       }
 
-      const textX = iconCx + iconR + 22 * u;
+      const textX = showIcon ? iconCx + iconR + 22 * u : panelX + padX;
       const textW = Math.max(60 * u, panelX + panelW - padX - textX);
       const nameSize = 44 * u * fs;
       const subSize = 23 * u * fs;

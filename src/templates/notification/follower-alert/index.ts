@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawText, fillCircle, fillRR, measureWidth } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -14,27 +14,29 @@ import { socialAvatar } from "../../_shared/social-kit";
 
 export const followerAlert: TemplateDef = defineTemplate({
   id: "follower-alert",
-  name: "Pengikut baru",
+  name: "New followers",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Notifikasi pengikut baru: kartu turun dari atas dengan avatar berdering, lencana plus yang memantul, dan tombol Ikuti balik.",
+  categoryLabel: "Notification",
+  description: "New follower notification: a card drops from the top with a ringing avatar, a bouncing plus badge, and a Follow back button.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "appName", label: "Nama app / header", type: "text", group: "Konten" },
-    { key: "name", label: "Nama pengikut", type: "text", group: "Konten" },
-    { key: "handle", label: "Username", type: "text", group: "Konten", placeholder: "@username" },
-    { key: "action", label: "Tombol aksi", type: "text", group: "Konten", placeholder: "Ikuti balik" },
-    { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "Sekarang" },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "appName", label: "App name / header", type: "text", group: "Content" },
+    { key: "name", label: "Follower name", type: "text", group: "Content" },
+    { key: "handle", label: "Username", type: "text", group: "Content", placeholder: "@username" },
+    { key: "action", label: "Action button", type: "text", group: "Content", placeholder: "Follow back" },
+    { key: "time", label: "Time", type: "text", group: "Content", placeholder: "Now" },
+    { key: "subtitle", label: "Subtitle", type: "text", group: "Content", placeholder: "start following you" },
+    { key: "showBadge", label: "Plus badge", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#e1306c",
     avatar: "",
-    appName: "Pengikut baru",
+    appName: "New followers",
     name: "Maya Kusuma",
     handle: "@mayakusuma",
-    action: "Ikuti balik",
-    time: "Sekarang",
+    action: "Follow back",
+    time: "Now",
     duration: 4.8,
     enter: "none",
     exit: "slide-down",
@@ -42,6 +44,8 @@ export const followerAlert: TemplateDef = defineTemplate({
     exitDur: 0.4,
     delay: 0.15,
     spring: "memantul",
+    subtitle: "start following you",
+    showBadge: true,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -57,8 +61,10 @@ export const followerAlert: TemplateDef = defineTemplate({
     const appName = str(params, "appName", "Pengikut baru");
     const name = str(params, "name", "Maya Kusuma");
     const handle = str(params, "handle", "@mayakusuma");
-    const action = str(params, "action", "Ikuti balik").trim();
-    const time = str(params, "time", "Sekarang").trim();
+    const action = str(params, "action", "Follow back").trim();
+    const time = str(params, "time", "Now").trim();
+    const subtitle = str(params, "subtitle", "start following you").trim();
+    const showBadge = bool(params, "showBadge", true);
     const img = assets.getImage(str(params, "avatar", "") || null);
 
     const cardW = Math.min(safe.w * 0.88, 860 * u);
@@ -141,7 +147,7 @@ export const followerAlert: TemplateDef = defineTemplate({
 
     // Plus badge on the avatar.
     const bp = springProgress(local, 0.42, "memantul", 0.42);
-    if (bp > 0.002) {
+    if (bp > 0.002 && showBadge) {
       const br = avatarR * 0.36;
       const bx = avatarCx + avatarR * 0.74;
       const by = avatarCy + avatarR * 0.72;
@@ -153,7 +159,7 @@ export const followerAlert: TemplateDef = defineTemplate({
       ctx.restore();
     }
 
-    // Name, "mulai mengikuti kamu", handle.
+    // Name, "start following you", handle.
     const tx = restX + pad + avatarD + gap;
     let ty = mainMid - linesH / 2;
     const textIn = ease("expo-out", clamp01((local - 0.2) / 0.4));
@@ -168,13 +174,15 @@ export const followerAlert: TemplateDef = defineTemplate({
       maxWidth: textW,
     });
     ty += nameH + 2 * u;
-    drawText(ctx, "mulai mengikuti kamu", tx, ty + subH * 0.5 - subSize * 0.05, {
-      size: subSize,
-      weight: 500,
-      color: muted,
-      baseline: "middle",
-      maxWidth: textW,
-    });
+    if (subtitle) {
+      drawText(ctx, subtitle, tx, ty + subH * 0.5 - subSize * 0.05, {
+        size: subSize,
+        weight: 500,
+        color: muted,
+        baseline: "middle",
+        maxWidth: textW,
+      });
+    }
     ty += subH;
     if (handle) {
       ty += 2 * u;

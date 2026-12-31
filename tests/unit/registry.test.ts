@@ -14,15 +14,15 @@ import {
 
 const EXPECTED_COUNTS: Record<string, number> = {
   chat: 3,
-  notification: 7,
-  "text-social": 8,
-  collage: 20,
+  notification: 15,
+  "text-social": 9,
+  collage: 25,
   chart: 6,
   mockup: 4,
   title: 10,
   tutorial: 4,
   background: 5,
-  social: 25,
+  social: 36,
 };
 
 const REQUIRED_IDS = [
@@ -38,6 +38,25 @@ const REQUIRED_IDS = [
   "toast-alert",
   "follower-alert",
   "order-ticket",
+  "ios-call-banner",
+  "ios-alert",
+  "ios-control-center",
+  "ios-music-player",
+  "ios-share-sheet",
+  "ios-widget",
+  "ios-spotlight",
+  "ios-weather",
+  "ios-notes",
+  "ios-reminders",
+  "ios-photos",
+  "ios-calculator",
+  "ios-facetime",
+  "ios-alarm",
+  "ios-wallet",
+  "ios-dynamic-island",
+  "ios-app-open",
+  "location-pill",
+  "credit-card",
   // Teks & sosmed
   "lower-third",
   "text-reveal",
@@ -45,6 +64,7 @@ const REQUIRED_IDS = [
   "counter",
   "green-counter",
   "green-counter-pop",
+  "green-counter-digits",
   "dynamic-caption",
   "ticker-tape",
   // Kolase + carousel
@@ -69,6 +89,11 @@ const REQUIRED_IDS = [
   "orbit-ring",
   "editorial-collage",
   "scrapbook",
+  "masonry",
+  "photo-strip",
+  "accordion",
+  "reel",
+  "photo-carousel",
   // Chart
   "bar-chart",
   "line-chart",
@@ -132,9 +157,9 @@ const REQUIRED_IDS = [
 ];
 
 describe("registry template", () => {
-  it("berisi 92 template unik tanpa error validasi", () => {
-    expect(TEMPLATES).toHaveLength(92);
-    expect(TEMPLATE_BY_ID.size).toBe(92);
+  it("berisi 117 template unik tanpa error validasi", () => {
+    expect(TEMPLATES).toHaveLength(117);
+    expect(TEMPLATE_BY_ID.size).toBe(117);
     expect(validateRegistry()).toEqual([]);
   });
 
@@ -142,7 +167,7 @@ describe("registry template", () => {
     const counts: Record<string, number> = {};
     for (const t of TEMPLATES) counts[t.category] = (counts[t.category] ?? 0) + 1;
     expect(counts).toEqual(EXPECTED_COUNTS);
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(92);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(117);
   });
 
   it("10 kategori tampil dengan label Indonesia", () => {
@@ -153,7 +178,7 @@ describe("registry template", () => {
 
   it("semua id template dari TEMPLATES.md tersedia", () => {
     // Background grid memakai id "background-grid" agar tidak bentrok dengan kolase "grid".
-    expect(REQUIRED_IDS).toHaveLength(92);
+    expect(REQUIRED_IDS).toHaveLength(117);
     const ids = new Set(TEMPLATES.map((t) => t.id));
     for (const id of REQUIRED_IDS) {
       expect(ids.has(id), `template ${id} ada`).toBe(true);
@@ -177,7 +202,7 @@ describe("registry template", () => {
     const baseKeys = BASE_SCHEMA.map((f) => f.key);
     const baseKeySet = new Set(baseKeys);
     // Green-screen murni: preset Light/Dark/Glass tidak mengubah tampilan, jadi field style sengaja disembunyikan.
-    const styleOmitted = ["green-counter", "green-counter-pop"];
+    const styleOmitted = ["green-counter", "green-counter-digits", "green-counter-pop"];
     const omittedSeen: string[] = [];
     for (const t of TEMPLATES) {
       const keys = new Set(t.schema.map((f) => f.key));
@@ -209,7 +234,7 @@ describe("registry template", () => {
   });
 
   it("setiap template mendukung 3 preset gaya: Light, Dark, Glass", () => {
-    const styleOmitted = new Set(["green-counter", "green-counter-pop"]);
+    const styleOmitted = new Set(["green-counter", "green-counter-pop", "green-counter-digits"]);
     for (const t of TEMPLATES) {
       const style = t.schema.find((f) => f.key === "style");
       if (styleOmitted.has(t.id)) {
@@ -320,7 +345,7 @@ describe("rute statis template", () => {
 
   it("setiap template punya path unik yang bisa dibaca kembali", () => {
     const paths = TEMPLATES.map((t) => templatePath(t.id));
-    expect(new Set(paths).size).toBe(92);
+    expect(new Set(paths).size).toBe(117);
     for (const t of TEMPLATES) {
       expect(templateIdFromPath(templatePath(t.id))).toBe(t.id);
     }

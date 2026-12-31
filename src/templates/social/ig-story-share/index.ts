@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawParagraph, drawText, fillRR, linearGradient, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   avatarImg,
@@ -21,28 +21,32 @@ import {
 export const igStoryShare: TemplateDef = defineTemplate({
   id: "ig-story-share",
   omitFields: ["color"],
-  name: "Story share Instagram",
+  name: "Instagram story shares",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Layar story Instagram dengan foto, bilah progres, header kreator, dan stiker bagikan ulang berisi mention yang muncul memantul.",
+  categoryLabel: "Social",
+  description: "The Instagram story screen with photos, progress bar, creator header, and reshare stickers contains bouncing mentions.",
   schema: [
-    { key: "avatar", label: "Foto avatar kreator (opsional)", type: "image", group: "Konten" },
-    { key: "username", label: "Username kreator", type: "text", group: "Konten" },
-    { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "2 jam lalu" },
-    { key: "note", label: "Teks stiker share", type: "textarea", group: "Konten" },
-    { key: "mention", label: "Mention", type: "text", group: "Konten", placeholder: "@kamu" },
-    { key: "reply", label: "Placeholder balasan", type: "text", group: "Konten" },
-    { key: "photos", label: "Foto story (1 foto)", type: "photos", group: "Konten", maxPhotos: 1, minPhotos: 1 },
+    { key: "avatar", label: "Creator avatar photo (optional)", type: "image", group: "Content" },
+    { key: "username", label: "Creator username", type: "text", group: "Content" },
+    { key: "time", label: "Time", type: "text", group: "Content", placeholder: "2 hours ago" },
+    { key: "note", label: "Share sticker text", type: "textarea", group: "Content" },
+    { key: "mention", label: "Mentions", type: "text", group: "Content", placeholder: "@you" },
+    { key: "reply", label: "Reply placeholder", type: "text", group: "Content" },
+    { key: "photos", label: "Photo story (1 photo)", type: "photos", group: "Content", maxPhotos: 1, minPhotos: 1 },
+    { key: "showProgress", label: "Show the story progress bar", type: "boolean", group: "Style" },
+    { key: "showReplyBar", label: "Show the reply field and heart", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#e1306c",
     avatar: "",
     username: "@andi.motion",
-    time: "2 jam lalu",
-    note: "membagikan postinganmu ke cerita",
-    mention: "@kamu",
-    reply: "Kirim pesan...",
+    time: "2 hours ago",
+    note: "share your post to stories",
+    mention: "@you",
+    reply: "Send message...",
+    showProgress: true,
+    showReplyBar: true,
     photos: [{ src: "sample:3", zoom: 1, panX: 0, panY: 0 }],
     duration: 5,
     enter: "fade",
@@ -60,10 +64,12 @@ export const igStoryShare: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
 
     const username = str(c.params, "username", "@andi.motion").trim() || "@andi.motion";
-    const time = str(c.params, "time", "2 jam lalu").trim();
+    const time = str(c.params, "time", "2 hours ago").trim();
     const note = str(c.params, "note", "").trim();
-    const mention = str(c.params, "mention", "@kamu").trim() || "@kamu";
-    const reply = str(c.params, "reply", "Kirim pesan...").trim();
+    const mention = str(c.params, "mention", "@you").trim() || "@you";
+    const reply = str(c.params, "reply", "Send message...").trim();
+    const showProgress = bool(c.params, "showProgress", true);
+    const showReplyBar = bool(c.params, "showReplyBar", true);
 
     clipCard(sc, 48);
     // Story photo with a slow Ken Burns push.
@@ -84,16 +90,18 @@ export const igStoryShare: TemplateDef = defineTemplate({
     ctx.fillRect(0, H - 520, W, 520);
 
     // Progress bars.
-    const bars = 3;
-    const barTop = 34;
-    const barH = 7;
-    const gap = 8;
-    const bw = (W - 56 - gap * (bars - 1)) / bars;
-    for (let i = 0; i < bars; i++) {
-      const bx = 28 + i * (bw + gap);
-      fillRR(ctx, bx, barTop, bw, barH, barH / 2, "rgba(255,255,255,0.34)");
-      const prog = i < bars - 1 ? 1 : clamp01(t / Math.max(0.4, avail));
-      if (prog > 0.002) fillRR(ctx, bx, barTop, bw * prog, barH, barH / 2, "#ffffff");
+    if (showProgress) {
+      const bars = 3;
+      const barTop = 34;
+      const barH = 7;
+      const gap = 8;
+      const bw = (W - 56 - gap * (bars - 1)) / bars;
+      for (let i = 0; i < bars; i++) {
+        const bx = 28 + i * (bw + gap);
+        fillRR(ctx, bx, barTop, bw, barH, barH / 2, "rgba(255,255,255,0.34)");
+        const prog = i < bars - 1 ? 1 : clamp01(t / Math.max(0.4, avail));
+        if (prog > 0.002) fillRR(ctx, bx, barTop, bw * prog, barH, barH / 2, "#ffffff");
+      }
     }
 
     // Header: avatar + username + time + more.
@@ -189,24 +197,26 @@ export const igStoryShare: TemplateDef = defineTemplate({
     }
 
     // Reply bar + heart.
-    const rIn = reveal(t, at(0.46), 0.42);
-    ctx.save();
-    ctx.globalAlpha *= rIn;
-    ctx.translate(0, (1 - rIn) * 20);
-    const ry = H - 152;
-    const rh = 78;
-    const rw = W - 44 - 130;
-    fillRR(ctx, 44, ry, rw, rh, rh / 2, "rgba(8,10,18,0.42)");
-    strokeRR(ctx, 44 + 1, ry + 1, rw - 2, rh - 2, rh / 2 - 1, "rgba(255,255,255,0.55)", 2.5);
-    drawText(ctx, reply, 84, ry + rh / 2 + 1, {
-      size: 27 * S,
-      weight: 500,
-      color: "rgba(255,255,255,0.86)",
-      baseline: "middle",
-      maxWidth: rw - 70,
-    });
-    drawHeart(ctx, 942, ry + rh / 2, 46 * S, { filled: false, stroke: "#ffffff" });
-    ctx.restore();
+    if (showReplyBar) {
+      const rIn = reveal(t, at(0.46), 0.42);
+      ctx.save();
+      ctx.globalAlpha *= rIn;
+      ctx.translate(0, (1 - rIn) * 20);
+      const ry = H - 152;
+      const rh = 78;
+      const rw = W - 44 - 130;
+      fillRR(ctx, 44, ry, rw, rh, rh / 2, "rgba(8,10,18,0.42)");
+      strokeRR(ctx, 44 + 1, ry + 1, rw - 2, rh - 2, rh / 2 - 1, "rgba(255,255,255,0.55)", 2.5);
+      drawText(ctx, reply, 84, ry + rh / 2 + 1, {
+        size: 27 * S,
+        weight: 500,
+        color: "rgba(255,255,255,0.86)",
+        baseline: "middle",
+        maxWidth: rw - 70,
+      });
+      drawHeart(ctx, 942, ry + rh / 2, 46 * S, { filled: false, stroke: "#ffffff" });
+      ctx.restore();
+    }
 
     drawText(ctx, "Instagram", 34, H - 44, {
       size: 22 * S,

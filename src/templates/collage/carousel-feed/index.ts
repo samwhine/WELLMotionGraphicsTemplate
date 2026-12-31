@@ -1,4 +1,4 @@
-import { drawParagraph, drawPhotoCover, drawText, fillRR, strokeRR, withAlpha } from "../../../engine/draw";
+import { drawParagraph, drawPhotoCover, drawText, fillRR, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import type { RenderContext, TemplateDef } from "../../../engine/types";
 import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
@@ -22,11 +22,13 @@ function drawSlide(c: RenderContext): void {
   const bleed = bool(params, "bleed", true);
   const radius = num(params, "radius", 36) * u;
   const showCounter = bool(params, "showCounter", true);
+  const handle = str(params, "handle", "").trim();
+  const border = bool(params, "border", false);
 
   if (!photo) return;
 
   if (bleed) {
-    // Photo fills the canvas — neighbouring slides line up into one continuous photo.
+    // Photo fills the canvas, neighbouring slides line up into one continuous photo.
     drawPhotoCover(ctx, assets.getImage(photo.src), 0, 0, c.width, c.height, {
       zoom: photo.zoom,
       panX: photo.panX,
@@ -64,6 +66,26 @@ function drawSlide(c: RenderContext): void {
         align: "center",
         baseline: "middle",
       });
+    }
+
+    if (handle) {
+      const hSize = 24 * u * fs;
+      const hh = 48 * u;
+      const hw = Math.min(maxW * 0.6, measureWidth(ctx, handle, hSize, 700) + 44 * u);
+      fillRR(ctx, left, safe.y + pad, hw, hh, hh / 2, "rgba(0,0,0,0.42)");
+      strokeRR(ctx, left, safe.y + pad, hw, hh, hh / 2, "rgba(255,255,255,0.28)", Math.max(1, 1.4 * u));
+      drawText(ctx, handle, left + 22 * u, safe.y + pad + hh / 2 + 1, {
+        size: hSize,
+        weight: 700,
+        color: "#ffffff",
+        baseline: "middle",
+        maxWidth: hw - 44 * u,
+      });
+    }
+
+    if (border) {
+      const inset = 10 * u;
+      strokeRR(ctx, safe.x + inset, safe.y + inset, safe.w - inset * 2, safe.h - inset * 2, Math.max(0, 22 * u), "rgba(255,255,255,0.88)", Math.max(2, 4 * u));
     }
 
     const titleSize = 76 * u * fs;
@@ -140,6 +162,36 @@ function drawSlide(c: RenderContext): void {
   ctx.fillRect(inner.x, inner.y, inner.w, photoH * 0.3);
   ctx.restore();
 
+  // Account chip over the photo corner
+  if (handle) {
+    const hSize = 22 * u * fs;
+    const hh = 44 * u;
+    const hw = Math.min(inner.w * 0.55, measureWidth(ctx, handle, hSize, 700) + 40 * u);
+    fillRR(ctx, inner.x + 24 * u, inner.y + 24 * u, hw, hh, hh / 2, "rgba(0,0,0,0.42)");
+    drawText(ctx, handle, inner.x + 24 * u + 20 * u, inner.y + 24 * u + hh / 2 + 1, {
+      size: hSize,
+      weight: 700,
+      color: "#ffffff",
+      baseline: "middle",
+      maxWidth: hw - 40 * u,
+    });
+  }
+
+  // Optional crisp white gallery frame around the photo card
+  if (border) {
+    const inset = Math.max(3 * u, Math.min(inner.w, photoH) * 0.025);
+    strokeRR(
+      ctx,
+      inner.x + inset,
+      inner.y + inset,
+      inner.w - inset * 2,
+      photoH - inset * 2,
+      Math.max(0, radius - inset * 0.6),
+      "rgba(255,255,255,0.92)",
+      Math.max(2, 4.5 * u),
+    );
+  }
+
   // Counter pill over the photo corner
   if (showCounter) {
     const label = `${index + 1}/${n}`;
@@ -196,22 +248,24 @@ export const collageCarouselFeed: TemplateDef = defineTemplate({
   fieldOverrides: {
     radius: { visibleWhen: { key: "bleed", in: ["false"] } },
   },
-  name: "Carousel feed",
+  name: "Carousel feeds",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Multi-slide statis untuk feed (4:5 atau 1:1). Export sebagai ZIP PNG/JPG; foto bisa menyambung penuh antar slide.",
+  categoryLabel: "Photo collage",
+  description: "Static multi-slide for feed (4:5 or 1:1). Export as ZIP PNG/JPG; Photos can be fully connected between slides.",
   exportKind: "feed",
   ratios: ["4:5", "1:1"],
   minPhotos: 1,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 1, false, ["kenBurns", "gap", "photoStagger"]),
-    { key: "title", label: "Judul utama (opsional)", type: "text", group: "Konten", placeholder: "" },
-    { key: "titles", label: "Judul per slide (satu per baris, opsional)", type: "textarea", group: "Konten", placeholder: "Slide 1\nSlide 2" },
-    { key: "captions", label: "Caption per slide (satu per baris)", type: "textarea", group: "Konten", placeholder: "Geser untuk lihat semua →" },
-    { key: "activeSlide", label: "Slide pratinjau", type: "slider", group: "Konten", min: 0, max: 9, step: 1 },
-    { key: "bleed", label: "Foto penuh (menyambung antar slide)", type: "boolean", group: "Gaya" },
-    { key: "showCounter", label: "Penghitung slide", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Main title (optional)", type: "text", group: "Content", placeholder: "" },
+    { key: "titles", label: "Titles per slide (one per line, optional)", type: "textarea", group: "Content", placeholder: "Slide 1\\nSlide 2" },
+    { key: "captions", label: "Captions per slide (one per line)", type: "textarea", group: "Content", placeholder: "Swipe to see all →" },
+    { key: "activeSlide", label: "Preview slides", type: "slider", group: "Content", min: 0, max: 9, step: 1 },
+    { key: "bleed", label: "Full photo (spliced between slides)", type: "boolean", group: "Style" },
+    { key: "showCounter", label: "Slide counter", type: "boolean", group: "Style" },
+    { key: "handle", label: "Account name (optional)", type: "text", group: "Content", placeholder: "@studio.motion" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(4, {
     duration: 4,
@@ -225,9 +279,11 @@ export const collageCarouselFeed: TemplateDef = defineTemplate({
     bleed: true,
     activeSlide: 0,
     showCounter: true,
+    handle: "",
+    border: false,
     title: "",
     titles: "",
-    captions: "Geser untuk lihat semua →\nSatu sore, banyak cerita\nLangit yang bikin betah\nSampai jumpa di slide berikutnya",
+    captions: "Slide to see all →\nOne afternoon, many stories\nA sky that makes you feel at home\nSee you on the next slide",
     kenBurns: false,
     photoTransition: "zoom",
   }),

@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawParagraph, drawText, fillRR, linearGradient, roundRectPath, strokeRR } from "../../../engine/draw";
-import { defineTemplate, photosOf, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, photosOf, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   avatarImg,
@@ -24,24 +24,28 @@ import {
 export const igStory: TemplateDef = defineTemplate({
   id: "ig-story",
   omitFields: ["color"],
-  name: "Instagram story",
+  name: "Instagram stories",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Story vertikal dengan progress bar, foto Ken Burns, stiker teks, dan tombol kirim pesan.",
+  categoryLabel: "Social",
+  description: "Vertical story with progress bar, Ken Burns photo, text sticker, and send message button.",
   schema: [
-    { key: "username", label: "Username", type: "text", group: "Konten" },
-    { key: "caption", label: "Teks story", type: "textarea", group: "Konten" },
-    { key: "sticker", label: "Stiker (opsional)", type: "text", group: "Konten", placeholder: "Tanya jawab" },
-    { key: "likeDemo", label: "Kursor menekan hati", type: "boolean", group: "Gerak" },
-    { key: "photos", label: "Foto story (1-4 slide)", type: "photos", group: "Konten", maxPhotos: 4, minPhotos: 1 },
+    { key: "username", label: "Username", type: "text", group: "Content" },
+    { key: "caption", label: "Story text", type: "textarea", group: "Content" },
+    { key: "sticker", label: "Stickers (optional)", type: "text", group: "Content", placeholder: "Question and answer" },
+    { key: "likeDemo", label: "The cursor presses the heart", type: "boolean", group: "Motion" },
+    { key: "photos", label: "Photo story (1-4 slides)", type: "photos", group: "Content", maxPhotos: 4, minPhotos: 1 },
+    { key: "showCaption", label: "Show the story text", type: "boolean", group: "Content" },
+    { key: "showReply", label: "Show the reply field and heart", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#E1306C",
     username: "@nadia.motion",
-    caption: "Di balik layar proyek baru minggu ini.",
-    sticker: "Geser ke atas",
+    caption: "Behind the scenes of this week's new projects.",
+    sticker: "Swipe up",
     likeDemo: true,
+    showCaption: true,
+    showReply: true,
     photos: [
       { src: "sample:7", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:8", zoom: 1, panX: 0, panY: 0 },
@@ -65,6 +69,8 @@ export const igStory: TemplateDef = defineTemplate({
     const caption = str(c.params, "caption", "");
     const sticker = str(c.params, "sticker", "").trim();
     const likeDemo = c.params.likeDemo !== false;
+    const showCaption = bool(c.params, "showCaption", true);
+    const showReply = bool(c.params, "showReply", true);
 
     const photoCount = Math.max(1, Math.min(4, photosOf(c.params).length || 1));
     const slideDur = avail / photoCount;
@@ -160,7 +166,7 @@ export const igStory: TemplateDef = defineTemplate({
 
     // Caption block.
     const cIn = reveal(t, at(0.44), 0.45);
-    if (cIn > 0.002) {
+    if (showCaption && cIn > 0.002) {
       ctx.save();
       ctx.globalAlpha *= cIn;
       ctx.translate(0, (1 - cIn) * 22);
@@ -176,20 +182,20 @@ export const igStory: TemplateDef = defineTemplate({
       // Accent underline flourish.
       const lp = ease("expo-out", clamp01((t - at(0.72)) / 0.45));
       if (lp > 0.001) fillRR(ctx, 56, H - 610 + capSize * 1.22 * 3 + 16, 120 * lp, 7, 3.5, accent);
-      drawText(ctx, "Story · 6 jam lalu", 56, H - 280, { size: 23 * S, weight: 500, color: "rgba(255,255,255,0.66)", baseline: "middle", maxWidth: 600 });
+      drawText(ctx, "Story · 6 hours ago", 56, H - 280, { size: 23 * S, weight: 500, color: "rgba(255,255,255,0.66)", baseline: "middle", maxWidth: 600 });
       ctx.restore();
     }
 
     // Bottom reply bar.
     const barIn = reveal(t, at(0.5), 0.45);
-    if (barIn > 0.002) {
+    if (showReply && barIn > 0.002) {
       ctx.save();
       ctx.globalAlpha *= barIn;
       const by = H - 140;
       const bw = 660;
       fillRR(ctx, 44, by, bw, 84, 42, "rgba(10,12,20,0.4)");
       strokeRR(ctx, 45, by + 1, bw - 2, 82, 41, "rgba(255,255,255,0.62)", 2.5);
-      drawText(ctx, "Kirim pesan...", 84, by + 43, { size: 27 * S, weight: 500, color: "rgba(255,255,255,0.86)", baseline: "middle", maxWidth: bw - 80 });
+      drawText(ctx, "Send message...", 84, by + 43, { size: 27 * S, weight: 500, color: "rgba(255,255,255,0.86)", baseline: "middle", maxWidth: bw - 80 });
 
       const clickAt = at(1.72);
       const liked = likeDemo && t >= clickAt;

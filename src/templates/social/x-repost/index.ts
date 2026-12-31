@@ -28,28 +28,30 @@ import {
 
 export const xRepost: TemplateDef = defineTemplate({
   id: "x-repost",
-  name: "Repost X + penghitung",
+  name: "Repost X + counter",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Post X dengan ikon repost yang diputar kursor, berubah hijau, lalu total repost bergulir mulus seperti odometer.",
+  categoryLabel: "Social",
+  description: "X repost card with avatar, repost badge, body text, and an action row.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama tampilan", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "text", label: "Isi postingan", type: "textarea", group: "Konten" },
-    { key: "photo", label: "Foto postingan (opsional)", type: "image", group: "Konten" },
-    { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "2 j" },
-    { key: "heading", label: "Judul atas", type: "text", group: "Konten", placeholder: "Diposting ulang" },
-    { key: "label", label: "Label angka", type: "text", group: "Konten", placeholder: "Total repost" },
-    { key: "from", label: "Nilai awal", type: "number", group: "Konten", min: 0, max: 100000000, step: 1 },
-    { key: "to", label: "Nilai akhir", type: "number", group: "Konten", min: 0, max: 100000000, step: 1 },
-    { key: "prefix", label: "Prefix", type: "text", group: "Konten" },
-    { key: "suffix", label: "Suffix", type: "text", group: "Konten" },
-    { key: "separator", label: "Pemisah ribuan (titik)", type: "boolean", group: "Konten" },
-    { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
-    { key: "note", label: "Catatan setelah selesai", type: "text", group: "Konten" },
-    { key: "repostDemo", label: "Kursor menekan repost", type: "boolean", group: "Gerak" },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Display name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "text", label: "Post content", type: "textarea", group: "Content" },
+    { key: "photo", label: "Post photo (optional)", type: "image", group: "Content" },
+    { key: "time", label: "Time", type: "text", group: "Content", placeholder: "2 j" },
+    { key: "heading", label: "Top title", type: "text", group: "Content", placeholder: "Reposted" },
+    { key: "label", label: "Number labels", type: "text", group: "Content", placeholder: "Total reposts" },
+    { key: "from", label: "Initial value", type: "number", group: "Content", min: 0, max: 100000000, step: 1 },
+    { key: "to", label: "Final value", type: "number", group: "Content", min: 0, max: 100000000, step: 1 },
+    { key: "prefix", label: "Prefix", type: "text", group: "Content" },
+    { key: "suffix", label: "Suffix", type: "text", group: "Content" },
+    { key: "separator", label: "Thousands separator (dot)", type: "boolean", group: "Content" },
+    { key: "speed", label: "Calculation speed", type: "slider", group: "Motion", min: 0.5, max: 2, step: 0.05 },
+    { key: "note", label: "Notes after completion", type: "text", group: "Content" },
+    { key: "repostDemo", label: "The cursor presses repost", type: "boolean", group: "Motion" },
+    { key: "showPhoto", label: "Show attached photo", type: "boolean", group: "Content" },
+    { key: "showProgressBar", label: "Show the underline progress bar", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -58,23 +60,25 @@ export const xRepost: TemplateDef = defineTemplate({
     name: "Raka Mahendra",
     username: "raka.frames",
     verified: true,
-    text: "Ternyata satu potongan transisi sederhana bisa bikin video terasa jauh lebih mahal. Coba deh.",
+    text: "It turns out that one simple transition cut can make a video feel much more expensive. Try it.",
     photo: "",
     time: "2 j",
-    heading: "Diposting ulang",
-    label: "Total repost",
+    heading: "Reposted",
+    label: "Total reposts",
     from: 0,
     to: 12480,
     prefix: "",
     suffix: "",
     separator: true,
     speed: 1,
-    note: "Postinganmu menjangkau lebih banyak orang.",
+    note: "Your posts reach more people.",
     replies: 42,
     reposts: 96,
     likes: 1280,
     views: 48200,
     repostDemo: true,
+    showPhoto: true,
+    showProgressBar: true,
     duration: 5.4,
     enter: "fade",
     exit: "fade",
@@ -95,8 +99,10 @@ export const xRepost: TemplateDef = defineTemplate({
     const username = normalizeHandle(str(c.params, "username", "raka.frames"));
     const verified = bool(c.params, "verified", true);
     const text = str(c.params, "text", "").trim();
+    const showPhoto = c.params.showPhoto !== false;
+    const showProgressBar = c.params.showProgressBar !== false;
     const photoRef = str(c.params, "photo", "").trim();
-    const photoImg = photoRef ? c.assets.getImage(photoRef) : null;
+    const photoImg = showPhoto && photoRef ? c.assets.getImage(photoRef) : null;
     const time = str(c.params, "time", "2 j").trim();
     const heading = str(c.params, "heading", "Diposting ulang").trim();
     const label = str(c.params, "label", "Total repost").trim().toUpperCase();
@@ -354,12 +360,14 @@ export const xRepost: TemplateDef = defineTemplate({
 
     // Underline progress bar.
     const barY = numCy + lay.size * 0.68 + 10;
-    const maxLineW = Math.min(lay.totalW * 0.5, 540);
-    const barH = 10;
-    fillRR(ctx, cx - maxLineW / 2, barY - barH / 2, maxLineW, barH, barH / 2, withAlpha(primary, 0.12));
-    const lineP = ease("ease-out", rawP);
-    if (lineP > 0.002) {
-      fillRR(ctx, cx - maxLineW / 2, barY - barH / 2, Math.max(barH, maxLineW * lineP), barH, barH / 2, accent);
+    if (showProgressBar) {
+      const maxLineW = Math.min(lay.totalW * 0.5, 540);
+      const barH = 10;
+      fillRR(ctx, cx - maxLineW / 2, barY - barH / 2, maxLineW, barH, barH / 2, withAlpha(primary, 0.12));
+      const lineP = ease("ease-out", rawP);
+      if (lineP > 0.002) {
+        fillRR(ctx, cx - maxLineW / 2, barY - barH / 2, Math.max(barH, maxLineW * lineP), barH, barH / 2, accent);
+      }
     }
 
     // Note after completion.

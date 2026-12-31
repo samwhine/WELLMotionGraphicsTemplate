@@ -16,21 +16,34 @@ import { closeScene, openScene, pop, reveal, timeScale } from "../../_shared/soc
 
 export const laptopMockup: TemplateDef = defineTemplate({
   id: "laptop-mockup",
-  name: "Mockup laptop",
+  name: "Laptop mockup",
   category: "mockup",
   categoryLabel: "Mockup",
-  description: "Mockup laptop generik dengan layar foto, url bar, judul di atas, dan subjudul.",
+  description: "Generic laptop mockup with photo screen, url bar, title on top, and subtitles.",
   schema: [
-    { key: "photo", label: "Foto layar", type: "image", group: "Konten" },
-    { key: "url", label: "URL di layar", type: "text", group: "Konten", placeholder: "kamu.id/karya" },
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "subtitle", label: "Subjudul", type: "textarea", group: "Konten" },
+    { key: "photo", label: "Screen shot", type: "image", group: "Content" },
+    { key: "url", label: "URL on screen", type: "text", group: "Content", placeholder: "you.id/karya" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "subtitle", label: "Subtitle", type: "textarea", group: "Content" },
+    { key: "showUrl", label: "Show URL pill on screen", type: "boolean", group: "Content" },
+    {
+      key: "frameTone",
+      label: "Laptop body color",
+      type: "select",
+      group: "Style",
+      options: [
+        { value: "dark", label: "Space gray" },
+        { value: "silver", label: "Silver" },
+      ],
+    },
   ],
   defaults: {
     photo: "",
-    url: "kamu.id/karya",
-    title: "Karya kamu, tampil maksimal",
-    subtitle: "Satu tampilan rapi untuk portofolio, presentasi, dan demo produk.",
+    url: "your.studio/work",
+    title: "Your work looks optimal",
+    subtitle: "One neat view for portfolios, presentations, and product demos.",
+    showUrl: true,
+    frameTone: "dark",
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -50,6 +63,8 @@ export const laptopMockup: TemplateDef = defineTemplate({
     const url = str(c.params, "url", "");
     const title = str(c.params, "title", "");
     const subtitle = str(c.params, "subtitle", "");
+    const showUrl = c.params.showUrl !== false;
+    const silver = str(c.params, "frameTone", "dark") === "silver";
 
     const lw = land ? 640 : 840;
     const lh = lw * 0.6;
@@ -115,13 +130,26 @@ export const laptopMockup: TemplateDef = defineTemplate({
       ctx.shadowOffsetY = 16;
       fillRR(ctx, lx, ly, lw, lh, lidR, "#0d0f15");
       ctx.restore();
-      const bodyGrad = linearGradient(ctx, lx, ly, lx + lw, ly + lh, [
-        [0, "#2c303c"],
-        [0.5, "#12141b"],
-        [1, "#22262f"],
-      ]);
+      const bodyGrad = linearGradient(
+        ctx,
+        lx,
+        ly,
+        lx + lw,
+        ly + lh,
+        silver
+          ? [
+              [0, "#f4f5f8"],
+              [0.5, "#c3c7d1"],
+              [1, "#dfe2e8"],
+            ]
+          : [
+              [0, "#2c303c"],
+              [0.5, "#12141b"],
+              [1, "#22262f"],
+            ],
+      );
       fillRR(ctx, lx, ly, lw, lh, lidR, bodyGrad);
-      strokeRR(ctx, lx + 1.5, ly + 1.5, lw - 3, lh - 3, lidR - 1.5, "rgba(255,255,255,0.14)", 2);
+      strokeRR(ctx, lx + 1.5, ly + 1.5, lw - 3, lh - 3, lidR - 1.5, silver ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.14)", 2);
 
       // Screen.
       const inset = lw * 0.022;
@@ -142,7 +170,7 @@ export const laptopMockup: TemplateDef = defineTemplate({
       ]);
       ctx.fillStyle = topG;
       ctx.fillRect(sx, sy, sw, sh * 0.3);
-      if (url) {
+      if (url && showUrl) {
         const pillH = 34 * S;
         const pillW = Math.min(sw * 0.56, 300 * S);
         const pillX = sx + sw / 2 - pillW / 2;
@@ -163,7 +191,7 @@ export const laptopMockup: TemplateDef = defineTemplate({
       fillCircle(ctx, W / 2, ly + inset * 0.5 + 0.5, Math.max(1.5, lw * 0.004), "#1c2230");
 
       // Hinge + base.
-      fillRR(ctx, lx + lw * 0.08, baseY - 3, lw * 0.84, 6, 3, "#1a1d26");
+      fillRR(ctx, lx + lw * 0.08, baseY - 3, lw * 0.84, 6, 3, silver ? "#9aa1af" : "#1a1d26");
       ctx.beginPath();
       ctx.moveTo(lx - lw * 0.035, baseY + 2);
       ctx.lineTo(lx + lw + lw * 0.035, baseY + 2);
@@ -175,15 +203,28 @@ export const laptopMockup: TemplateDef = defineTemplate({
       ctx.lineTo(lx - lw * 0.038, baseY + baseH * 0.55);
       ctx.quadraticCurveTo(lx - lw * 0.045, baseY + 2, lx - lw * 0.035, baseY + 2);
       ctx.closePath();
-      const baseGrad = linearGradient(ctx, 0, baseY, 0, baseY + baseH + 3, [
-        [0, "#3a3f4c"],
-        [0.35, "#232733"],
-        [1, "#151821"],
-      ]);
+      const baseGrad = linearGradient(
+        ctx,
+        0,
+        baseY,
+        0,
+        baseY + baseH + 3,
+        silver
+          ? [
+              [0, "#f1f2f6"],
+              [0.35, "#c2c6d0"],
+              [1, "#8f95a3"],
+            ]
+          : [
+              [0, "#3a3f4c"],
+              [0.35, "#232733"],
+              [1, "#151821"],
+            ],
+      );
       ctx.fillStyle = baseGrad;
       ctx.fill();
       // Notch.
-      fillRR(ctx, W / 2 - lw * 0.075, baseY + 2, lw * 0.15, baseH * 0.38, baseH * 0.2, "#10121a");
+      fillRR(ctx, W / 2 - lw * 0.075, baseY + 2, lw * 0.15, baseH * 0.38, baseH * 0.2, silver ? "#2b2f3a" : "#10121a");
       ctx.restore();
     }
 

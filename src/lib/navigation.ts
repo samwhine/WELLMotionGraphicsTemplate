@@ -9,6 +9,9 @@ import { useEditorStore } from "@/state/editorStore";
  */
 export const NAVIGATE_EVENT = "well:navigate";
 
+/** The gallery lives at `/templates/`; `/` is the landing page. */
+export const GALLERY_PATH = "/templates/";
+
 export function openTemplateRoute(id: string, initial?: Params): void {
   const tpl = getTemplate(id);
   if (!tpl) return;
@@ -25,8 +28,8 @@ export function openTemplateRoute(id: string, initial?: Params): void {
 export function closeToGalleryRoute(): void {
   useEditorStore.getState().close();
   if (typeof window === "undefined") return;
-  if (window.location.pathname !== "/") {
-    window.history.pushState({ wellTemplate: null }, "", "/");
+  if (window.location.pathname !== GALLERY_PATH) {
+    window.history.pushState({ wellTemplate: null }, "", GALLERY_PATH);
   }
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
 }

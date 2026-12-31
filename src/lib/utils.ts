@@ -13,7 +13,7 @@ export function formatClock(seconds: number, withTenths = false): string {
 
 export function formatSeconds(seconds: number, digits = 2): string {
   const v = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
-  return `${v.toFixed(digits)} dtk`;
+  return `${v.toFixed(digits)}s`;
 }
 
 export function formatBytes(bytes: number): string {

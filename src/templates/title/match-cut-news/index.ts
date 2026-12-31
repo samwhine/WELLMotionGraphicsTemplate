@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawPhotoCover, drawText, fillRR, measureWidth, strokeRR } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
 import {
@@ -25,14 +25,14 @@ const PAGE_H = 1200;
 const MARGIN = 44;
 const SERIF = 'Georgia, "Times New Roman", "Noto Color Emoji", serif';
 const NEWS_FILLER =
-  "Sejumlah pelaku industri menilai perubahan ini berlangsung cepat di berbagai kota besar. " +
-  "Mereka menyebut kebiasaan baru itu tumbuh dari perangkat yang paling dekat dengan tangan. " +
-  "Data lapangan menunjukkan lonjakan yang merata pada hampir semua kelompok usia. " +
-  "Pengamat menyarankan pembaca mencermati detail kecil yang sering terlewat dari pemberitaan. " +
-  "Di sisi lain, pelaku usaha kecil mulai menyesuaikan cara mereka menyapa pelanggan setiap hari. " +
-  "Pemerintah daerah berencana meninjau kembali aturan lama agar sesuai dengan kondisi terkini. " +
+  "A number of industry players assess that this change is taking place quickly in various big cities." +
+  "They say the new habit grows from the device closest to hand." +
+  "Field data shows an even spike in almost all age groups." +
+  "Observers advise readers to pay attention to small details that are often overlooked in the news." +
+  "On the other hand, small businesses are starting to adjust the way they greet customers every day." +
+  "The regional government plans to review old regulations to suit current conditions." +
   "Sejumlah pakar mengingatkan pentingnya verifikasi sebelum membagikan kabar di ruang publik. " +
-  "Hingga berita ini diturunkan, perkembangan terbaru masih terus dipantau dari lapangan.";
+  "Until this news was published, the latest developments were still being monitored from the field.";
 
 function upper(value: string, fallback: string): string {
   return value.trim().toUpperCase() || fallback;
@@ -47,44 +47,57 @@ function fitSingleLine(ctx: CanvasRenderingContext2D, text: string, maxW: number
 export const matchCutNews: TemplateDef = defineTemplate({
   id: "match-cut-news",
   omitFields: ["color"],
-  name: "Match cut koran",
+  name: "Match cut newspaper",
   category: "title",
-  categoryLabel: "Judul",
+  categoryLabel: "Title",
   description:
-    "Halaman koran padat multi-kolom bergaya editorial, zoom dalam ke kata yang di-highlight di judul atau isi, lalu hard cut ke frasa kinetik dengan marker. Gaya halaman Color sampai Print dan marker Stabilo, Blok, atau Hand drawn.",
+    "Editorial-style multi-column dense newspaper pages, zoom in to highlighted words in the title or body, then hard cut to kinetic phrases with marker. Color to Print page styles and Highlighter, Block, or Hand drawn markers.",
   schema: [
-    { key: "pageStyle", label: "Gaya halaman koran", type: "select", group: "Gaya", options: NEWS_PAGE_OPTIONS },
-    { key: "markerStyle", label: "Gaya marker", type: "select", group: "Gaya", options: MARKER_STYLE_OPTIONS },
-    { key: "masthead", label: "Nama koran (masthead)", type: "text", group: "Konten", placeholder: "HARIAN PAGI" },
-    { key: "date", label: "Tanggal / edisi", type: "text", group: "Konten" },
-    { key: "tag", label: "Kicker", type: "text", group: "Konten", placeholder: "EKSKLUSIF" },
-    { key: "headline", label: "Judul koran", type: "textarea", group: "Konten" },
+    { key: "pageStyle", label: "Newspaper page style", type: "select", group: "Style", options: NEWS_PAGE_OPTIONS },
+    { key: "markerStyle", label: "Marker style", type: "select", group: "Style", options: MARKER_STYLE_OPTIONS },
+    { key: "masthead", label: "Newspaper name (masthead)", type: "text", group: "Content", placeholder: "HARIAN PAGI" },
+    { key: "date", label: "Date/edition", type: "text", group: "Content" },
+    { key: "tag", label: "Kicker", type: "text", group: "Content", placeholder: "EXCLUSIVE" },
+    { key: "headline", label: "Newspaper headline", type: "textarea", group: "Content" },
     {
       key: "highlight",
-      label: "Kata di-highlight (judul atau isi)",
+      label: "Highlighted words (title or content)",
       type: "text",
-      group: "Konten",
-      help: "Dicari di judul lebih dulu, lalu di teks isi. Frasa ini yang di-zoom dan di-match cut.",
+      group: "Content",
+      help: "Search in the title first, then in the body text. This phrase is zoomed and matched cut.",
     },
-    { key: "body", label: "Teks isi koran", type: "textarea", group: "Konten" },
-    { key: "photo", label: "Foto koran (opsional)", type: "image", group: "Konten" },
-    { key: "cutText", label: "Teks besar setelah cut", type: "textarea", group: "Konten" },
-    { key: "cutSub", label: "Subteks setelah cut", type: "text", group: "Konten" },
+    { key: "body", label: "Newspaper body text", type: "textarea", group: "Content" },
+    { key: "photo", label: "Newspaper photo (optional)", type: "image", group: "Content" },
+    { key: "cutText", label: "Big text after cut", type: "textarea", group: "Content" },
+    { key: "cutSub", label: "Subtext after the cut", type: "text", group: "Content" },
+    {
+      key: "photoTone",
+      label: "Newspaper photo tone",
+      type: "select",
+      group: "Style",
+      options: [
+        { value: "auto", label: "Follow page style" },
+        { value: "mono", label: "Black & white" },
+      ],
+    },
+    { key: "cutMoment", label: "Cut moment (% of duration)", type: "slider", group: "Motion", min: 30, max: 70, step: 1 },
   ],
   defaults: {
     style: "light",
     accent: "#c9242b",
     pageStyle: "color",
     markerStyle: "stabilo",
-    masthead: "HARIAN PAGI",
-    date: "Edisi pagi ini · Kamis",
-    tag: "EKSKLUSIF",
-    headline: "Terobosan baru mengubah cara kita membuat konten setiap hari",
-    highlight: "terobosan baru",
-    body: "Sejumlah kreator mulai meninggalkan cara lama. Dengan memadukan teks bergerak dan potongan gambar, pesan yang tadinya rumit jadi mudah dipahami dalam hitungan detik. Pengamat menilai tren ini akan terus tumbuh sepanjang tahun.",
+    masthead: "MORNING DAILY",
+    date: "This morning's edition · Thursday",
+    tag: "EXCLUSIVE",
+    headline: "New breakthroughs are changing the way we create content every day",
+    highlight: "new breakthrough",
+    body: "A number of creators are starting to abandon the old ways. By combining moving text and cut images, previously complex messages become easy to understand in a matter of seconds. Observers assess that this trend will continue to grow throughout the year.",
     photo: "",
-    cutText: "TEROBOSAN BARU",
-    cutSub: "Cara baru membuat konten, mulai hari ini.",
+    cutText: "NEW BREAKTHROUGH",
+    cutSub: "A new way to create content, starting today.",
+    photoTone: "auto",
+    cutMoment: 50,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -112,11 +125,13 @@ export const matchCutNews: TemplateDef = defineTemplate({
     const masthead = upper(str(params, "masthead", "HARIAN PAGI"), "HARIAN PAGI");
     const date = str(params, "date", "").trim();
     const tag = upper(str(params, "tag", ""), "");
-    const headline = str(params, "headline", "").trim() || "Judul koran";
+    const headline = str(params, "headline", "").trim() || "Newspaper headline";
     const highlight = str(params, "highlight", "").trim();
     const body = str(params, "body", "").trim();
     const cutText = upper(str(params, "cutText", ""), highlight.toUpperCase() || headline.toUpperCase());
     const cutSub = str(params, "cutSub", "").trim();
+    const monoPhoto = str(params, "photoTone", "auto") === "mono";
+    const cutShare = Math.min(70, Math.max(30, num(params, "cutMoment", 50))) / 100;
     const photoRef = str(params, "photo", "").trim();
     const photoImg = assets.getImage(photoRef || "sample:1");
     const contentW = PAGE_W - MARGIN * 2;
@@ -145,7 +160,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
     const photoW = colW * 2 + colGap;
     const photoH = Math.round(photoW * 0.58);
     const secondHeadSize = 21;
-    const secondHeadText = "Warga kota beralih ke video pendek untuk mencari kabar";
+    const secondHeadText = "City residents turn to short videos for news";
     const secondHeadY = photoTop + photoH + 30;
     const secondHeadLines = 2;
     const secondHeadH = secondHeadLines * secondHeadSize * 1.12;
@@ -189,7 +204,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       strokeRR(ctx, 12, 12, PAGE_W - 24, PAGE_H - 24, 1, pal.rule, 1.5);
 
       // Top strip + masthead.
-      drawText(ctx, date || "Edisi pagi ini", MARGIN, 26, {
+      drawText(ctx, date || "This morning's edition", MARGIN, 26, {
         size: 14,
         weight: 600,
         color: pal.inkSoft,
@@ -276,7 +291,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       // Photo block spanning columns 3-4.
       const photoX = columns[2].x;
       ctx.save();
-      ctx.filter = pal.photoFilter;
+      ctx.filter = monoPhoto ? "grayscale(1) contrast(1.08)" : pal.photoFilter;
       drawPhotoCover(ctx, photoImg, photoX, photoTop, photoW, photoH, { radius: 0 });
       ctx.restore();
       ctx.fillStyle = pal.photoWash;
@@ -290,7 +305,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       ctx.strokeStyle = pal.rule;
       ctx.lineWidth = 1;
       ctx.strokeRect(photoX + 0.5, photoTop + 0.5, photoW - 1, photoH - 1);
-      drawText(ctx, "FOTO: DOKUMENTASI HARIAN PAGI", photoX, photoTop + photoH + 5, {
+      drawText(ctx, "PHOTO: DAILY MORNING DOCUMENTATION", photoX, photoTop + photoH + 5, {
         size: 11.5,
         weight: 600,
         color: pal.inkSoft,
@@ -344,7 +359,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       });
     };
 
-    const cutAt = Math.max(0.5, Math.min(avail * 0.5, 2.1));
+    const cutAt = Math.max(0.5, Math.min(avail * cutShare, 2.1));
 
     // ---------------- Phase 1: push-in then deep zoom into the highlighted words ----------------
     if (local < cutAt) {

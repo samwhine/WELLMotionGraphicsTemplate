@@ -42,7 +42,7 @@ export function unsupportedReason(file: File): string | null {
   const kind = kindOf(file);
   if (kind) return null;
   const ext = file.name.includes(".") ? file.name.split(".").pop() : "";
-  return `Format "${ext ? `.${ext.toLowerCase()}` : file.type || "tanpa ekstensi"}" tidak didukung. Gunakan video MP4/WebM/MOV, gambar PNG/JPG/WebP/GIF/SVG, atau audio MP3/WAV/M4A/OGG.`;
+  return `Format "${ext ? `.${ext.toLowerCase()}` : file.type || "no extension"}" is not supported. Use MP4/WebM/MOV video, PNG/JPG/WebP/GIF/SVG images, or MP3/WAV/M4A/OGG audio.`;
 }
 
 async function probeVideo(file: File): Promise<{
@@ -55,12 +55,12 @@ async function probeVideo(file: File): Promise<{
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
     const track = await input.getPrimaryVideoTrack();
-    if (!track) throw new Error(`"${file.name}" tidak berisi track video.`);
+    if (!track) throw new Error(`"${file.name}" has no video track.`);
     const decodable = await track.canDecode().catch(() => false);
     const codec = await track.getCodec().catch(() => null);
     if (!decodable) {
       throw new Error(
-        `Codec video${codec ? ` "${codec}"` : ""} pada "${file.name}" tidak didukung browser ini. Coba transcode ke H.264 MP4 atau VP9 WebM.`,
+        `Video codec${codec ? ` "${codec}"` : ""} in "${file.name}" is not supported by this browser. Try transcoding to H.264 MP4 or VP9 WebM.`,
       );
     }
     const [width, height, inputDur] = await Promise.all([
@@ -89,12 +89,12 @@ async function probeAudio(file: File): Promise<{ duration: number; codec: string
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
     const track = await input.getPrimaryAudioTrack();
-    if (!track) throw new Error(`"${file.name}" tidak berisi track audio.`);
+    if (!track) throw new Error(`"${file.name}" has no audio track.`);
     const decodable = await track.canDecode().catch(() => false);
     const codec = await track.getCodec().catch(() => null);
     if (!decodable) {
       throw new Error(
-        `Codec audio${codec ? ` "${codec}"` : ""} pada "${file.name}" tidak didukung browser ini. Coba MP3, WAV, atau M4A (AAC).`,
+        `Audio codec${codec ? ` "${codec}"` : ""} in "${file.name}" is not supported by this browser. Try MP3, WAV, or M4A (AAC).`,
       );
     }
     const inputDur = await input.computeDuration().catch(() => 0);
@@ -146,15 +146,15 @@ export async function decodeVideoFrame(
  */
 export async function importMediaFile(file: File, store: AssetStore = assetStore): Promise<ImportedAsset> {
   const kind = kindOf(file);
-  if (!kind) throw new Error(unsupportedReason(file) ?? "Format file tidak didukung.");
-  if (file.size === 0) throw new Error(`"${file.name}" kosong (0 byte).`);
+  if (!kind) throw new Error(unsupportedReason(file) ?? "File format is not supported.");
+  if (file.size === 0) throw new Error(`"${file.name}" is empty (0 bytes).`);
 
   if (kind === "image") {
     let loaded: { image: CanvasImageSource; url: string };
     try {
       loaded = await loadImageFile(file);
     } catch (err) {
-      throw new Error(err instanceof Error ? err.message : `Gagal membaca gambar "${file.name}".`);
+      throw new Error(err instanceof Error ? err.message : `Failed to read image "${file.name}".`);
     }
     const id = newAssetId();
     store.putImage(id, loaded.image as HTMLImageElement | HTMLCanvasElement, loaded.url || undefined);
@@ -179,7 +179,7 @@ export async function importMediaFile(file: File, store: AssetStore = assetStore
       info = await probeVideo(file);
     } catch (err) {
       if (err instanceof Error && err.message.startsWith("Codec")) throw err;
-      throw new Error(err instanceof Error ? err.message : `Gagal membaca video "${file.name}".`);
+      throw new Error(err instanceof Error ? err.message : `Failed to read video "${file.name}".`);
     }
     const url = URL.createObjectURL(file);
     let thumbnail = "";
@@ -209,7 +209,7 @@ export async function importMediaFile(file: File, store: AssetStore = assetStore
     info = await probeAudio(file);
   } catch (err) {
     if (err instanceof Error && err.message.startsWith("Codec")) throw err;
-    throw new Error(err instanceof Error ? err.message : `Gagal membaca audio "${file.name}".`);
+    throw new Error(err instanceof Error ? err.message : `Failed to read audio "${file.name}".`);
   }
   return {
     id: newAssetId(),

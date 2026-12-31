@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawCheck, drawParagraph, drawText, fillRR, measureWidth, strokeRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   avatarImg,
@@ -22,31 +22,33 @@ import {
 
 export const xFollow: TemplateDef = defineTemplate({
   id: "x-follow",
-  name: "Ikuti akun X",
+  name: "Follow account X",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Daftar saran akun X dengan avatar, bio, jumlah pengikut, dan tombol Ikuti yang berubah menjadi Mengikuti saat diklik kursor.",
+  categoryLabel: "Social",
+  description: "A list of X account suggestions with avatar, bio, number of followers, and a Follow button that changes to Following when the cursor clicks.",
   schema: [
     {
       key: "accounts",
-      label: "Daftar akun",
+      label: "Register account",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 4,
       itemLabelKey: "name",
       itemFields: [
-        { key: "name", label: "Nama tampilan", type: "text" },
-        { key: "handle", label: "Username", type: "text", placeholder: "@akun" },
+        { key: "name", label: "Display name", type: "text" },
+        { key: "handle", label: "Username", type: "text", placeholder: "@account" },
         { key: "bio", label: "Bio", type: "textarea" },
-        { key: "followers", label: "Pengikut", type: "number", min: 0, max: 999999999, step: 100 },
-        { key: "verified", label: "Terverifikasi", type: "boolean" },
+        { key: "followers", label: "Followers", type: "number", min: 0, max: 999999999, step: 100 },
+        { key: "verified", label: "Verified", type: "boolean" },
       ],
-      defaultItem: { name: "Akun Baru", handle: "@akunbaru", bio: "Kreator konten.", followers: 1200, verified: false },
+      defaultItem: { name: "New Account", handle: "@akunbaru", bio: "Content creator.", followers: 1200, verified: false },
     },
-    { key: "followLabel", label: "Teks tombol ikuti", type: "text", group: "Konten" },
-    { key: "followingLabel", label: "Teks setelah diikuti", type: "text", group: "Konten" },
-    { key: "clickFirst", label: "Kursor mengikuti akun pertama", type: "boolean", group: "Gerak" },
+    { key: "followLabel", label: "Follow button text", type: "text", group: "Content" },
+    { key: "followingLabel", label: "Text after following", type: "text", group: "Content" },
+    { key: "clickFirst", label: "The cursor follows the first account", type: "boolean", group: "Motion" },
+    { key: "showBio", label: "Show bio", type: "boolean", group: "Content" },
+    { key: "showFollowers", label: "Show follower count", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -55,35 +57,37 @@ export const xFollow: TemplateDef = defineTemplate({
       {
         name: "Nadia Kusuma",
         handle: "@nadia.motion",
-        bio: "Motion designer. Bikin transisi halus dan cerita visual.",
+        bio: "Motion designer. Create smooth transitions and visual stories.",
         followers: 24800,
         verified: true,
       },
       {
         name: "Dimas Pratama",
         handle: "@dimas.edits",
-        bio: "Editor video & colorist. Share preset dan breakdown.",
+        bio: "Video editor & colorist. Share presets and breakdowns.",
         followers: 8300,
         verified: false,
       },
       {
-        name: "Studio Gerak",
+        name: "Motion Studio",
         handle: "@studiogerak",
-        bio: "Tutorial motion graphics tiap minggu.",
+        bio: "Motion graphics tutorials every week.",
         followers: 184000,
         verified: true,
       },
       {
-        name: "Sarah Kreatif",
+        name: "Sarah Creative",
         handle: "@sarah.kreatif",
-        bio: "Ilustrator & desainer karakter.",
+        bio: "Illustrator & character designer.",
         followers: 12400,
         verified: false,
       },
     ],
-    followLabel: "Ikuti",
-    followingLabel: "Mengikuti",
+    followLabel: "Follow",
+    followingLabel: "Following",
     clickFirst: true,
+    showBio: true,
+    showFollowers: true,
     duration: 6,
     enter: "slide-up",
     enterDur: 0.55,
@@ -100,9 +104,11 @@ export const xFollow: TemplateDef = defineTemplate({
     const at = (sec: number) => sec * ts;
 
     const accounts = readAccounts(c.params, "accounts").slice(0, 4);
-    const followLabel = str(c.params, "followLabel", "Ikuti");
-    const followingLabel = str(c.params, "followingLabel", "Mengikuti");
+    const followLabel = str(c.params, "followLabel", "Follow");
+    const followingLabel = str(c.params, "followingLabel", "Following");
     const clickFirst = c.params.clickFirst !== false;
+    const showBio = bool(c.params, "showBio", true);
+    const showFollowers = bool(c.params, "showFollowers", true);
 
     // Header.
     const hIn = reveal(t, at(0.03), 0.42);
@@ -114,9 +120,9 @@ export const xFollow: TemplateDef = defineTemplate({
     ctx.shadowOffsetY = 8;
     brandBadge(sc, "x", 80, 86, 30);
     ctx.restore();
-    drawText(ctx, "Disarankan untuk kamu", 128, 76, { size: 33 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 620 });
-    drawText(ctx, "Siapa yang untuk diikuti", 128, 112, { size: 23 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 620 });
-    drawText(ctx, "Semua", 952, 90, { size: 23 * S, weight: 650, color: accent, align: "right", baseline: "middle", maxWidth: 160 });
+    drawText(ctx, "Recommended for you", 128, 76, { size: 33 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 620 });
+    drawText(ctx, "Who to follow", 128, 112, { size: 23 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 620 });
+    drawText(ctx, "All", 952, 90, { size: 23 * S, weight: 650, color: accent, align: "right", baseline: "middle", maxWidth: 160 });
     ctx.restore();
 
     const top = 158;
@@ -165,15 +171,19 @@ export const xFollow: TemplateDef = defineTemplate({
       const nw = drawText(ctx, a.name, 198, ry + 52, { size: 32 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 430 });
       if (a.verified) verifiedBadge(ctx, 198 + Math.min(nw, 430) + 22 * S, ry + 52, 12.5 * S, accent);
       drawText(ctx, handle, 198, ry + 88, { size: 24 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 420 });
-      drawText(ctx, `${formatCompact(a.followers)} pengikut`, 198, ry + 120, { size: 22 * S, weight: 550, color: primary, baseline: "middle", maxWidth: 420, alpha: 0.82 });
-      drawParagraph(ctx, a.bio, 198, ry + 148, {
-        size: 24 * S,
-        weight: 450,
-        color: muted,
-        maxWidth: 520,
-        lineHeight: 32 * S,
-        maxLines: 2,
-      });
+      if (showFollowers) {
+        drawText(ctx, `${formatCompact(a.followers)} pengikut`, 198, ry + 120, { size: 22 * S, weight: 550, color: primary, baseline: "middle", maxWidth: 420, alpha: 0.82 });
+      }
+      if (showBio) {
+        drawParagraph(ctx, a.bio, 198, ry + 148, {
+          size: 24 * S,
+          weight: 450,
+          color: muted,
+          maxWidth: 520,
+          lineHeight: 32 * S,
+          maxLines: 2,
+        });
+      }
 
       // Follow button.
       const bx = 744;

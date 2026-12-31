@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawParagraph, drawText, fillCircle, fillRR, measureWidth } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   brandBadge,
@@ -19,46 +19,50 @@ import {
   verifiedBadge,
 } from "../../_shared/social-kit";
 
-const TIMES = ["2 jam lalu", "6 jam lalu", "1 hari lalu"];
+const TIMES = ["2 hours ago", "6 hours ago", "1 day ago"];
 
 export const ytComment: TemplateDef = defineTemplate({
   id: "yt-comment",
-  name: "Komentar YouTube",
+  name: "YouTube Comments",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Bagian komentar YouTube dengan pin, avatar, tombol suka yang diklik kursor, dan kolom tambah komentar.",
+  categoryLabel: "Social",
+  description: "YouTube comments section with pins, avatars, a cursor-clicked like button, and an add comment field.",
   schema: [
     {
       key: "comments",
-      label: "Daftar komentar",
+      label: "List of comments",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 4,
       itemLabelKey: "user",
       itemFields: [
-        { key: "user", label: "Nama pengguna", type: "text", placeholder: "nama.user" },
-        { key: "text", label: "Isi komentar", type: "textarea" },
-        { key: "likes", label: "Jumlah suka", type: "number", min: 0, max: 999999, step: 1 },
-        { key: "verified", label: "Terverifikasi", type: "boolean" },
+        { key: "user", label: "Username", type: "text", placeholder: "user.name" },
+        { key: "text", label: "Fill in the comments", type: "textarea" },
+        { key: "likes", label: "Number of likes", type: "number", min: 0, max: 999999, step: 1 },
+        { key: "verified", label: "Verified", type: "boolean" },
       ],
-      defaultItem: { user: "nama.user", text: "Keren!", likes: 12, verified: false },
+      defaultItem: { user: "user.name", text: "Keren!", likes: 12, verified: false },
     },
-    { key: "pinFirst", label: "Sematkan komentar pertama", type: "boolean", group: "Konten" },
-    { key: "likeFirst", label: "Kursor menyukai komentar pertama", type: "boolean", group: "Gerak" },
-    { key: "sortLabel", label: "Label urutan", type: "text", group: "Konten" },
+    { key: "pinFirst", label: "Pin the first comment", type: "boolean", group: "Content" },
+    { key: "likeFirst", label: "The cursor likes the first comment", type: "boolean", group: "Motion" },
+    { key: "sortLabel", label: "Sequence labels", type: "text", group: "Content" },
+    { key: "showReply", label: "Show the Reply button", type: "boolean", group: "Content" },
+    { key: "showInput", label: "Show the add comment field", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FF0000",
     comments: [
-      { user: "@dimas.pratama", text: "Penjelasannya runtut banget, langsung paham. Lanjut konten berikutnya!", likes: 1240, verified: false },
-      { user: "@sarah.kreatif", text: "Bagian transisi di menit 3:20 juara sih.", likes: 386, verified: true },
-      { user: "@bima.works", text: "Boleh bahas easing spring lebih dalam nih.", likes: 94, verified: false },
+      { user: "@dimas.pratama", text: "The explanation is very coherent, I understand straight away. Continue with the next content!", likes: 1240, verified: false },
+      { user: "@sarah.kreatif", text: "The transition section at 3:20 is a winner.", likes: 386, verified: true },
+      { user: "@bima.works", text: "Can you discuss easing springs in more depth?", likes: 94, verified: false },
     ],
     pinFirst: true,
     likeFirst: true,
     sortLabel: "Teratas",
+    showReply: true,
+    showInput: true,
     duration: 5.5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -77,10 +81,12 @@ export const ytComment: TemplateDef = defineTemplate({
     const pinFirst = c.params.pinFirst !== false;
     const likeFirst = c.params.likeFirst !== false;
     const sortLabel = str(c.params, "sortLabel", "Teratas");
+    const showReply = bool(c.params, "showReply", true);
+    const showInput = bool(c.params, "showInput", true);
 
     // Header.
     brandBadge(sc, "youtube", 80, 82, 24);
-    drawText(ctx, "Komentar", 122, 83, { size: 32 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 260 });
+    drawText(ctx, "Comments", 122, 83, { size: 32 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 260 });
     const sortW = Math.max(170, Math.min(300, measureWidth(ctx, sortLabel, 22 * S, 600) + 76 * S));
     fillRR(ctx, 952 - sortW, 58, sortW, 48, 24, sc.light ? "#ececef" : "#1e2027");
     // sort bars icon
@@ -145,8 +151,10 @@ export const ytComment: TemplateDef = defineTemplate({
       }
       ctx.restore();
       drawText(ctx, formatThousands(item.likes + (liked ? 1 : 0)), 186, ay + 1, { size: 23 * S, weight: 600, color: liked ? accent : muted, baseline: "middle", maxWidth: 130 });
-      drawThumb(ctx, 300, ay, 34 * S, primary, { filled: false, up: false });
-      drawText(ctx, "Balas", 358, ay, { size: 23 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 160 });
+      if (showReply) {
+        drawThumb(ctx, 300, ay, 34 * S, primary, { filled: false, up: false });
+        drawText(ctx, "Reply", 358, ay, { size: 23 * S, weight: 650, color: muted, baseline: "middle", maxWidth: 160 });
+      }
 
       if (i < comments.length - 1) fillRR(ctx, 140, y + rowH - 36, 770, 1.5, 1, theme.border);
       ctx.restore();
@@ -154,12 +162,12 @@ export const ytComment: TemplateDef = defineTemplate({
 
     // Add comment bar.
     const barIn = reveal(t, at(0.44), 0.45);
-    if (barIn > 0.002) {
+    if (showInput && barIn > 0.002) {
       const barY = H - 190;
       ctx.save();
       ctx.globalAlpha *= barIn;
-      socialAvatar(ctx, 88, barY + 48, 34, { name: "Kamu", accent });
-      drawText(ctx, "Tambahkan komentar...", 144, barY + 48, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 560 });
+      socialAvatar(ctx, 88, barY + 48, 34, { name: "You", accent });
+      drawText(ctx, "Add a comment...", 144, barY + 48, { size: 26 * S, weight: 450, color: muted, baseline: "middle", maxWidth: 560 });
       fillRR(ctx, 144, barY + 76, 700, 2, 1, theme.border);
       tonePanel(sc, 876, barY + 18, 76, 60, 30);
       drawThumb(ctx, 914, barY + 48, 30 * S, accent, { filled: true, up: true });

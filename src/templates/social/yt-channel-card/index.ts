@@ -25,32 +25,36 @@ const TABS = ["Video", "Shorts", "Live", "Playlist"];
 
 export const ytChannelCard: TemplateDef = defineTemplate({
   id: "yt-channel-card",
-  name: "Kartu channel YouTube",
+  name: "YouTube channel card",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Kartu channel YouTube lengkap dengan banner, avatar, statistik count-up, tab, dan grid thumbnail video.",
+  categoryLabel: "Social",
+  description: "YouTube channel card complete with banner, avatar, count-up statistics, tabs, and video thumbnail grid.",
   schema: [
-    { key: "avatar", label: "Foto channel", type: "image", group: "Konten" },
-    { key: "channel", label: "Nama channel", type: "text", group: "Konten" },
-    { key: "handle", label: "Handle", type: "text", group: "Konten" },
-    { key: "bio", label: "Deskripsi", type: "textarea", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "subscribers", label: "Subscriber", type: "number", group: "Konten", min: 0, max: 999999999, step: 100 },
-    { key: "videos", label: "Jumlah video", type: "number", group: "Konten", min: 0, max: 99999, step: 1 },
-    { key: "views", label: "Total tayangan", type: "number", group: "Konten", min: 0, max: 9999999999, step: 1000 },
-    { key: "photos", label: "Thumbnail video (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
+    { key: "avatar", label: "Channel photo", type: "image", group: "Content" },
+    { key: "channel", label: "Channel name", type: "text", group: "Content" },
+    { key: "handle", label: "Handles", type: "text", group: "Content" },
+    { key: "bio", label: "Description", type: "textarea", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "subscribers", label: "Subscribers", type: "number", group: "Content", min: 0, max: 999999999, step: 100 },
+    { key: "videos", label: "Number of videos", type: "number", group: "Content", min: 0, max: 99999, step: 1 },
+    { key: "views", label: "Total impressions", type: "number", group: "Content", min: 0, max: 9999999999, step: 1000 },
+    { key: "photos", label: "Video thumbnails (3 photos)", type: "photos", group: "Content", maxPhotos: 3, minPhotos: 1 },
+    { key: "showTabs", label: "Show channel tabs", type: "boolean", group: "Content" },
+    { key: "showThumbnails", label: "Show video thumbnails", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FF0000",
     avatar: "",
-    channel: "Studio Gerak",
+    channel: "Motion Studio",
     handle: "@studiogerak",
-    bio: "Tutorial motion graphics, breakdown proyek, dan tips desain gerak setiap minggu.",
+    bio: "Motion graphics tutorials, project breakdowns, and motion design tips every week.",
     verified: true,
     subscribers: 184000,
     videos: 96,
     views: 12800000,
+    showTabs: true,
+    showThumbnails: true,
     photos: [
       { src: "sample:13", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:14", zoom: 1, panX: 0, panY: 0 },
@@ -70,13 +74,15 @@ export const ytChannelCard: TemplateDef = defineTemplate({
     const { ctx, W, H, fs: S, t, avail, accent, primary, muted, theme } = sc;
     const ts = timeScale(avail, 3.4);
     const at = (sec: number) => sec * ts;
-    const channel = str(c.params, "channel", "Studio Gerak");
+    const channel = str(c.params, "channel", "Motion Studio");
     const handle = str(c.params, "handle", "@studiogerak");
     const bio = str(c.params, "bio", "");
     const verified = bool(c.params, "verified", true);
     const subscribers = num(c.params, "subscribers", 184000);
     const videos = num(c.params, "videos", 96);
     const views = num(c.params, "views", 12800000);
+    const showTabs = bool(c.params, "showTabs", true);
+    const showThumbnails = bool(c.params, "showThumbnails", true);
 
     // Banner.
     const bannerH = 304;
@@ -189,52 +195,56 @@ export const ytChannelCard: TemplateDef = defineTemplate({
     }
 
     // Tabs.
-    const tabIn = reveal(t, at(0.46), 0.4);
-    ctx.save();
-    ctx.globalAlpha *= tabIn;
-    fillRR(ctx, 48, 642, 904, 1.5, 1, theme.border);
-    let tx = 60;
-    for (let i = 0; i < TABS.length; i++) {
-      const label = TABS[i];
-      const size = 25 * S;
-      const tw = Math.max(64, label.length * size * 0.58);
-      if (i === 0) {
-        drawText(ctx, label, tx, 668, { size, weight: 650, color: primary, baseline: "middle", maxWidth: tw + 20 });
-        fillRR(ctx, tx - 4, 688, tw + 8, 4.5, 2.25, accent);
-      } else {
-        drawText(ctx, label, tx, 668, { size, weight: 500, color: muted, baseline: "middle", maxWidth: tw + 20 });
+    if (showTabs) {
+      const tabIn = reveal(t, at(0.46), 0.4);
+      ctx.save();
+      ctx.globalAlpha *= tabIn;
+      fillRR(ctx, 48, 642, 904, 1.5, 1, theme.border);
+      let tx = 60;
+      for (let i = 0; i < TABS.length; i++) {
+        const label = TABS[i];
+        const size = 25 * S;
+        const tw = Math.max(64, label.length * size * 0.58);
+        if (i === 0) {
+          drawText(ctx, label, tx, 668, { size, weight: 650, color: primary, baseline: "middle", maxWidth: tw + 20 });
+          fillRR(ctx, tx - 4, 688, tw + 8, 4.5, 2.25, accent);
+        } else {
+          drawText(ctx, label, tx, 668, { size, weight: 500, color: muted, baseline: "middle", maxWidth: tw + 20 });
+        }
+        tx += tw + 44;
       }
-      tx += tw + 44;
+      ctx.restore();
     }
-    ctx.restore();
 
     // Thumbnails.
     const gridY = 716;
     const gridH = 332;
     const gap = 14;
     const tileW = (904 - gap * 2) / 3;
-    for (let i = 0; i < 3; i++) {
-      const p = pop(sc, at(0.54 + i * 0.1), 0.9, "memantul");
-      if (p <= 0.002) continue;
-      const x = 48 + i * (tileW + gap);
-      const tcx = x + tileW / 2;
-      const tcy = gridY + gridH / 2;
-      ctx.save();
-      ctx.globalAlpha *= clamp01(p * 2.2);
-      ctx.translate(tcx, tcy);
-      const s = 0.76 + 0.24 * p;
-      ctx.scale(s, s);
-      ctx.translate(-tcx, -tcy);
-      drawRefPhoto(ctx, photoAt(sc, i, i + 13), x, gridY, tileW, gridH, { radius: 24 });
-      strokeRR(ctx, x + 1, gridY + 1, tileW - 2, gridH - 2, 23, "rgba(255,255,255,0.14)", 1.5);
-      // duration badge
-      const dw = 74;
-      fillRR(ctx, x + tileW - dw - 12, gridY + gridH - 42, dw, 30, 8, "rgba(0,0,0,0.78)");
-      drawText(ctx, ["08:24", "12:10", "05:47"][i], x + tileW - dw / 2 - 12, gridY + gridH - 26, { size: 18 * S, weight: 600, color: "#ffffff", align: "center", baseline: "middle", maxWidth: dw - 10 });
-      // video title skeleton lines
-      fillRR(ctx, x, gridY + gridH + 14, tileW * 0.86, 13, 6.5, "rgba(255,255,255,0.28)");
-      fillRR(ctx, x, gridY + gridH + 36, tileW * 0.52, 11, 5.5, "rgba(255,255,255,0.16)");
-      ctx.restore();
+    if (showThumbnails) {
+      for (let i = 0; i < 3; i++) {
+        const p = pop(sc, at(0.54 + i * 0.1), 0.9, "memantul");
+        if (p <= 0.002) continue;
+        const x = 48 + i * (tileW + gap);
+        const tcx = x + tileW / 2;
+        const tcy = gridY + gridH / 2;
+        ctx.save();
+        ctx.globalAlpha *= clamp01(p * 2.2);
+        ctx.translate(tcx, tcy);
+        const s = 0.76 + 0.24 * p;
+        ctx.scale(s, s);
+        ctx.translate(-tcx, -tcy);
+        drawRefPhoto(ctx, photoAt(sc, i, i + 13), x, gridY, tileW, gridH, { radius: 24 });
+        strokeRR(ctx, x + 1, gridY + 1, tileW - 2, gridH - 2, 23, "rgba(255,255,255,0.14)", 1.5);
+        // duration badge
+        const dw = 74;
+        fillRR(ctx, x + tileW - dw - 12, gridY + gridH - 42, dw, 30, 8, "rgba(0,0,0,0.78)");
+        drawText(ctx, ["08:24", "12:10", "05:47"][i], x + tileW - dw / 2 - 12, gridY + gridH - 26, { size: 18 * S, weight: 600, color: "#ffffff", align: "center", baseline: "middle", maxWidth: dw - 10 });
+        // video title skeleton lines
+        fillRR(ctx, x, gridY + gridH + 14, tileW * 0.86, 13, 6.5, "rgba(255,255,255,0.28)");
+        fillRR(ctx, x, gridY + gridH + 36, tileW * 0.52, 11, 5.5, "rgba(255,255,255,0.16)");
+        ctx.restore();
+      }
     }
 
     void H;

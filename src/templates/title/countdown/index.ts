@@ -9,19 +9,32 @@ export const countdown: TemplateDef = defineTemplate({
   id: "countdown",
   name: "Countdown",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Hitung mundur dengan cincin progres, angka spring, label, dan langkah terakhir.",
+  categoryLabel: "Title",
+  description: "Countdown with progress ring, spring number, label and last step.",
   schema: [
-    { key: "from", label: "Mulai dari angka", type: "number", group: "Konten", min: 1, max: 10, step: 1 },
-    { key: "label", label: "Label atas", type: "text", group: "Konten" },
-    { key: "goLabel", label: "Teks langkah terakhir", type: "text", group: "Konten" },
-    { key: "showDots", label: "Tampilkan titik langkah", type: "boolean", group: "Gaya" },
+    { key: "from", label: "Starting from the numbers", type: "number", group: "Content", min: 1, max: 10, step: 1 },
+    { key: "label", label: "Top label", type: "text", group: "Content" },
+    { key: "goLabel", label: "Final step text", type: "text", group: "Content" },
+    { key: "showDots", label: "Show step points", type: "boolean", group: "Style" },
+    {
+      key: "direction",
+      label: "Count direction",
+      type: "select",
+      group: "Content",
+      options: [
+        { value: "down", label: "Count down (3, 2, 1)" },
+        { value: "up", label: "Count up (1, 2, 3)" },
+      ],
+    },
+    { key: "pad", label: "Leading zero (03)", type: "boolean", group: "Style" },
   ],
   defaults: {
     from: 3,
-    label: "Siap-siap",
-    goLabel: "MULAI!",
+    label: "Get ready",
+    goLabel: "START!",
     showDots: true,
+    direction: "down",
+    pad: false,
     duration: 4.5,
     enter: "fade",
     exit: "fade",
@@ -41,8 +54,10 @@ export const countdown: TemplateDef = defineTemplate({
     const primary = textColor(params, theme);
     const from = Math.max(1, Math.min(10, Math.round(num(params, "from", 3))));
     const label = str(params, "label", "");
-    const goLabel = str(params, "goLabel", "MULAI!");
+    const goLabel = str(params, "goLabel", "START!");
     const showDots = bool(params, "showDots", true);
+    const direction = str(params, "direction", "down") === "up" ? "up" : "down";
+    const pad = bool(params, "pad", false);
 
     const steps = from + 1;
     const stepDur = timing.avail / steps;
@@ -110,7 +125,9 @@ export const countdown: TemplateDef = defineTemplate({
       });
     } else {
       const numSize = ringR * 0.98 * fs;
-      drawText(ctx, String(from - step), 0, 2 * u, {
+      const value = direction === "up" ? step + 1 : from - step;
+      const numText = pad ? String(value).padStart(2, "0") : String(value);
+      drawText(ctx, numText, 0, 2 * u, {
         size: numSize,
         weight: 800,
         color: primary,

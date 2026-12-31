@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawText, fillCircle, fillRR, measureWidth, withAlpha } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
@@ -11,23 +11,37 @@ const ANGLES = [-2.4, 1.7, -1.1, 2.2];
 
 export const tickerTape: TemplateDef = defineTemplate({
   id: "ticker-tape",
-  name: "Ticker tape berjalan",
+  name: "Ticker tape running",
   category: "text-social",
-  categoryLabel: "Teks & sosial",
-  description: "Strip teks berjalan miring bergantian arah seperti ticker berita, dengan label live yang berdenyut. Semua item dan label bisa diubah.",
+  categoryLabel: "Text & social",
+  description: "Strips of text run in alternating directions like a news ticker, with live labels pulsing. All items and labels can be changed.",
   schema: [
-    { key: "label", label: "Label live", type: "text", group: "Konten", placeholder: "INFO TERBARU" },
-    { key: "items", label: "Item ticker (pisah dengan | atau baris baru)", type: "textarea", group: "Konten", placeholder: "Item satu | Item dua | Item tiga" },
-    { key: "rows", label: "Jumlah strip", type: "slider", group: "Gerak", min: 1, max: 4, step: 1 },
-    { key: "speed", label: "Kecepatan gulir", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
+    { key: "label", label: "Live labels", type: "text", group: "Content", placeholder: "INFO TERBARU" },
+    { key: "items", label: "Ticker items (separate with | or newline)", type: "textarea", group: "Content", placeholder: "Item one | Item two | Item three" },
+    { key: "rows", label: "Number of strips", type: "slider", group: "Motion", min: 1, max: 4, step: 1 },
+    { key: "speed", label: "Scroll speed", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+    {
+      key: "separator",
+      label: "Item separator",
+      type: "select",
+      group: "Style",
+      options: [
+        { value: "spark", label: "Spark" },
+        { value: "dot", label: "Dot" },
+        { value: "none", label: "None" },
+      ],
+    },
+    { key: "angled", label: "Tilted strips", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#ff3b30",
-    label: "INFO TERBARU",
-    items: "Template baru setiap minggu | Semua kata bisa diubah | Export MP4, WebM, GIF | Gratis dan lokal",
+    label: "LATEST INFORMATION",
+    items: "New templates every week | All words can be changed | Export MP4, WebM, GIF | Free and local",
     rows: 3,
     speed: 1,
+    separator: "spark",
+    angled: true,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -53,13 +67,16 @@ export const tickerTape: TemplateDef = defineTemplate({
     const label = str(c.params, "label", "").trim();
     const rows = clamp(Math.round(num(c.params, "rows", 3)), 1, 4);
     const speed = clamp(num(c.params, "speed", 1), 0.4, 3);
+    const angled = bool(c.params, "angled", true);
+    const sepRaw = str(c.params, "separator", "spark");
+    const separator = sepRaw === "dot" || sepRaw === "none" ? sepRaw : "spark";
     const rawItems = str(c.params, "items", "");
     let segs = rawItems
       .split(/[|\n]/)
       .map((s) => s.trim())
       .filter(Boolean)
       .slice(0, 12);
-    if (segs.length === 0) segs = ["Tulis item ticker di sini"];
+    if (segs.length === 0) segs = ["Write the ticker item here"];
 
     // Strip geometry.
     let rowH = Math.min(H * 0.17, 112 * u * fs);
@@ -103,7 +120,7 @@ export const tickerTape: TemplateDef = defineTemplate({
 
       ctx.save();
       ctx.translate(cx, rowCy);
-      ctx.rotate((ANGLES[r % ANGLES.length] * Math.PI) / 180);
+      if (angled) ctx.rotate((ANGLES[r % ANGLES.length] * Math.PI) / 180);
 
       // Strip body.
       ctx.save();
@@ -136,8 +153,9 @@ export const tickerTape: TemplateDef = defineTemplate({
           });
         }
         x += tw + sepGap;
-        if (x + sepW > -spanW / 2 - 4) {
-          drawSpark(ctx, x + sepW / 2, 0, sepW * 0.56, sepCol, 4);
+        if (separator !== "none" && x + sepW > -spanW / 2 - 4) {
+          if (separator === "dot") fillCircle(ctx, x + sepW / 2, 0, sepW * 0.24, sepCol);
+          else drawSpark(ctx, x + sepW / 2, 0, sepW * 0.56, sepCol, 4);
         }
         x += sepW + sepGap;
         idx++;

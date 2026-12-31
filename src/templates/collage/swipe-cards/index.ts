@@ -1,5 +1,5 @@
 import { clamp01, ease } from "../../../engine/easing";
-import { drawParagraph, drawPhotoCover, drawText, fillRR, withAlpha } from "../../../engine/draw";
+import { drawParagraph, drawPhotoCover, drawText, fillRR, strokeRR, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
@@ -11,22 +11,24 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
   omitFields: ["color"],
   name: "Swipe cards",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Kartu bertumpuk yang digeser satu per satu dengan indikator titik. 2–10 foto.",
+  categoryLabel: "Photo collage",
+  description: "Stacked cards are shifted one by one with a dot indicator. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     {
       key: "captions",
-      label: "Caption per kartu (satu per baris)",
+      label: "Caption per card (one per line)",
       type: "textarea",
-      group: "Konten",
-      placeholder: "Pagi\nSore\nMalam",
+      group: "Content",
+      placeholder: "Morning\\nAfternoon\\nEvening",
     },
-    { key: "interval", label: "Jeda geser (dtk)", type: "slider", group: "Gerak", min: 0.6, max: 4, step: 0.05 },
-    { key: "showDots", label: "Indikator titik", type: "boolean", group: "Gaya" },
-    { key: "showCount", label: "Penghitung kartu", type: "boolean", group: "Gaya" },
+    { key: "interval", label: "Slide delay (sec)", type: "slider", group: "Motion", min: 0.6, max: 4, step: 0.05 },
+    { key: "showDots", label: "Point indicator", type: "boolean", group: "Style" },
+    { key: "showCount", label: "Card counter", type: "boolean", group: "Style" },
+    { key: "captionScrim", label: "Caption gradient scrim", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -35,9 +37,11 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
     radius: 34,
     gap: 16,
     interval: 1.15,
-    captions: "Pagi di pantai\nSore yang hangat\nMalam penuh bintang\nKopi favorit\nJalan-jalan akhir pekan",
+    captions: "Morning on the beach\\nWarm afternoon\\nNight full of stars\\nFavorite coffee\\nWeekend trip",
     showDots: true,
     showCount: true,
+    captionScrim: true,
+    border: false,
     photoTransition: "zoom",
     kenBurns: true,
     spring: "lembut",
@@ -57,6 +61,8 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
     const captions = str(params, "captions", "").split("\n").map((s) => s.trim());
     const showDots = bool(params, "showDots", true);
     const showCount = bool(params, "showCount", true);
+    const captionScrim = bool(params, "captionScrim", true);
+    const showBorder = bool(params, "border", false);
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
 
     // Continuous wrapper; each step swipes one card away.
@@ -161,11 +167,13 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
         ctx.arcTo(-cardW / 2, -cardH / 2, cardW / 2, -cardH / 2, rr2);
         ctx.closePath();
         ctx.clip();
-        const scrim = ctx.createLinearGradient(0, cardH * 0.1, 0, cardH / 2);
-        scrim.addColorStop(0, "rgba(0,0,0,0)");
-        scrim.addColorStop(1, "rgba(0,0,0,0.62)");
-        ctx.fillStyle = scrim;
-        ctx.fillRect(-cardW / 2, cardH * 0.05, cardW, cardH * 0.45);
+        if (captionScrim) {
+          const scrim = ctx.createLinearGradient(0, cardH * 0.1, 0, cardH / 2);
+          scrim.addColorStop(0, "rgba(0,0,0,0)");
+          scrim.addColorStop(1, "rgba(0,0,0,0.62)");
+          ctx.fillStyle = scrim;
+          ctx.fillRect(-cardW / 2, cardH * 0.05, cardW, cardH * 0.45);
+        }
         drawParagraph(ctx, cap, -cardW / 2 + 36 * u, cardH / 2 - 108 * u * fs, {
           size: Math.min(42 * u * fs, cardW * 0.075),
           weight: 650,
@@ -190,6 +198,19 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
         ctx.arcTo(-cardW / 2, -cardH / 2, cardW / 2, -cardH / 2, rr3);
         ctx.closePath();
         ctx.stroke();
+        if (showBorder) {
+          const inset = Math.max(4 * u, Math.min(cardW, cardH) * 0.03);
+          strokeRR(
+            ctx,
+            -cardW / 2 + inset,
+            -cardH / 2 + inset,
+            cardW - inset * 2,
+            cardH - inset * 2,
+            Math.max(0, rr3 - inset * 0.6),
+            "rgba(255,255,255,0.92)",
+            Math.max(2, 5 * u),
+          );
+        }
       }
       // Card counter top-right
       if (showCount && slot.isTop) {

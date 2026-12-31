@@ -278,7 +278,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
           <Film className="h-4 w-4 text-accent-text" />
           Timeline
           <span className="font-mono text-[11px] font-normal text-label-2" data-testid="timeline-duration">
-            {formatClock(duration, true)} · {clipCount} klip
+            {formatClock(duration, true)} · {clipCount} {clipCount === 1 ? "clip" : "clips"}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -289,7 +289,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
               const s = useStudioStore.getState();
               if (s.selectedClipId) s.splitSelected(s.time);
             }}
-            title="Split klip terpilih di playhead (S)"
+            title="Split selected clip in playhead (S)"
             data-testid="timeline-split"
           >
             <Scissors className="h-3.5 w-3.5" />
@@ -299,7 +299,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             type="button"
             className="btn btn-ghost btn-sm !px-2"
             onClick={() => useStudioStore.getState().duplicateSelected()}
-            title="Duplikat klip terpilih"
+            title="Duplicate selected clips"
             data-testid="timeline-duplicate"
           >
             <Copy className="h-3.5 w-3.5" />
@@ -309,11 +309,11 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             type="button"
             className="btn btn-ghost btn-sm !px-2 text-red/90 hover:text-red"
             onClick={() => useStudioStore.getState().deleteSelected()}
-            title="Hapus klip terpilih (Delete)"
+            title="Delete selected clips (Delete)"
             data-testid="timeline-delete"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Hapus</span>
+            <span className="hidden sm:inline">Delete</span>
           </button>
         </div>
         <div className="hidden h-5 w-px bg-fill sm:block" />
@@ -322,7 +322,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             type="button"
             className="btn btn-ghost btn-sm !px-2"
             onClick={() => useStudioStore.getState().addEmptyTrack("visual")}
-            title="Tambah track visual kosong"
+            title="Add an empty visual track"
             data-testid="timeline-add-visual"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -332,7 +332,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             type="button"
             className="btn btn-ghost btn-sm !px-2"
             onClick={() => useStudioStore.getState().addEmptyTrack("audio")}
-            title="Tambah track audio kosong"
+            title="Add an empty audio track"
             data-testid="timeline-add-audio"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -345,7 +345,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             className={cn("btn btn-ghost btn-sm !px-2", snap && "!border-accent !bg-tint !text-accent-text")}
             aria-pressed={snap}
             onClick={() => useStudioStore.getState().setSnap(!snap)}
-            title="Snapping ke tepi klip & playhead"
+            title="Snapping to edge of clip & playhead"
             data-testid="timeline-snap"
           >
             <Magnet className="h-3.5 w-3.5" />
@@ -361,7 +361,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             max={320}
             step={1}
             value={pxPerSec}
-            aria-label="Zoom timeline (piksel per detik)"
+            aria-label="Timeline zoom (pixels per second)"
             data-testid="timeline-zoom"
             onChange={(e) => useStudioStore.getState().setPxPerSec(Number(e.target.value))}
           />
@@ -406,7 +406,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <IconButton
-                    label={track.hidden ? "Tampilkan track" : "Sembunyikan track"}
+                    label={track.hidden ? "Show tracks" : "Hide tracks"}
                     testId={`track-hide-${ti}`}
                     active={track.hidden}
                     onClick={() => useStudioStore.getState().toggleTrackFlag(ti, "hidden")}
@@ -414,7 +414,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                     {track.hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </IconButton>
                   <IconButton
-                    label={track.locked ? "Buka kunci track" : "Kunci track"}
+                    label={track.locked ? "Unlock tracks" : "Kunci track"}
                     testId={`track-lock-${ti}`}
                     active={track.locked}
                     onClick={() => useStudioStore.getState().toggleTrackFlag(ti, "locked")}
@@ -423,7 +423,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                   </IconButton>
                   {track.kind === "audio" ? (
                     <IconButton
-                      label={track.muted ? "Nyalakan suara track" : "Bisukan track"}
+                      label={track.muted ? "Turn on the track sound" : "Bisukan track"}
                       testId={`track-mute-${ti}`}
                       active={track.muted}
                       onClick={() => useStudioStore.getState().toggleTrackFlag(ti, "muted")}
@@ -432,7 +432,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                     </IconButton>
                   ) : null}
                   <IconButton
-                    label="Naikkan track (lebih ke depan)"
+                    label="Raise the track (further forward)"
                     testId={`track-up-${ti}`}
                     disabled={ti === 0}
                     onClick={() => useStudioStore.getState().moveTrackBy(ti, -1)}
@@ -440,7 +440,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                     <ArrowUp className="h-3.5 w-3.5" />
                   </IconButton>
                   <IconButton
-                    label="Turunkan track (lebih ke belakang)"
+                    label="Lower the track (further back)"
                     testId={`track-down-${ti}`}
                     disabled={ti === project.tracks.length - 1}
                     onClick={() => useStudioStore.getState().moveTrackBy(ti, 1)}
@@ -448,7 +448,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                     <ArrowDown className="h-3.5 w-3.5" />
                   </IconButton>
                   <IconButton
-                    label="Hapus track kosong"
+                    label="Delete empty tracks"
                     testId={`track-remove-${ti}`}
                     disabled={track.clips.length > 0 || sameKind.length <= 1}
                     danger
@@ -470,7 +470,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
               style={{ height: RULER_H }}
               onPointerDown={onRulerDown}
               data-testid="timeline-ruler"
-              title="Klik atau seret untuk memindahkan playhead"
+              title="Click or drag to move the playhead"
             >
               {ticks.map((t) => (
                 <div key={t} className="pointer-events-none absolute top-0" style={{ left: t * pxPerSec }}>
@@ -517,7 +517,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                         clip.muted && "opacity-55",
                       )}
                       style={{ left: clip.start * pxPerSec, width: w }}
-                      title={`${clip.name} · ${clip.start.toFixed(2)}–${clipEnd(clip).toFixed(2)} dtk${
+                      title={`${clip.name} · ${clip.start.toFixed(2)}–${clipEnd(clip).toFixed(2)}s${
                         track.locked ? " (track terkunci)" : ""
                       }`}
                       onPointerDown={(e) => onClipDown(e, clip, ti)}
@@ -540,14 +540,14 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                       <span
                         data-handle="start"
                         data-testid="clip-trim-start"
-                        title="Trim awal klip"
+                        title="Trim the beginning of the clip"
                         className="absolute inset-y-0 left-0 z-10 w-1.5 cursor-ew-resize bg-transparent transition group-hover:bg-fill"
                         onPointerDown={(e) => onTrimDown("start")(e, clip, ti)}
                       />
                       <span
                         data-handle="end"
                         data-testid="clip-trim-end"
-                        title="Trim akhir klip"
+                        title="Trim the end of the clip"
                         className="absolute inset-y-0 right-0 z-10 w-1.5 cursor-ew-resize bg-transparent transition group-hover:bg-fill"
                         onPointerDown={(e) => onTrimDown("end")(e, clip, ti)}
                       />
@@ -559,7 +559,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
 
             {clipCount === 0 ? (
               <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center px-4 text-center text-xs text-label-2" style={{ top: RULER_H + 18 }}>
-                Timeline kosong — impor video/audio atau tambahkan template &amp; teks dari panel kanan.
+                Empty timeline. Import video/audio or add a template &amp; text from the right panel.
               </div>
             ) : null}
 
@@ -574,7 +574,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
         </div>
       </div>
       <div className="border-t border-separator px-3 py-1.5 text-[11px] leading-relaxed text-label-2">
-        Seret klip untuk memindahkan, seret tepinya untuk trim, klik ruler untuk memindah playhead. Maksimal 3 menit.
+        Drag clips to move, drag their edges to trim, click the ruler to move the playhead. Max 3 minutes.
       </div>
     </section>
   );

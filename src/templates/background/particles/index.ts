@@ -6,21 +6,25 @@ import type { TemplateDef } from "../../../engine/types";
 export const bgParticles: TemplateDef = defineTemplate({
   id: "particles",
   omitFields: ["color", "fontSize"],
-  name: "Partikel",
+  name: "Particles",
   category: "background",
   categoryLabel: "Background",
-  description: "Loop partikel cahaya melayang dengan garis penghubung halus di antara partikel terdekat.",
+  description: "Loops of floating light particles with subtle connecting lines between nearby particles.",
   schema: [
-    { key: "count", label: "Jumlah partikel", type: "slider", group: "Gaya", min: 24, max: 140, step: 1 },
-    { key: "links", label: "Garis penghubung", type: "boolean", group: "Gaya" },
-    { key: "size", label: "Ukuran partikel", type: "slider", group: "Gaya", min: 0.5, max: 1.8, step: 0.05 },
-    { key: "cycles", label: "Siklus per durasi", type: "slider", group: "Gerak", min: 1, max: 3, step: 1 },
+    { key: "count", label: "Number of particles", type: "slider", group: "Style", min: 24, max: 140, step: 1 },
+    { key: "links", label: "Connecting line", type: "boolean", group: "Style" },
+    { key: "size", label: "Particle size", type: "slider", group: "Style", min: 0.5, max: 1.8, step: 0.05 },
+    { key: "cycles", label: "Cycles per duration", type: "slider", group: "Motion", min: 1, max: 3, step: 1 },
+    { key: "glow", label: "Glow strength", type: "slider", group: "Style", min: 0, max: 1.5, step: 0.05 },
+    { key: "linkReach", label: "Link reach", type: "slider", group: "Style", min: 0.08, max: 0.3, step: 0.01 },
   ],
   defaults: {
     count: 64,
     links: true,
     size: 1,
     cycles: 1,
+    glow: 1,
+    linkReach: 0.17,
     accent: "#7aa2ff",
     duration: 8,
     enter: "fade",
@@ -38,6 +42,8 @@ export const bgParticles: TemplateDef = defineTemplate({
     const phase = (t / dur) * Math.PI * 2 * cycles;
     const count = Math.max(8, Math.min(160, Math.round(num(c.params, "count", 64))));
     const size = Math.max(0.3, num(c.params, "size", 1));
+    const glowStrength = Math.max(0, num(c.params, "glow", 1));
+    const linkReach = Math.max(0.02, num(c.params, "linkReach", 0.17));
     const links = c.params.links !== false;
     const dark = theme.mode !== "light";
     const accent = theme.accent;
@@ -58,7 +64,7 @@ export const bgParticles: TemplateDef = defineTemplate({
 
     // Soft accent nebula.
     const neb = ctx.createRadialGradient(W * 0.34, H * 0.38, 0, W * 0.34, H * 0.38, Math.max(W, H) * 0.55);
-    neb.addColorStop(0, withAlpha(accent, dark ? 0.2 : 0.16));
+    neb.addColorStop(0, withAlpha(accent, (dark ? 0.2 : 0.16) * Math.min(1.5, glowStrength)));
     neb.addColorStop(1, withAlpha(accent, 0));
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, W, H);
@@ -85,7 +91,7 @@ export const bgParticles: TemplateDef = defineTemplate({
 
     // Links first (behind the dots).
     if (links) {
-      const thresh = Math.min(W, H) * 0.17;
+      const thresh = Math.min(W, H) * linkReach;
       const maxPts = Math.min(pts.length, 90);
       ctx.save();
       ctx.lineWidth = Math.max(1, 1.3 * u);
@@ -114,15 +120,18 @@ export const bgParticles: TemplateDef = defineTemplate({
     if (dark) ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      const glowR = p.r * 4.2;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
-      g.addColorStop(0, withAlpha(accent, 0.34 * p.a));
-      g.addColorStop(0.5, withAlpha(accent, 0.12 * p.a));
-      g.addColorStop(1, withAlpha(accent, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
-      ctx.fill();
+      const glowK = Math.min(1.5, glowStrength);
+      if (glowK > 0.01) {
+        const glowR = p.r * 4.2 * (0.6 + 0.4 * glowK);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
+        g.addColorStop(0, withAlpha(accent, 0.34 * p.a * glowK));
+        g.addColorStop(0.5, withAlpha(accent, 0.12 * p.a * glowK));
+        g.addColorStop(1, withAlpha(accent, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.globalAlpha = p.a;
       ctx.fillStyle = p.glow > 0.72 ? "#ffffff" : accent;
       ctx.beginPath();

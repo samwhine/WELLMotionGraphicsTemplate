@@ -31,19 +31,19 @@ export const NOTIF_GLYPHS: GlyphName[] = [
 
 export const NOTIF_GLYPH_OPTIONS: { value: string; label: string }[] = [
   { value: "upload", label: "Upload" },
-  { value: "bell", label: "Lonceng" },
-  { value: "heart", label: "Hati" },
-  { value: "comment", label: "Pesan" },
-  { value: "send", label: "Kirim" },
-  { value: "star", label: "Bintang" },
+  { value: "bell", label: "Bell" },
+  { value: "heart", label: "Heart" },
+  { value: "comment", label: "Order" },
+  { value: "send", label: "Send" },
+  { value: "star", label: "Star" },
   { value: "play", label: "Play" },
-  { value: "camera", label: "Kamera" },
-  { value: "image", label: "Gambar" },
-  { value: "user", label: "Pengguna" },
-  { value: "check", label: "Centang" },
-  { value: "bookmark", label: "Simpan" },
-  { value: "phone", label: "Telepon" },
-  { value: "video", label: "Video" },
+  { value: "camera", label: "Camera" },
+  { value: "image", label: "Image" },
+  { value: "user", label: "User" },
+  { value: "check", label: "Tick" },
+  { value: "bookmark", label: "Save" },
+  { value: "phone", label: "Telephone" },
+  { value: "video", label: "Videos" },
 ];
 
 export function notifGlyph(p: Params, key = "glyph", fallback: GlyphName = "bell"): GlyphName {

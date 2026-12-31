@@ -1,5 +1,5 @@
 import { clamp01, ease } from "../../../engine/easing";
-import { drawParagraph, drawText, fillRR, measureWidth, roundRectPath } from "../../../engine/draw";
+import { drawParagraph, drawText, fillRR, measureWidth, roundRectPath, strokeRR } from "../../../engine/draw";
 import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
@@ -24,37 +24,41 @@ const REACTIONS: { heart: boolean; emoji: string; count: number }[] = [
 
 export const discordNotification: TemplateDef = defineTemplate({
   id: "discord-notification",
-  name: "Notifikasi Discord",
+  name: "Discord Notifications",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Kartu notifikasi Discord dengan badge aplikasi, pesan, pratinjau tautan, reaksi emoji, dan tombol aksi.",
+  categoryLabel: "Social",
+  description: "Discord notification cards with app badges, messages, link previews, emoji reactions, and action buttons.",
   schema: [
-    { key: "avatar", label: "Foto avatar server (opsional)", type: "image", group: "Konten" },
-    { key: "server", label: "Nama server", type: "text", group: "Konten" },
-    { key: "badgeLabel", label: "Label badge", type: "text", group: "Konten", placeholder: "APLIKASI" },
-    { key: "channel", label: "Nama channel", type: "text", group: "Konten", placeholder: "pengumuman" },
-    { key: "timeLabel", label: "Waktu", type: "text", group: "Konten", placeholder: "Hari ini 09.41" },
-    { key: "message", label: "Isi pesan", type: "textarea", group: "Konten" },
-    { key: "linkTitle", label: "Judul pratinjau tautan", type: "text", group: "Konten" },
-    { key: "linkSub", label: "Keterangan pratinjau tautan", type: "text", group: "Konten" },
-    { key: "buttonLabel", label: "Tombol utama", type: "text", group: "Konten" },
-    { key: "secondaryLabel", label: "Tombol kedua", type: "text", group: "Konten" },
-    { key: "showReactions", label: "Tampilkan reaksi emoji", type: "boolean", group: "Konten" },
+    { key: "avatar", label: "Server avatar photo (optional)", type: "image", group: "Content" },
+    { key: "server", label: "Server name", type: "text", group: "Content" },
+    { key: "badgeLabel", label: "Badge labels", type: "text", group: "Content", placeholder: "APLIKASI" },
+    { key: "channel", label: "Channel name", type: "text", group: "Content", placeholder: "announcement" },
+    { key: "timeLabel", label: "Time", type: "text", group: "Content", placeholder: "Today 09.41" },
+    { key: "message", label: "Message content", type: "textarea", group: "Content" },
+    { key: "linkTitle", label: "Link preview title", type: "text", group: "Content" },
+    { key: "linkSub", label: "Link preview description", type: "text", group: "Content" },
+    { key: "buttonLabel", label: "Main button", type: "text", group: "Content" },
+    { key: "secondaryLabel", label: "Second button", type: "text", group: "Content" },
+    { key: "showReactions", label: "Show emoji reactions", type: "boolean", group: "Content" },
+    { key: "showLink", label: "Show link preview", type: "boolean", group: "Content" },
+    { key: "outline", label: "Accent border on the card", type: "boolean", group: "Style" },
   ],
   defaults: {
     style: "light",
     accent: "#5865F2",
     avatar: "",
-    server: "Studio Gerak",
+    server: "Motion Studio",
     badgeLabel: "APLIKASI",
     channel: "pengumuman",
-    timeLabel: "Hari ini 09.41",
-    message: "Template pack baru sudah rilis! 12 template segar plus efek baru siap dipakai di proyekmu.",
-    linkTitle: "Template Pack 2.0 — 12 template baru",
+    timeLabel: "Today 09.41",
+    message: "New template pack has been released! 12 fresh templates plus new effects ready to use in your projects.",
+    linkTitle: "Template Pack 2.0 · 12 new templates",
     linkSub: "studiogerak.id/rilis-2-0",
-    buttonLabel: "Buka di Studio",
-    secondaryLabel: "Tandai dibaca",
+    buttonLabel: "Open in Studio",
+    secondaryLabel: "Mark as read",
     showReactions: true,
+    showLink: true,
+    outline: false,
     duration: 5.5,
     enter: "slide-up",
     enterDur: 0.5,
@@ -70,16 +74,18 @@ export const discordNotification: TemplateDef = defineTemplate({
     const ts = timeScale(avail, 3.1);
     const at = (sec: number) => sec * ts;
 
-    const server = str(c.params, "server", "Studio Gerak");
+    const server = str(c.params, "server", "Motion Studio");
     const badgeLabel = str(c.params, "badgeLabel", "APLIKASI").toUpperCase();
     const channel = str(c.params, "channel", "pengumuman");
-    const timeLabel = str(c.params, "timeLabel", "Hari ini 09.41");
+    const timeLabel = str(c.params, "timeLabel", "Today 09.41");
     const message = str(c.params, "message", "");
     const linkTitle = str(c.params, "linkTitle", "");
     const linkSub = str(c.params, "linkSub", "");
-    const buttonLabel = str(c.params, "buttonLabel", "Buka di Studio");
+    const buttonLabel = str(c.params, "buttonLabel", "Open in Studio");
     const secondaryLabel = str(c.params, "secondaryLabel", "Tandai dibaca");
     const showReactions = bool(c.params, "showReactions", true);
+    const showLink = bool(c.params, "showLink", true);
+    const outline = bool(c.params, "outline", false);
 
     // Blurple top accent line + brand row.
     ctx.save();
@@ -98,8 +104,8 @@ export const discordNotification: TemplateDef = defineTemplate({
     fillRR(ctx, 66, 68, 6, 7, 3, accent);
     fillRR(ctx, 78, 68, 6, 7, 3, accent);
     drawText(ctx, "Discord", 118, 68, { size: 30 * S, weight: 700, color: primary, baseline: "middle", maxWidth: 280 });
-    drawText(ctx, "Notifikasi", 236, 69, { size: 25 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 260 });
-    drawText(ctx, "sekarang", 950, 69, { size: 23 * S, weight: 550, color: muted, align: "right", baseline: "middle", maxWidth: 200 });
+    drawText(ctx, "Notifications", 236, 69, { size: 25 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 260 });
+    drawText(ctx, "now", 950, 69, { size: 23 * S, weight: 550, color: muted, align: "right", baseline: "middle", maxWidth: 200 });
     ctx.restore();
     fillRR(ctx, 44, 130, W - 88, 2, 1, theme.border);
 
@@ -168,7 +174,7 @@ export const discordNotification: TemplateDef = defineTemplate({
     }
 
     // Link preview embed.
-    if (linkTitle || linkSub) {
+    if (showLink && (linkTitle || linkSub)) {
       const eIn = reveal(t, at(0.36), 0.45);
       const ey = bodyBottom + 24;
       const eh = 96;
@@ -238,6 +244,7 @@ export const discordNotification: TemplateDef = defineTemplate({
     drawText(ctx, secondaryLabel, 516 + 218, by + bh / 2 + 1, { size: 28 * S, weight: 650, color: primary, align: "center", baseline: "middle", maxWidth: 390 });
     ctx.restore();
 
+    if (outline) strokeRR(ctx, 2.5, 2.5, W - 5, H - 5, 38, withAlpha(accent, 0.72), 3.5);
     void ease;
     void H;
     closeScene(sc);

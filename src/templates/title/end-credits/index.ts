@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, withAlpha } from "../../../engine/draw";
-import { defineTemplate, recordList, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, recordList, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { closeScene, openScene, reveal, timeScale } from "../../_shared/social-kit";
 
@@ -8,36 +8,40 @@ export const endCredits: TemplateDef = defineTemplate({
   id: "end-credits",
   name: "End credits",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Kredit penutup menggulir rapi di dalam kartu, judul di atas, dan ucapan terima kasih di bawah.",
+  categoryLabel: "Title",
+  description: "The closing credits scroll neatly inside the card, title above, and acknowledgments below.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
     {
       key: "credits",
-      label: "Daftar kredit",
+      label: "List of credits",
       type: "list",
-      group: "Konten",
+      group: "Content",
       minItems: 1,
       maxItems: 10,
       itemLabelKey: "name",
       itemFields: [
-        { key: "role", label: "Peran", type: "text", placeholder: "Sutradara" },
-        { key: "name", label: "Nama", type: "text", placeholder: "Nama orang" },
+        { key: "role", label: "Role", type: "text", placeholder: "Director" },
+        { key: "name", label: "Name", type: "text", placeholder: "Person's name" },
       ],
-      defaultItem: { role: "Peran", name: "Nama" },
+      defaultItem: { role: "Peran", name: "Name" },
     },
-    { key: "footer", label: "Teks penutup", type: "text", group: "Konten" },
+    { key: "footer", label: "Closing text", type: "text", group: "Content" },
+    { key: "showNumbers", label: "Number the credits (01, 02, ...)", type: "boolean", group: "Content" },
+    { key: "scrollSpeed", label: "Scroll speed", type: "slider", group: "Motion", min: 0.5, max: 1.8, step: 0.05 },
   ],
   defaults: {
     title: "Kredit",
     credits: [
       { role: "Sutradara", name: "Raka Mahendra" },
-      { role: "Desain & Animasi", name: "Kayla Putri" },
-      { role: "Penulis Naskah", name: "Dimas Anggara" },
-      { role: "Musik", name: "Nada Studio" },
-      { role: "Produksi", name: "Studio Sebelas" },
+      { role: "Design & Animation", name: "Kayla Putri" },
+      { role: "Scriptwriter", name: "Dimas Anggara" },
+      { role: "Music", name: "Studio Tone" },
+      { role: "Produksi", name: "Studio Eleven" },
     ],
-    footer: "Terima kasih sudah menonton",
+    footer: "Thanks for watching",
+    showNumbers: false,
+    scrollSpeed: 1,
     duration: 8,
     enter: "fade",
     exit: "fade",
@@ -54,6 +58,8 @@ export const endCredits: TemplateDef = defineTemplate({
     const at = (s: number) => s * ts;
     const title = str(c.params, "title", "Kredit").trim();
     const footer = str(c.params, "footer", "").trim();
+    const showNumbers = bool(c.params, "showNumbers", false);
+    const scrollSpeed = Math.min(1.8, Math.max(0.5, num(c.params, "scrollSpeed", 1)));
     const rows = recordList(c.params, "credits")
       .map((r) => ({ role: str(r, "role", "").trim(), name: str(r, "name", "").trim() }))
       .filter((r) => r.role || r.name);
@@ -90,7 +96,7 @@ export const endCredits: TemplateDef = defineTemplate({
     const contentH = rows.length * rowH;
     // Empty space above first row so it enters from below the clip edge.
     const travel = contentH + clipH * 0.55;
-    const scrollP = ease("ease-in-out", clamp01((t - at(0.28)) / Math.max(0.5, (avail - at(0.28)) * 0.86)));
+    const scrollP = ease("ease-in-out", clamp01(((t - at(0.28)) * scrollSpeed) / Math.max(0.5, (avail - at(0.28)) * 0.86)));
     const offset = clipH * 0.55 - scrollP * travel;
 
     if (rows.length > 0) {
@@ -103,7 +109,8 @@ export const endCredits: TemplateDef = defineTemplate({
         const r = rows[i];
         const rowTop = clipTop + offset + i * rowH;
         const yRole = rowTop + roleSize * 0.2;
-        drawText(ctx, r.role.toUpperCase(), W / 2, yRole, {
+        const roleText = showNumbers ? `${String(i + 1).padStart(2, "0")}  ·  ${r.role.toUpperCase()}` : r.role.toUpperCase();
+        drawText(ctx, roleText, W / 2, yRole, {
           size: roleSize,
           weight: 600,
           color: accent,

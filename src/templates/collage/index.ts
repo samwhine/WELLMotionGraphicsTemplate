@@ -19,6 +19,11 @@ import { collageTriptych } from "./triptych";
 import { collageOrbitRing } from "./orbit-ring";
 import { collageEditorial } from "./editorial-collage";
 import { collageScrapbook } from "./scrapbook";
+import { collageMasonry } from "./masonry";
+import { collagePhotoStrip } from "./photo-strip";
+import { collageAccordion } from "./accordion";
+import { collageReel } from "./reel";
+import { collagePhotoCarousel } from "./photo-carousel";
 
 export const collageTemplates: TemplateDef[] = [
   collageGrid,
@@ -41,4 +46,9 @@ export const collageTemplates: TemplateDef[] = [
   collageOrbitRing,
   collageEditorial,
   collageScrapbook,
+  collageMasonry,
+  collagePhotoStrip,
+  collageAccordion,
+  collageReel,
+  collagePhotoCarousel,
 ];

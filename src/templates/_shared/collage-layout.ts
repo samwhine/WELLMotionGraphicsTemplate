@@ -120,26 +120,26 @@ export interface PhotoLimits {
 }
 
 export const PHOTO_LIMITS: Record<string, PhotoLimits> = {
-  grid: { min: 1, max: 9, label: "Grid rapi" },
+  grid: { min: 1, max: 9, label: "Neat grid" },
   bento: { min: 2, max: 6, label: "Bento" },
   polaroid: { min: 2, max: 8, label: "Polaroid" },
-  filmstrip: { min: 3, max: 12, label: "Film strip" },
-  "carousel-3d": { min: 2, max: 10, label: "Carousel 3D" },
+  filmstrip: { min: 3, max: 12, label: "Film strips" },
+  "carousel-3d": { min: 2, max: 10, label: "3D Carousel" },
   "swipe-cards": { min: 2, max: 10, label: "Swipe cards" },
   "loop-marquee": { min: 1, max: 20, label: "Loop marquee" },
-  "carousel-feed": { min: 1, max: 10, label: "Carousel feed" },
-  "slide-left": { min: 2, max: 10, label: "Slide kiri" },
-  "slide-right": { min: 2, max: 10, label: "Slide kanan" },
-  "slide-up": { min: 2, max: 10, label: "Slide atas" },
-  "slide-down": { min: 2, max: 10, label: "Slide bawah" },
-  "card-stack": { min: 2, max: 10, label: "Card stack" },
-  "flip-deck": { min: 2, max: 10, label: "Flip deck" },
-  "photo-tunnel": { min: 2, max: 10, label: "Terowongan foto" },
-  "split-duo": { min: 2, max: 10, label: "Split duo" },
+  "carousel-feed": { min: 1, max: 10, label: "Carousel feeds" },
+  "slide-left": { min: 2, max: 10, label: "Left slide" },
+  "slide-right": { min: 2, max: 10, label: "Slide right" },
+  "slide-up": { min: 2, max: 10, label: "Top slide" },
+  "slide-down": { min: 2, max: 10, label: "Slide down" },
+  "card-stack": { min: 2, max: 10, label: "Card stacks" },
+  "flip-deck": { min: 2, max: 10, label: "Flip decks" },
+  "photo-tunnel": { min: 2, max: 10, label: "Photo tunnel" },
+  "split-duo": { min: 2, max: 10, label: "Split duos" },
   triptych: { min: 3, max: 10, label: "Triptych" },
-  "orbit-ring": { min: 2, max: 10, label: "Orbit ring" },
-  "editorial-collage": { min: 3, max: 5, label: "Kolase editorial" },
-  scrapbook: { min: 2, max: 6, label: "Scrapbook" },
+  "orbit-ring": { min: 2, max: 10, label: "Ring orbits" },
+  "editorial-collage": { min: 3, max: 5, label: "Editorial collage" },
+  scrapbook: { min: 2, max: 6, label: "Scrapbooks" },
 };
 
 import { PHOTO_TRANSITION_OPTIONS } from "../../engine/schema";
@@ -148,14 +148,14 @@ import type { ParamField, Params } from "../../engine/types";
 
 export function photoFields(maxPhotos: number, minPhotos: number, includeTransition = true, omit: string[] = []): ParamField[] {
   const fields: ParamField[] = [
-    { key: "photos", label: "Foto", type: "photos", group: "Konten", maxPhotos, minPhotos },
+    { key: "photos", label: "Photo", type: "photos", group: "Content", maxPhotos, minPhotos },
     ...(includeTransition
-      ? ([{ key: "photoTransition", label: "Transisi foto", type: "select", group: "Gerak", options: PHOTO_TRANSITION_OPTIONS }] as ParamField[])
+      ? ([{ key: "photoTransition", label: "Photo transition", type: "select", group: "Motion", options: PHOTO_TRANSITION_OPTIONS }] as ParamField[])
       : []),
-    { key: "kenBurns", label: "Ken Burns (zoom halus)", type: "boolean", group: "Gerak" },
-    { key: "gap", label: "Jarak antar foto", type: "slider", group: "Gaya", min: 0, max: 80, step: 2 },
-    { key: "radius", label: "Radius sudut", type: "slider", group: "Gaya", min: 0, max: 80, step: 2 },
-    { key: "photoStagger", label: "Jeda antar foto (dtk)", type: "slider", group: "Gerak", min: 0.02, max: 0.4, step: 0.01 },
+    { key: "kenBurns", label: "Ken Burns (smooth zoom)", type: "boolean", group: "Motion" },
+    { key: "gap", label: "Distance between photos", type: "slider", group: "Style", min: 0, max: 80, step: 2 },
+    { key: "radius", label: "Corner radius", type: "slider", group: "Style", min: 0, max: 80, step: 2 },
+    { key: "photoStagger", label: "Delay between photos (sec)", type: "slider", group: "Motion", min: 0.02, max: 0.4, step: 0.01 },
   ];
   return fields.filter((f) => !omit.includes(f.key));
 }
@@ -176,10 +176,10 @@ export function validatePhotoCount(templateId: string, count: number): { ok: boo
   const lim = PHOTO_LIMITS[templateId];
   if (!lim) return { ok: true, message: "" };
   if (count > lim.max) {
-    return { ok: false, message: `${lim.label} maksimal ${lim.max} foto. Kamu memilih ${count} foto, jadi ${count - lim.max} foto ditolak.` };
+    return { ok: false, message: `${lim.label} allows up to ${lim.max} photos. You picked ${count}, so ${count - lim.max} were rejected.` };
   }
   if (count < lim.min) {
-    return { ok: false, message: `${lim.label} butuh minimal ${lim.min} foto. Tambah ${lim.min - count} foto lagi.` };
+    return { ok: false, message: `${lim.label} needs at least ${lim.min} photos. Add ${lim.min - count} more.` };
   }
   return { ok: true, message: "" };
 }

@@ -54,7 +54,7 @@ function PlatformStrip({ fontsReady }: { fontsReady: boolean }) {
       height={110}
       className="block w-full max-w-full rounded-xl border border-separator bg-grouped"
       data-testid="check-platforms"
-      aria-label="Logo platform dari simple-icons"
+      aria-label="Platform logo from simple-icons"
     />
   );
 }
@@ -76,7 +76,7 @@ function CheckCard({
         <h2 className="text-sm font-semibold">{title}</h2>
         {ok === undefined ? null : ok ? (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-text">
-            <CheckCircle2 className="h-3.5 w-3.5" /> siap
+            <CheckCircle2 className="h-3.5 w-3.5" /> ready
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-text">
@@ -128,7 +128,7 @@ export default function CheckPage() {
         if (alive) setCaps(c);
       })
       .catch((err: unknown) => {
-        if (alive) setCapError(err instanceof Error ? err.message : "Gagal memeriksa encoder.");
+        if (alive) setCapError(err instanceof Error ? err.message : "Failed to check encoder.");
       });
     return () => {
       alive = false;
@@ -142,9 +142,9 @@ export default function CheckPage() {
     <div className="min-h-screen" data-testid="check-page">
       <header className="glass-bar sticky top-0 z-20">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="btn btn-ghost btn-sm" data-testid="check-back">
+          <Link href="/templates/" className="btn btn-ghost btn-sm" data-testid="check-back">
             <ArrowLeft className="h-4 w-4" />
-            Galeri
+            Gallery
           </Link>
           <Image
             src="/well-logo.png"
@@ -154,8 +154,8 @@ export default function CheckPage() {
             className="h-5 w-auto flex-none sm:h-7"
             data-testid="check-logo"
           />
-          <h1 className="min-w-0 text-[13px] font-bold leading-tight sm:text-base">Pemeriksaan browser &amp; library</h1>
-          <span className="ml-auto hidden text-[11px] text-label-2 sm:inline">/check · lokal, tanpa unggahan</span>
+          <h1 className="min-w-0 text-[13px] font-bold leading-tight sm:text-base">Browser &amp; library check</h1>
+          <span className="ml-auto hidden text-[11px] text-label-2 sm:inline">/check · local, no upload</span>
         </div>
       </header>
 
@@ -170,7 +170,7 @@ export default function CheckPage() {
                 data-ok={f.ok ? "true" : "false"}
               >
                 <span style={{ fontFamily: f.family }} className="text-base font-semibold">
-                  {f.label} — Halo 123 👋
+                  {f.label} · Halo 123 👋
                 </span>
                 {f.ok ? (
                   <CheckCircle2 className="h-4 w-4 text-green-text" />
@@ -181,18 +181,18 @@ export default function CheckPage() {
             ))}
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-label-2">
-            Teks di canvas tetap memakai Inter Variable + Noto Color Emoji setelah font selesai dimuat.
+            Canvas text still uses Inter Variable + Noto Color Emoji after the fonts finish loading.
           </p>
         </CheckCard>
 
         <CheckCard title="simple-icons (logo platform)" ok={fontsReady} testId="check-simple-icons">
           <PlatformStrip fontsReady={fontsReady} />
           <p className="mt-2 text-[11px] leading-relaxed text-label-2">
-            {Object.keys(PLATFORMS).length} merek resmi digambar dari path SVG simple-icons (24×24 viewBox).
+            {Object.keys(PLATFORMS).length} official brands drawn from simple-icons SVG paths (24×24 viewBox).
           </p>
         </CheckCard>
 
-        <CheckCard title="Ikon Lucide" testId="check-lucide">
+        <CheckCard title="Lucide icons" testId="check-lucide">
           <div className="flex flex-wrap gap-2" data-testid="check-lucide-row">
             {[Sparkles, Film, Clapperboard, Download, Music2, Type].map((Icon, i) => (
               <span
@@ -209,16 +209,16 @@ export default function CheckPage() {
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br bg-tint p-4">
             <Glass variant="regular" interactive className="flex flex-wrap items-center gap-2 rounded-2xl p-3">
               <Button variant="filled" size="sm" data-testid="glisse-btn-filled">
-                Simpan
+                Save
               </Button>
               <Button variant="glass" size="sm" data-testid="glisse-btn-glass">
-                Batal
+                Cancel
               </Button>
               <Button variant="glass" size="sm" destructive data-testid="glisse-btn-destructive">
-                Hapus
+                Delete
               </Button>
               <Button variant="glass" size="sm" loading data-testid="glisse-btn-loading">
-                Memuat
+                Loading
               </Button>
             </Glass>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -233,7 +233,7 @@ export default function CheckPage() {
                 size="sm"
               />
               <div className="flex items-center gap-2 rounded-xl border border-separator bg-fill-2 px-3 py-1.5">
-                <span className="text-xs text-label">Aktif</span>
+                <span className="text-xs text-label">On</span>
                 <Switch checked={toggle} onCheckedChange={setToggle} aria-label="Contoh switch Glisse" />
               </div>
               <div className="flex min-w-[150px] flex-1 items-center gap-2 rounded-xl border border-separator bg-fill-2 px-3 py-1.5">
@@ -250,11 +250,11 @@ export default function CheckPage() {
             </div>
           </div>
           <p className="mt-2 text-[11px] text-label-2">
-            Segmen: {segment} · switch: {toggle ? "nyala" : "mati"} · slider: {slide}
+            Segment: {segment} · switch: {toggle ? "on" : "off"} · slider: {slide}
           </p>
         </CheckCard>
 
-        <CheckCard title="Motion (animasi UI)" testId="check-motion">
+        <CheckCard title="Motion (UI animation)" testId="check-motion">
           <div className="relative flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-separator bg-grouped">
             <motion.div
               data-testid="check-motion-box"
@@ -264,7 +264,7 @@ export default function CheckPage() {
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
             >
               <Sparkles className="h-4 w-4" />
-              Motion aktif
+              Motion active
             </motion.div>
           </div>
         </CheckCard>
@@ -280,36 +280,36 @@ export default function CheckPage() {
             <div className="space-y-1.5 font-mono text-xs" data-testid="check-caps-list">
               {(
                 [
-                  ["avc", "H.264 video (MP4)", caps.avc],
+                  ["avc", "H.264 videos (MP4)", caps.avc],
                   ["vp9", "VP9 video (WebM alpha)", caps.vp9],
                   ["aac", "AAC audio (MP4)", caps.aac],
                   ["opus", "Opus audio (WebM)", caps.opus],
                   ["mp4", "Export MP4", caps.mp4],
-                  ["webm-alpha", "Export WebM transparan", caps.webmAlpha],
+                  ["webm-alpha", "Export WebM transparent", caps.webmAlpha],
                   ["mp4Audio", "MP4 + audio", caps.mp4Audio],
                   ["webmAudio", "WebM + audio", caps.webmAudio],
                 ] as const
               ).map(([key, label, ok]) => (
                 <div key={key} className="flex items-center justify-between gap-2" data-testid={`cap-${key}`} data-ok={ok ? "true" : "false"}>
                   <span className="text-label">{label}</span>
-                  <span className={ok ? "text-green-text" : "text-orange-text"}>{ok ? "didukung" : "tidak tersedia"}</span>
+                  <span className={ok ? "text-green-text" : "text-orange-text"}>{ok ? "supported" : "not available"}</span>
                 </div>
               ))}
               <p className="pt-1 font-sans text-[11px] leading-relaxed text-label-2">
-                {barrierCount}/4 encoder dasar tersedia di browser ini. ZIP PNG sequence, PNG, dan JPG selalu tersedia
-                tanpa WebCodecs.
+                {barrierCount}/4 core encoders are available in this browser. ZIP PNG sequence, PNG, and JPG are always available
+                without WebCodecs.
               </p>
             </div>
           ) : (
-            <div className="text-xs text-label-2">Memeriksa encoder video &amp; audio…</div>
+            <div className="text-xs text-label-2">Checking video & audio encoder…</div>
           )}
         </CheckCard>
 
-        <CheckCard title="Registry template" ok={registryOk} testId="check-registry">
+        <CheckCard title="Template registry" ok={registryOk} testId="check-registry">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">{TEMPLATES.length} template</span>
             <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">
-              {new Set(TEMPLATES.map((t) => t.category)).size} kategori
+              {new Set(TEMPLATES.map((t) => t.category)).size} categories
             </span>
             <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">
               {TEMPLATES.filter((t) => t.exportKind === "feed").length} feed
@@ -317,7 +317,7 @@ export default function CheckPage() {
           </div>
           {registryOk ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-green-text">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Semua schema default &amp; id unik valid.
+              <CheckCircle2 className="h-3.5 w-3.5" /> All default schemas &amp; unique ids are valid.
             </p>
           ) : (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-red" data-testid="check-registry-problems">

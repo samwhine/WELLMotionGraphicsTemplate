@@ -1,6 +1,6 @@
 /**
  * Shared visual kit for the "social" template category.
- * Designs are original, platform-inspired layouts — logos come from simple-icons only to identify platforms.
+ * Designs are original, platform-inspired layouts. Logos come from simple-icons only to identify platforms.
  * All scene coordinates are in a 1000-wide design space; `openScene` maps that space into the canvas safe rect.
  */
 import {
@@ -246,13 +246,13 @@ export function formatCompact(n: number): string {
 
 export function normalizeHandle(value: string): string {
   const v = value.trim();
-  if (!v) return "@akun";
+  if (!v) return "@account";
   return v.startsWith("@") ? v : `@${v}`;
 }
 
 export function normalizeHashtag(value: string): string {
   const v = value.trim();
-  if (!v) return "#konten";
+  if (!v) return "#content";
   return v.startsWith("#") ? v : `#${v}`;
 }
 
@@ -703,7 +703,7 @@ export interface CommentItem {
 
 export function readComments(params: Params, key = "comments"): CommentItem[] {
   return asRecordArray(params, key).map((r) => ({
-    user: typeof r.user === "string" ? r.user : "pengguna",
+    user: typeof r.user === "string" ? r.user : "user",
     text: typeof r.text === "string" ? r.text : "",
     likes: num(r, "likes", 0),
     verified: r.verified === true,
@@ -720,8 +720,8 @@ export interface AccountItem {
 
 export function readAccounts(params: Params, key = "accounts"): AccountItem[] {
   return asRecordArray(params, key).map((r) => ({
-    name: typeof r.name === "string" ? r.name : "Akun",
-    handle: typeof r.handle === "string" ? r.handle : "@akun",
+    name: typeof r.name === "string" ? r.name : "Account",
+    handle: typeof r.handle === "string" ? r.handle : "@account",
     bio: typeof r.bio === "string" ? r.bio : "",
     followers: num(r, "followers", 0),
     verified: r.verified === true,
@@ -748,7 +748,7 @@ export interface ReplyItem {
 
 export function readReplies(params: Params, key = "replies"): ReplyItem[] {
   return asRecordArray(params, key).map((r) => ({
-    name: typeof r.name === "string" ? r.name : "pengguna",
+    name: typeof r.name === "string" ? r.name : "user",
     text: typeof r.text === "string" ? r.text : "",
     likes: num(r, "likes", 0),
   }));

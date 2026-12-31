@@ -479,11 +479,11 @@ export const useStudioStore = create<StudioState>((set, get) => ({
 
   removeAsset: (assetId) => {
     const state = get();
-    if (!state.project) return { ok: false, reason: "Belum ada proyek." };
+    if (!state.project) return { ok: false, reason: "No project yet." };
     for (const track of state.project.tracks) {
       for (const clip of track.clips) {
         if (clip.assetId === assetId) {
-          return { ok: false, reason: "Media masih dipakai klip di timeline. Hapus klipnya dulu." };
+          return { ok: false, reason: "The media is still used by clips on the timeline. Delete those clips first." };
         }
       }
     }

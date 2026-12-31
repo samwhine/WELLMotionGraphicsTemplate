@@ -89,10 +89,9 @@ export function StudioInspector({ project }: { project: StudioProject }) {
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-separator bg-fill-2 text-label-2">
           <Scissors className="h-5 w-5" />
         </div>
-        <div className="text-sm font-semibold text-label">Belum ada klip terpilih</div>
+        <div className="text-sm font-semibold text-label">There are no selected clips yet</div>
         <p className="max-w-xs text-xs leading-relaxed text-label-2">
-          Klik salah satu klip di timeline untuk mengatur posisi, skala, rotasi, opacity, keyframe, transisi masuk/keluar,
-          effect, volume, dan teks.
+          Click a clip in the timeline to adjust position, scale, rotation, opacity, keyframes, in/out transitions, effects, volume, and text.
         </p>
       </div>
     );
@@ -117,7 +116,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
     <div className="scroll-thin h-full space-y-3 overflow-y-auto p-3" data-testid="studio-inspector" data-clip-id={clip.id} data-kind={clip.kind}>
       {trackLocked ? (
         <div className="rounded-xl border border-orange/30 bg-orange/10 px-3 py-2 text-[11px] leading-relaxed text-orange-text">
-          Track ini terkunci. Buka kunci di header timeline untuk mengubah klip.
+          This track is locked. Unlock it in the timeline header to edit clips.
         </div>
       ) : null}
 
@@ -135,7 +134,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
           type="text"
           className="input input-sm"
           value={clip.name}
-          aria-label="Nama klip"
+          aria-label="Clip name"
           data-testid="insp-name"
           onChange={(e) => setProps({ name: e.target.value }, "name")}
         />
@@ -165,7 +164,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             data-testid="insp-delete"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Hapus
+            Delete
           </button>
         </div>
       </div>
@@ -178,13 +177,13 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             className="input"
             rows={3}
             value={clip.text ?? ""}
-            placeholder="Tulis teks di sini…"
-            aria-label="Isi teks"
+            placeholder="Write text here…"
+            aria-label="Body text"
             data-testid="insp-text"
             onChange={(e) => setProps({ text: e.target.value }, "text")}
           />
           <SliderRow
-            label="Ukuran font"
+            label="Font size"
             value={clip.fontSize ?? 84}
             min={20}
             max={240}
@@ -211,12 +210,12 @@ export function StudioInspector({ project }: { project: StudioProject }) {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-medium text-label-2">Warna teks</span>
+              <span className="mb-1 block text-[11px] font-medium text-label-2">Text color</span>
               <input
                 type="color"
                 className="swatch !h-8 !w-full"
                 value={clip.color && /^#[0-9a-fA-F]{6}$/.test(clip.color) ? clip.color : "#ffffff"}
-                aria-label="Warna teks"
+                aria-label="Text color"
                 data-testid="insp-color"
                 onChange={(e) => setProps({ color: e.target.value }, "color")}
               />
@@ -224,13 +223,13 @@ export function StudioInspector({ project }: { project: StudioProject }) {
           </div>
           <div className="flex items-end gap-2">
             <label className="block min-w-0 flex-1">
-              <span className="mb-1 block text-[11px] font-medium text-label-2">Latar teks (hex, kosong = transparan)</span>
+              <span className="mb-1 block text-[11px] font-medium text-label-2">Text background (hex, blank = transparent)</span>
               <input
                 type="text"
                 className="input input-sm font-mono text-xs"
                 value={clip.background ?? ""}
                 placeholder="contoh: #0a84ff"
-                aria-label="Latar teks"
+                aria-label="Text background"
                 data-testid="insp-textbg"
                 onChange={(e) => setProps({ background: e.target.value }, "textbg")}
               />
@@ -242,7 +241,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
               data-testid="insp-textbg-clear"
             >
               <X className="h-3.5 w-3.5" />
-              Kosongkan
+              Clear
             </button>
           </div>
         </div>
@@ -252,7 +251,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
         <div className="panel-soft p-3">
           <SectionTitle>Gambar</SectionTitle>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-label-2">Penyesuaian dalam bingkai</span>
+            <span className="mb-1 block text-[11px] font-medium text-label-2">Adjustments in the frame</span>
             <select
               className="input input-sm"
               value={clip.fit ?? "cover"}
@@ -260,7 +259,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
               onChange={(e) => setProps({ fit: e.target.value === "contain" ? "contain" : "cover" }, "fit")}
             >
               <option value="cover">Cover (penuhi bingkai)</option>
-              <option value="contain">Contain (muat di tengah)</option>
+              <option value="contain">Contain (load in the middle)</option>
             </select>
           </label>
         </div>
@@ -268,37 +267,36 @@ export function StudioInspector({ project }: { project: StudioProject }) {
 
       {clip.kind === "template" ? (
         <div className="rounded-xl border border-separator bg-fill-2 px-3 py-2 text-[11px] leading-relaxed text-label-2">
-          Parameter teks, foto, dan warna template tersimpan di klip ini. Untuk mengubahnya, buka template di galeri
-          lewat tombol <span className="text-label">Edit di galeri</span>, lalu kembali ke Studio.
+          The template&apos;s text, photo, and color parameters are stored on this clip. To change them, open the template in the gallery, then return to Studio.
         </div>
       ) : null}
 
       {/* Timing */}
       <div className="panel-soft p-3">
-        <SectionTitle>Tempo klip</SectionTitle>
+        <SectionTitle>Clip tempo</SectionTitle>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-label-2">Mulai (dtk)</span>
+            <span className="mb-1 block text-[11px] font-medium text-label-2">Start (sec)</span>
             <NumberInput
               value={r2(clip.start)}
               min={0}
               max={180}
               step={0.05}
               testId="insp-start"
-              ariaLabel="Waktu mulai klip"
+              ariaLabel="Clip start time"
               className="input-sm"
               onCommit={(v) => useStudioStore.getState().moveClip(clip.id, v, `insp:start:${clip.id}`)}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-label-2">Durasi (dtk)</span>
+            <span className="mb-1 block text-[11px] font-medium text-label-2">Duration (sec)</span>
             <NumberInput
               value={r2(clip.duration)}
               min={0.1}
               max={180}
               step={0.05}
               testId="insp-duration"
-              ariaLabel="Durasi klip"
+              ariaLabel="Clip duration"
               className="input-sm"
               onCommit={(v) => useStudioStore.getState().trimClipEnd(clip.id, clip.start + v, `insp:duration:${clip.id}`)}
             />
@@ -306,8 +304,8 @@ export function StudioInspector({ project }: { project: StudioProject }) {
         </div>
         <div className="mt-2 text-[11px] leading-relaxed text-label-2">
           {clip.sourceDuration != null
-            ? `Sumber ${clip.sourceDuration.toFixed(2)} dtk · trim awal ${clip.trimStart.toFixed(2)} dtk. Geser/trim juga bisa langsung di timeline.`
-            : "Durasi bisa diubah di sini atau dengan menarik tepi klip di timeline."}
+            ? `Source ${clip.sourceDuration.toFixed(2)}s · start trim ${clip.trimStart.toFixed(2)}s. You can also drag/trim directly in the timeline.`
+            : "The duration can be changed here or by dragging the edge of the clip in the timeline."}
         </div>
       </div>
 
@@ -322,12 +320,12 @@ export function StudioInspector({ project }: { project: StudioProject }) {
                   checked={clip.muted}
                   onChange={(next) => setProps({ muted: next }, "muted")}
                   testId="insp-mute"
-                  label="Bisukan klip"
+                  label="Mute the clip"
                 />
               </div>
             }
           >
-            Audio klip
+            Audio clip
           </SectionTitle>
           <SliderRow
             label="Volume"
@@ -340,10 +338,10 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             onChange={(v) => setProps({ volume: v }, "volume")}
           />
           {clip.kind === "video" && asset && !asset.hasAudio ? (
-            <div className="mt-1.5 text-[11px] text-orange-text">Video ini tidak memiliki track audio.</div>
+            <div className="mt-1.5 text-[11px] text-orange-text">This video does not have an audio track.</div>
           ) : (
             <div className="mt-1.5 text-[11px] leading-relaxed text-label-2">
-              Volume dan mute ikut diterapkan saat export (mixdown ke MP4/WebM). Pratinjau Studio tidak memutar suara.
+              Volume and mute are applied on export (mixdown to MP4/WebM). The Studio preview does not play audio.
             </div>
           )}
         </div>
@@ -356,7 +354,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             right={
               hasKf ? (
                 <span className="rounded-full border border-orange/30 bg-orange/15 px-2 py-0.5 text-[10px] font-semibold text-orange-text">
-                  {sortedKfs.length} keyframe · diedit di {local.toFixed(2)} dtk
+                  {sortedKfs.length} keyframe · edited at {local.toFixed(2)}s
                 </span>
               ) : null
             }
@@ -365,27 +363,27 @@ export function StudioInspector({ project }: { project: StudioProject }) {
           </SectionTitle>
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1 block text-[11px] font-medium text-label-2">Posisi X (px)</span>
+              <span className="mb-1 block text-[11px] font-medium text-label-2">X Position (px)</span>
               <NumberInput
                 value={r1(tr.x)}
                 step={5}
                 min={-20000}
                 max={20000}
                 testId="insp-x"
-                ariaLabel="Posisi X"
+                ariaLabel="X position"
                 className="input-sm"
                 onCommit={(v) => setTransform({ x: v }, "x")}
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] font-medium text-label-2">Posisi Y (px)</span>
+              <span className="mb-1 block text-[11px] font-medium text-label-2">Y Position (px)</span>
               <NumberInput
                 value={r1(tr.y)}
                 step={5}
                 min={-20000}
                 max={20000}
                 testId="insp-y"
-                ariaLabel="Posisi Y"
+                ariaLabel="Y position"
                 className="input-sm"
                 onCommit={(v) => setTransform({ y: v }, "y")}
               />
@@ -422,8 +420,8 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             onChange={(v) => setTransform({ opacity: v }, "opacity")}
           />
           <div className="text-[11px] leading-relaxed text-label-2">
-            Geser kotak di canvas untuk memindahkan, pegangan kanan-bawah untuk skala, dan pegangan atas untuk rotasi.
-            Tanpa keyframe, nilai berlaku untuk seluruh klip.
+            Drag the box on the canvas to move, the bottom-right handle to scale, and the top handle to rotate.
+            Without keyframes, the value applies to the whole clip.
           </div>
         </div>
       ) : null}
@@ -440,7 +438,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
                   onClick={() => useStudioStore.getState().clearKeyframes(clip.id)}
                   data-testid="insp-clear-keyframes"
                 >
-                  Hapus semua
+                  Delete all
                 </button>
               ) : null
             }
@@ -455,9 +453,9 @@ export function StudioInspector({ project }: { project: StudioProject }) {
               data-testid="insp-add-keyframe"
             >
               <Plus className="h-3.5 w-3.5" />
-              Tambah keyframe di playhead
+              Add keyframe at playhead
             </button>
-            <span className="font-mono text-[11px] text-label-2">posisi lokal {local.toFixed(2)} dtk</span>
+            <span className="font-mono text-[11px] text-label-2">local position {local.toFixed(2)}s</span>
           </div>
           {hasKf ? (
             <div className="mt-2.5 space-y-1.5" data-testid="kf-list">
@@ -467,7 +465,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
                   className="flex items-center gap-2 rounded-lg border border-separator bg-grouped px-2 py-1.5"
                   data-testid={`kf-row-${i}`}
                 >
-                  <span className="w-16 flex-none font-mono text-[11px] text-accent-text">{kf.time.toFixed(2)} dtk</span>
+                  <span className="w-16 flex-none font-mono text-[11px] text-accent-text">{kf.time.toFixed(2)}s</span>
                   <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-label-2">
                     x {kf.x.toFixed(0)} · y {kf.y.toFixed(0)} · {kf.scale.toFixed(2)}× · {kf.rotation.toFixed(0)}° ·{" "}
                     {Math.round(kf.opacity * 100)}%
@@ -490,7 +488,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
                   <button
                     type="button"
                     className="flex h-6 w-6 flex-none items-center justify-center rounded-md text-label-2 hover:bg-red/20 hover:text-red"
-                    aria-label={`Hapus keyframe ${i + 1}`}
+                    aria-label={`Remove keyframe ${i + 1}`}
                     data-testid={`insp-kf-remove-${i}`}
                     onClick={() => useStudioStore.getState().removeKeyframe(clip.id, kf.id)}
                   >
@@ -499,13 +497,12 @@ export function StudioInspector({ project }: { project: StudioProject }) {
                 </div>
               ))}
               <div className="text-[11px] leading-relaxed text-label-2">
-                Easing tiap keyframe mengatur transisi dari keyframe tersebut ke keyframe berikutnya.
+                Each keyframe&apos;s easing controls the transition from that keyframe to the next.
               </div>
             </div>
           ) : (
             <div className="mt-2 text-[11px] leading-relaxed text-label-2">
-              Belum ada keyframe. Pindahkan playhead, lalu ubah posisi/skala/rotasi/opacity untuk membuat keyframe
-              otomatis, atau tekan tombol di atas.
+              No keyframes yet. Move the playhead, then change position/scale/rotation/opacity to create a keyframe automatically, or press the button above.
             </div>
           )}
         </div>
@@ -513,10 +510,10 @@ export function StudioInspector({ project }: { project: StudioProject }) {
 
       {/* Enter / exit */}
       <div className="panel-soft p-3">
-        <SectionTitle>Transisi masuk &amp; keluar</SectionTitle>
+        <SectionTitle>Inbound & outbound transitions</SectionTitle>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-label-2">Animasi masuk</span>
+            <span className="mb-1 block text-[11px] font-medium text-label-2">Entry animation</span>
             <select
               className="input input-sm"
               value={clip.enter}
@@ -531,7 +528,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-label-2">Animasi keluar</span>
+            <span className="mb-1 block text-[11px] font-medium text-label-2">The animation comes out</span>
             <select
               className="input input-sm"
               value={clip.exit}
@@ -548,23 +545,23 @@ export function StudioInspector({ project }: { project: StudioProject }) {
         </div>
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <SliderRow
-            label="Durasi masuk"
+            label="Login duration"
             value={clip.enterDur}
             min={0.05}
             max={3}
             step={0.05}
             testId="insp-enterDur"
-            display={`${clip.enterDur.toFixed(2)} dtk`}
+            display={`${clip.enterDur.toFixed(2)}s`}
             onChange={(v) => setProps({ enterDur: v }, "enterDur")}
           />
           <SliderRow
-            label="Durasi keluar"
+            label="Exit duration"
             value={clip.exitDur}
             min={0.05}
             max={3}
             step={0.05}
             testId="insp-exitDur"
-            display={`${clip.exitDur.toFixed(2)} dtk`}
+            display={`${clip.exitDur.toFixed(2)}s`}
             onChange={(v) => setProps({ exitDur: v }, "exitDur")}
           />
         </div>
@@ -604,7 +601,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
 
       {/* Effects */}
       <div className="panel-soft p-3">
-        <SectionTitle>Effect klip</SectionTitle>
+        <SectionTitle>Clip effects</SectionTitle>
         <div className="flex flex-wrap gap-1.5">
           {STUDIO_CLIP_EFFECTS.map((value) => {
             const label = ALL_EFFECTS.find((e) => e.value === value)?.label ?? value;
@@ -624,7 +621,7 @@ export function StudioInspector({ project }: { project: StudioProject }) {
           })}
         </div>
         <div className="mt-2 text-[11px] leading-relaxed text-label-2">
-          Effect diterapkan pada lapisan klip dan ikut terbawa ke semua format export.
+          Effects are applied to the clip layer and carry over to every export format.
         </div>
       </div>
     </div>

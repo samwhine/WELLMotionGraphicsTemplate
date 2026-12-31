@@ -1,6 +1,6 @@
 import { drawText, fillRR, measureWidth, withAlpha } from "../../../engine/draw";
 import { clamp, clamp01, ease, lerp, segment } from "../../../engine/easing";
-import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -20,27 +20,31 @@ const DEFAULT_DATA =
 
 export const candlestickChart: TemplateDef = defineTemplate({
   id: "candlestick-chart",
-  name: "Candlestick chart",
+  name: "Candlestick charts",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Candlestick chart dengan candle muncul bertahap, sumbu harga sederhana, garis MA opsional, dan label harga terakhir.",
+  description: "Candlestick chart with gradually appearing candles, simple price axis, optional MA line, and final price label.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "pair", label: "Pair / timeframe", type: "text", group: "Konten", help: "Contoh: BBCA · 1D" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "pair", label: "Pairs/timeframes", type: "text", group: "Content", help: "Example: BBCA · 1D" },
     {
       key: "data",
-      label: "Data candle (open,high,low,close; ...)",
+      label: "Candle data (open, high, low, close; ...)",
       type: "textarea",
-      group: "Konten",
-      help: "Pisahkan tiap candle dengan titik koma, nilai dengan koma.",
+      group: "Content",
+      help: "Separate each candle with a semicolon, value with a comma.",
     },
-    { key: "showMA", label: "Tampilkan garis MA", type: "boolean", group: "Konten" },
+    { key: "showMA", label: "Display MA line", type: "boolean", group: "Content" },
+    { key: "maPeriod", label: "MA line period", type: "slider", group: "Content", min: 3, max: 12, step: 1, visibleWhen: { key: "showMA", in: ["true"] } },
+    { key: "ticks", label: "Price axis line count", type: "slider", group: "Content", min: 2, max: 8, step: 1 },
   ],
   defaults: {
-    title: "Pergerakan Saham",
+    title: "Stock Movement",
     pair: "BBCA · 1D",
     data: DEFAULT_DATA,
     showMA: true,
+    maPeriod: 5,
+    ticks: 4,
     duration: 5.5,
     enter: "fade",
     exit: "fade",
@@ -144,7 +148,7 @@ export const candlestickChart: TemplateDef = defineTemplate({
 
     // Grid + price labels.
     const axisAlpha = clamp01(lt / 0.4);
-    const ticks = 4;
+    const ticks = clamp(Math.round(num(c.params, "ticks", 4)), 2, 8);
     ctx.save();
     ctx.lineWidth = Math.max(1, 1.4 * u);
     for (let k = 0; k <= ticks; k++) {
@@ -219,7 +223,7 @@ export const candlestickChart: TemplateDef = defineTemplate({
 
     // Moving average line.
     if (showMA && n >= 3) {
-      const period = Math.min(5, n);
+      const period = Math.min(clamp(Math.round(num(c.params, "maPeriod", 5)), 2, 20), n);
       const pts: { x: number; y: number }[] = [];
       for (let i = period - 1; i < n; i++) {
         let sum = 0;

@@ -1,6 +1,6 @@
 import { clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, linearGradient, withAlpha } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import { textColor } from "../../../engine/theme";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -9,21 +9,25 @@ import { drawSpark } from "../../_shared/design-kit";
 export const yearChange: TemplateDef = defineTemplate({
   id: "year-change",
   omitFields: ["fontSize"],
-  name: "Tahun baru",
+  name: "New year",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Angka tahun lama meluncur keluar dan tahun baru masuk dengan spring, label, dan kilau.",
+  categoryLabel: "Title",
+  description: "The old year's numbers roll out and the new year rolls in with spring, labels, and glitter.",
   schema: [
-    { key: "fromYear", label: "Tahun lama", type: "text", group: "Konten", placeholder: "2025" },
-    { key: "toYear", label: "Tahun baru", type: "text", group: "Konten", placeholder: "2026" },
-    { key: "label", label: "Label atas", type: "text", group: "Konten" },
-    { key: "sublabel", label: "Label bawah", type: "text", group: "Konten" },
+    { key: "fromYear", label: "Old year", type: "text", group: "Content", placeholder: "2025" },
+    { key: "toYear", label: "New year", type: "text", group: "Content", placeholder: "2026" },
+    { key: "label", label: "Top label", type: "text", group: "Content" },
+    { key: "sublabel", label: "Bottom label", type: "text", group: "Content" },
+    { key: "sparkles", label: "Sparkles around the year", type: "boolean", group: "Style" },
+    { key: "underline", label: "Underline bar", type: "boolean", group: "Style" },
   ],
   defaults: {
     fromYear: "2025",
     toYear: "2026",
-    label: "Selamat Tahun Baru",
-    sublabel: "Babak baru, karya baru",
+    label: "Happy New Year",
+    sublabel: "New chapter, new work",
+    sparkles: true,
+    underline: true,
     duration: 4.5,
     enter: "fade",
     exit: "fade",
@@ -45,6 +49,8 @@ export const yearChange: TemplateDef = defineTemplate({
     const toYear = str(params, "toYear", "2026") || "2026";
     const label = str(params, "label", "");
     const sublabel = str(params, "sublabel", "");
+    const sparkles = bool(params, "sparkles", true);
+    const underline = bool(params, "underline", true);
 
     const cx = safe.x + safe.w / 2;
     const cy = safe.y + safe.h / 2;
@@ -136,7 +142,7 @@ export const yearChange: TemplateDef = defineTemplate({
 
     // Underline bar under the year.
     const barP = ease("expo-out", clamp01((local - switchAt - 0.16) / 0.45));
-    if (barP > 0.001) {
+    if (barP > 0.001 && underline) {
       const bw = Math.min(safe.w * 0.3, 260 * u) * barP;
       const bh = Math.max(5, 9 * u);
       fillRR(ctx, cx - bw / 2, cy + yearSize * 0.5, bw, bh, bh / 2, accent);
@@ -165,13 +171,15 @@ export const yearChange: TemplateDef = defineTemplate({
       [0.24, 0.84, 0.7],
       [0.74, 0.1, 0.85],
     ];
-    for (let i = 0; i < sparks.length; i++) {
-      const life = local - (switchAt + 0.08 + i * 0.07);
-      if (life < 0) continue;
-      const p = clamp01(life / 0.9);
-      const tw = Math.pow(Math.sin(p * Math.PI), 0.7);
-      const r = Math.min(safe.w, safe.h) * 0.035 * sparks[i][2] * (0.5 + 0.5 * tw);
-      drawSpark(ctx, safe.x + safe.w * sparks[i][0], safe.y + safe.h * sparks[i][1], r * tw, i % 2 === 0 ? accent : "#ffffff");
+    if (sparkles) {
+      for (let i = 0; i < sparks.length; i++) {
+        const life = local - (switchAt + 0.08 + i * 0.07);
+        if (life < 0) continue;
+        const p = clamp01(life / 0.9);
+        const tw = Math.pow(Math.sin(p * Math.PI), 0.7);
+        const r = Math.min(safe.w, safe.h) * 0.035 * sparks[i][2] * (0.5 + 0.5 * tw);
+        drawSpark(ctx, safe.x + safe.w * sparks[i][0], safe.y + safe.h * sparks[i][1], r * tw, i % 2 === 0 ? accent : "#ffffff");
+      }
     }
     void u;
   },

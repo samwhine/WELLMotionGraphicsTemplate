@@ -27,22 +27,24 @@ import {
 
 export const xProfileCard: TemplateDef = defineTemplate({
   id: "x-profile-card",
-  name: "Kartu profil X",
+  name: "X profile card",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Profil X dengan banner gelap, avatar, bio, statistik mengikuti/pengikut yang naik, tombol Ikuti yang diklik kursor, dan grid foto.",
+  categoryLabel: "Social",
+  description: "X profile card with cover photo, avatar, bio, stats, and a follow button.",
   schema: [
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "name", label: "Nama tampilan", type: "text", group: "Konten" },
-    { key: "username", label: "Username", type: "text", group: "Konten", placeholder: "@username" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "bio", label: "Bio", type: "textarea", group: "Konten" },
-    { key: "following", label: "Mengikuti", type: "number", group: "Konten", min: 0, max: 99999999, step: 1 },
-    { key: "followers", label: "Pengikut", type: "number", group: "Konten", min: 0, max: 999999999, step: 1 },
-    { key: "followLabel", label: "Teks tombol ikuti", type: "text", group: "Konten" },
-    { key: "followingLabel", label: "Teks setelah diikuti", type: "text", group: "Konten" },
-    { key: "toggleFollow", label: "Tombol berubah saat diklik", type: "boolean", group: "Gerak" },
-    { key: "photos", label: "Foto grid (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "name", label: "Display name", type: "text", group: "Content" },
+    { key: "username", label: "Username", type: "text", group: "Content", placeholder: "@username" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "bio", label: "Bio", type: "textarea", group: "Content" },
+    { key: "following", label: "Following", type: "number", group: "Content", min: 0, max: 99999999, step: 1 },
+    { key: "followers", label: "Followers", type: "number", group: "Content", min: 0, max: 999999999, step: 1 },
+    { key: "followLabel", label: "Follow button text", type: "text", group: "Content" },
+    { key: "followingLabel", label: "Text after following", type: "text", group: "Content" },
+    { key: "toggleFollow", label: "Buttons change when clicked", type: "boolean", group: "Motion" },
+    { key: "photos", label: "Photo grid (3 photos)", type: "photos", group: "Content", maxPhotos: 3, minPhotos: 1 },
+    { key: "showStats", label: "Show following & follower counts", type: "boolean", group: "Content" },
+    { key: "showPhotoGrid", label: "Show photo grid", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
@@ -51,12 +53,14 @@ export const xProfileCard: TemplateDef = defineTemplate({
     name: "Raka Mahendra",
     username: "@raka.frames",
     verified: true,
-    bio: "Motion designer. Bikin transisi halus, sistem gerak, dan cerita visual yang enak ditonton.",
+    bio: "Motion designer. Create smooth transitions, motion systems, and visual stories that are enjoyable to watch.",
     following: 312,
     followers: 24800,
-    followLabel: "Ikuti",
-    followingLabel: "Mengikuti",
+    followLabel: "Follow",
+    followingLabel: "Following",
     toggleFollow: true,
+    showStats: true,
+    showPhotoGrid: true,
     photos: [
       { src: "sample:3", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:5", zoom: 1, panX: 0, panY: 0 },
@@ -83,9 +87,11 @@ export const xProfileCard: TemplateDef = defineTemplate({
     const bio = str(c.params, "bio", "");
     const following = num(c.params, "following", 312);
     const followers = num(c.params, "followers", 24800);
-    const followLabel = str(c.params, "followLabel", "Ikuti");
-    const followingLabel = str(c.params, "followingLabel", "Mengikuti");
+    const followLabel = str(c.params, "followLabel", "Follow");
+    const followingLabel = str(c.params, "followingLabel", "Following");
     const toggleFollow = bool(c.params, "toggleFollow", true);
+    const showStats = bool(c.params, "showStats", true);
+    const showPhotoGrid = bool(c.params, "showPhotoGrid", true);
 
     // Banner: deep gradient tinted by the accent, clipped to the card corners.
     clipCard(sc, 44);
@@ -170,10 +176,12 @@ export const xProfileCard: TemplateDef = defineTemplate({
     const cntText = `${formatCompact(cnt)} Pengikut`;
     ctx.save();
     ctx.globalAlpha *= statIn;
-    const fgText = `${formatThousands(following)} Mengikuti`;
-    const fgW = drawText(ctx, fgText, 60, 630, { size: 26 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 500 });
-    fillRR(ctx, 60 + fgW + 16 * S, 626, 4, 4, 2, muted);
-    drawText(ctx, cntText, 60 + fgW + 36 * S, 630, { size: 26 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 420 });
+    if (showStats) {
+      const fgText = `${formatThousands(following)} Following`;
+      const fgW = drawText(ctx, fgText, 60, 630, { size: 26 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 500 });
+      fillRR(ctx, 60 + fgW + 16 * S, 626, 4, 4, 2, muted);
+      drawText(ctx, cntText, 60 + fgW + 36 * S, 630, { size: 26 * S, weight: 500, color: muted, baseline: "middle", maxWidth: 420 });
+    }
     ctx.restore();
 
     // Follow button.
@@ -229,20 +237,22 @@ export const xProfileCard: TemplateDef = defineTemplate({
     const gridH = 274;
     const gap = 14;
     const tileW = (880 - gap * 2) / 3;
-    for (let i = 0; i < 3; i++) {
-      const p = pop(sc, at(1.24 + i * 0.09), 0.9, "memantul");
-      if (p <= 0.002) continue;
-      const x = 60 + i * (tileW + gap);
-      const tcx = x + tileW / 2;
-      const tcy = gridY + gridH / 2;
-      ctx.save();
-      ctx.globalAlpha *= clamp01(p * 2.2);
-      ctx.translate(tcx, tcy);
-      const s = 0.72 + 0.28 * p;
-      ctx.scale(s, s);
-      ctx.translate(-tcx, -tcy);
-      drawRefPhoto(ctx, photoAt(sc, i, i + 3), x, gridY, tileW, gridH, { radius: 26 });
-      ctx.restore();
+    if (showPhotoGrid) {
+      for (let i = 0; i < 3; i++) {
+        const p = pop(sc, at(1.24 + i * 0.09), 0.9, "memantul");
+        if (p <= 0.002) continue;
+        const x = 60 + i * (tileW + gap);
+        const tcx = x + tileW / 2;
+        const tcy = gridY + gridH / 2;
+        ctx.save();
+        ctx.globalAlpha *= clamp01(p * 2.2);
+        ctx.translate(tcx, tcy);
+        const s = 0.72 + 0.28 * p;
+        ctx.scale(s, s);
+        ctx.translate(-tcx, -tcy);
+        drawRefPhoto(ctx, photoAt(sc, i, i + 3), x, gridY, tileW, gridH, { radius: 26 });
+        ctx.restore();
+      }
     }
 
     if (toggleFollow) drawClickCursor(sc, bx + bw * 0.64, cy + 8, clickAt, { from: [800, 860], size: 64, tint: "#ffffff" });

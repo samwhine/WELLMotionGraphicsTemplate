@@ -4,13 +4,13 @@ import { makeRng } from "../../engine/random";
 export type MarkerStyle = "stabilo" | "blok" | "hand-drawn";
 
 export const MARKER_STYLE_OPTIONS = [
-  { value: "stabilo", label: "Stabilo" },
-  { value: "blok", label: "Blok" },
+  { value: "stabilo", label: "Highlighter" },
+  { value: "blok", label: "Block" },
   { value: "hand-drawn", label: "Hand drawn" },
 ];
 
 export const NEWS_PAGE_OPTIONS = [
-  { value: "color", label: "Color" },
+  { value: "color", label: "Colour" },
   { value: "faded", label: "Faded" },
   { value: "bw", label: "B&W" },
   { value: "noir", label: "Noir" },
@@ -19,7 +19,7 @@ export const NEWS_PAGE_OPTIONS = [
 ];
 
 export const BOOK_PAGE_OPTIONS = [
-  { value: "old-book", label: "Old book" },
+  { value: "old-book", label: "Old books" },
   { value: "ink", label: "Ink" },
   { value: "lines", label: "Lines" },
   { value: "photocopy", label: "Photocopy" },

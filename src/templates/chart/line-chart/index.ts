@@ -1,6 +1,6 @@
 import { drawText, measureWidth, withAlpha } from "../../../engine/draw";
 import { clamp, clamp01, ease, segment } from "../../../engine/easing";
-import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -34,27 +34,31 @@ function traceSmooth(ctx: CanvasRenderingContext2D, pts: { x: number; y: number 
 
 export const lineChart: TemplateDef = defineTemplate({
   id: "line-chart",
-  name: "Line chart",
+  name: "Line charts",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Grafik garis yang tergambar progresif dengan area gradient, titik data, dan tooltip nilai terakhir.",
+  description: "Progressive drawn line graph with gradient area, data points, and last value tooltip.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "data", label: "Data (pisah koma)", type: "text", group: "Konten", help: "Contoh: 24, 38, 32, 54, 49, 72, 86" },
-    { key: "labels", label: "Label (pisah koma)", type: "text", group: "Konten", help: "Contoh: Sen, Sel, Rab, Kam, Jum, Sab, Min" },
-    { key: "suffix", label: "Akhiran nilai", type: "text", group: "Konten", help: "Misal % atau rb" },
-    { key: "showArea", label: "Area gradient", type: "boolean", group: "Konten" },
-    { key: "showTooltip", label: "Tooltip nilai terakhir", type: "boolean", group: "Konten" },
-    { key: "showGrid", label: "Tampilkan grid & sumbu", type: "boolean", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "data", label: "Data (comma separated)", type: "text", group: "Content", help: "Example: 24, 38, 32, 54, 49, 72, 86" },
+    { key: "labels", label: "Label (comma separated)", type: "text", group: "Content", help: "Example: Mon, Tue, Wed, Thu, Fri, Sat, Sun" },
+    { key: "suffix", label: "Value suffix", type: "text", group: "Content", help: "For example % or rb" },
+    { key: "showArea", label: "Gradient areas", type: "boolean", group: "Content" },
+    { key: "showTooltip", label: "Last value tooltip", type: "boolean", group: "Content" },
+    { key: "showGrid", label: "Show grid & axes", type: "boolean", group: "Content" },
+    { key: "ticks", label: "Grid line count", type: "slider", group: "Content", min: 2, max: 8, step: 1 },
+    { key: "lineWidth", label: "Line thickness", type: "slider", group: "Style", min: 0.5, max: 2, step: 0.05 },
   ],
   defaults: {
-    title: "Tren Mingguan",
+    title: "Weekly Trends",
     data: "24, 38, 32, 54, 49, 72, 86",
-    labels: "Sen, Sel, Rab, Kam, Jum, Sab, Min",
+    labels: "Mon, Tue, Wed, Thu, Fri, Sat, Sun",
     suffix: "%",
     showArea: true,
     showTooltip: true,
     showGrid: true,
+    ticks: 4,
+    lineWidth: 1,
     duration: 5.5,
     enter: "fade",
     exit: "fade",
@@ -86,6 +90,8 @@ export const lineChart: TemplateDef = defineTemplate({
     const showArea = bool(c.params, "showArea", true);
     const showTooltip = bool(c.params, "showTooltip", true);
     const showGrid = bool(c.params, "showGrid", true);
+    const tickCount = clamp(Math.round(num(c.params, "ticks", 4)), 2, 8);
+    const curveWidth = clamp(num(c.params, "lineWidth", 1), 0.3, 2.5);
     const accent = theme.accent;
     const textCol = frame.textCol;
 
@@ -118,7 +124,7 @@ export const lineChart: TemplateDef = defineTemplate({
     // Axis + grid.
     const axisAlpha = clamp01(lt / 0.4);
     if (showGrid) {
-      const ticks = 4;
+      const ticks = tickCount;
       ctx.save();
       ctx.lineWidth = Math.max(1, 1.5 * u);
       for (let k = 0; k <= ticks; k++) {
@@ -179,11 +185,11 @@ export const lineChart: TemplateDef = defineTemplate({
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.shadowColor = withAlpha(accent, 0.4);
-      ctx.shadowBlur = 22 * u;
+      ctx.shadowBlur = 22 * u * (0.5 + 0.5 * curveWidth);
       ctx.shadowOffsetY = 6 * u;
       traceSmooth(ctx, pts);
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 5 * u;
+      ctx.lineWidth = 5 * u * curveWidth;
       ctx.stroke();
       ctx.restore();
     }

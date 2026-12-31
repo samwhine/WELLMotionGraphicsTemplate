@@ -1,6 +1,6 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
 import { drawText, fillRR, linearGradient, measureWidth, strokeRR } from "../../../engine/draw";
-import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
 import {
@@ -25,12 +25,12 @@ const PAGE_H = 1120;
 const MARGIN = 72;
 const SERIF = 'Georgia, "Times New Roman", "Noto Color Emoji", serif';
 const BOOK_FILLER =
-  "Halaman demi halaman tersusun rapi seperti lapisan waktu yang tidak pernah berhenti berbicara. " +
-  "Pembaca diajak menelusuri sudut kota, mengenang percakapan panjang, dan menemukan makna baru dari hal yang biasa. " +
-  "Setiap kalimat disusun hati-hati, menjaga irama agar tetap terasa hangat ketika dibaca dengan suara lantang. " +
-  "Di antara baris-baris itu tersimpan pertanyaan kecil yang menunggu dijawab oleh keberanian masing-masing. " +
-  "Malam semakin larut, lampu meja tetap menyala, dan halaman berikutnya perlahan terbuka seperti janji. " +
-  "Tidak ada yang terburu-buru; semuanya mengalir dengan tempo yang pas, seperti musik yang dimainkan dari ingatan.";
+  "Page after page is neatly arranged like layers of time that never stop talking." +
+  "Readers are invited to explore corners of the city, reminisce about long conversations, and find new meanings in ordinary things." +
+  "Each sentence is structured carefully, keeping the rhythm so that it still feels warm when read aloud." +
+  "Between these lines are hidden small questions waiting to be answered by each of them's courage." +
+  "The night drew on, the table lamp remained on, and the next page slowly opened like a promise." +
+  "There's no rush; everything flows at the right tempo, like music played from memory.";
 
 function fitSingleLine(ctx: CanvasRenderingContext2D, text: string, maxW: number, start: number, weight: number): number {
   let size = start;
@@ -41,40 +41,44 @@ function fitSingleLine(ctx: CanvasRenderingContext2D, text: string, maxW: number
 export const matchCutBook: TemplateDef = defineTemplate({
   id: "match-cut-book",
   omitFields: ["color"],
-  name: "Match cut buku",
+  name: "Match cut book",
   category: "title",
-  categoryLabel: "Judul",
+  categoryLabel: "Title",
   description:
-    "Halaman buku ber-serif padat dua kolom bergaya editorial, zoom dalam ke kata yang di-highlight di paragraf, lalu hard cut ke judul sinematik dengan marker. Gaya Old book, Ink, Lines, atau Photocopy.",
+    "Editorial-style two-column solid serif book page, zoom in to highlighted words in paragraphs, then hard cut to cinematic title with marker. Old book, Ink, Lines, or Photocopy style.",
   schema: [
-    { key: "pageStyle", label: "Gaya halaman buku", type: "select", group: "Gaya", options: BOOK_PAGE_OPTIONS },
-    { key: "markerStyle", label: "Gaya marker", type: "select", group: "Gaya", options: MARKER_STYLE_OPTIONS },
-    { key: "bookTitle", label: "Judul buku (running head)", type: "text", group: "Konten" },
-    { key: "chapter", label: "Bab / kicker", type: "text", group: "Konten", placeholder: "Bab Tiga" },
-    { key: "body", label: "Paragraf buku", type: "textarea", group: "Konten" },
+    { key: "pageStyle", label: "Book page style", type: "select", group: "Style", options: BOOK_PAGE_OPTIONS },
+    { key: "markerStyle", label: "Marker style", type: "select", group: "Style", options: MARKER_STYLE_OPTIONS },
+    { key: "bookTitle", label: "Book title (running head)", type: "text", group: "Content" },
+    { key: "chapter", label: "Chapter/kicker", type: "text", group: "Content", placeholder: "Chapter Three" },
+    { key: "body", label: "Book paragraphs", type: "textarea", group: "Content" },
     {
       key: "highlight",
-      label: "Kata di-highlight di paragraf",
+      label: "Words are highlighted in paragraphs",
       type: "text",
-      group: "Konten",
-      help: "Harus ada di dalam paragraf. Frasa ini yang di-zoom dan di-match cut.",
+      group: "Content",
+      help: "Must be in the paragraph. This phrase is zoomed and matched cut.",
     },
-    { key: "pageNo", label: "Nomor halaman", type: "text", group: "Konten", placeholder: "142" },
-    { key: "cutText", label: "Teks besar setelah cut", type: "textarea", group: "Konten" },
-    { key: "cutSub", label: "Subteks setelah cut", type: "text", group: "Konten" },
+    { key: "pageNo", label: "Page number", type: "text", group: "Content", placeholder: "142" },
+    { key: "cutText", label: "Big text after cut", type: "textarea", group: "Content" },
+    { key: "cutSub", label: "Subtext after the cut", type: "text", group: "Content" },
+    { key: "showBookmark", label: "Ribbon bookmark (Old book style)", type: "boolean", group: "Style" },
+    { key: "cutMoment", label: "Cut moment (% of duration)", type: "slider", group: "Motion", min: 30, max: 70, step: 1 },
   ],
   defaults: {
     style: "light",
     accent: "#9a3412",
     pageStyle: "old-book",
     markerStyle: "stabilo",
-    bookTitle: "Catatan Gerak",
-    chapter: "Bab Tiga",
-    body: "Setiap ide besar dimulai dari satu halaman. Di sinilah kata-kata sederhana berubah menjadi gerakan yang mampu menghentikan pandangan orang dan membuat mereka ingin tahu apa yang terjadi berikutnya.",
-    highlight: "sederhana",
+    bookTitle: "Motion Notes",
+    chapter: "Chapter Three",
+    body: "Every great idea starts on one page. This is where simple words turn into movements that can stop people in their tracks and make them want to know what happens next.",
+    highlight: "simple",
     pageNo: "142",
-    cutText: "SEDERHANA",
-    cutSub: "Setiap ide besar dimulai dari satu halaman.",
+    cutText: "SIMPLE",
+    cutSub: "Every great idea starts on one page.",
+    showBookmark: true,
+    cutMoment: 50,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -102,11 +106,13 @@ export const matchCutBook: TemplateDef = defineTemplate({
     const bookTitle = str(params, "bookTitle", "").trim();
     const chapterRaw = str(params, "chapter", "").trim();
     const chapter = chapterRaw.toUpperCase();
-    const body = str(params, "body", "").trim() || "Tulis paragraf buku di sini.";
+    const body = str(params, "body", "").trim() || "Write the book paragraph here.";
     const highlight = str(params, "highlight", "").trim();
     const pageNo = str(params, "pageNo", "").trim();
     const cutText = str(params, "cutText", "").trim().toUpperCase() || highlight.toUpperCase() || "JUDUL";
     const cutSub = str(params, "cutSub", "").trim();
+    const showBookmark = bool(params, "showBookmark", true);
+    const cutShare = Math.min(70, Math.max(30, num(params, "cutMoment", 50))) / 100;
     const contentW = PAGE_W - MARGIN * 2;
 
     // ---------------- Page layout (page coordinates) ----------------
@@ -145,15 +151,17 @@ export const matchCutBook: TemplateDef = defineTemplate({
           [1, "rgba(42,32,24,0)"],
         ]);
         ctx.fillRect(0, 0, 58, PAGE_H);
-        ctx.fillStyle = pal.accent;
-        ctx.beginPath();
-        ctx.moveTo(PAGE_W - 128, 0);
-        ctx.lineTo(PAGE_W - 92, 0);
-        ctx.lineTo(PAGE_W - 92, 156);
-        ctx.lineTo(PAGE_W - 110, 138);
-        ctx.lineTo(PAGE_W - 128, 156);
-        ctx.closePath();
-        ctx.fill();
+        if (showBookmark) {
+          ctx.fillStyle = pal.accent;
+          ctx.beginPath();
+          ctx.moveTo(PAGE_W - 128, 0);
+          ctx.lineTo(PAGE_W - 92, 0);
+          ctx.lineTo(PAGE_W - 92, 156);
+          ctx.lineTo(PAGE_W - 110, 138);
+          ctx.lineTo(PAGE_W - 128, 156);
+          ctx.closePath();
+          ctx.fill();
+        }
         strokeRR(ctx, 12, 12, PAGE_W - 24, PAGE_H - 24, 1, pal.rule, 1.5);
         strokeRR(ctx, 18, 18, PAGE_W - 36, PAGE_H - 36, 1, "rgba(42,32,24,0.16)", 1);
       } else if (pageStyle === "ink") {
@@ -248,7 +256,7 @@ export const matchCutBook: TemplateDef = defineTemplate({
           font: SERIF,
         });
       }
-      drawText(ctx, bookTitle || "Catatan Gerak", MARGIN, PAGE_H - 68, {
+      drawText(ctx, bookTitle || "Motion Notes", MARGIN, PAGE_H - 68, {
         size: 13,
         weight: 600,
         color: pal.inkSoft,
@@ -259,7 +267,7 @@ export const matchCutBook: TemplateDef = defineTemplate({
       });
     };
 
-    const cutAt = Math.max(0.5, Math.min(avail * 0.5, 2.1));
+    const cutAt = Math.max(0.5, Math.min(avail * cutShare, 2.1));
 
     // ---------------- Phase 1: push-in then deep zoom into the highlighted word ----------------
     if (local < cutAt) {

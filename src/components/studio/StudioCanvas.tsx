@@ -128,7 +128,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
         opacity: Math.max(0.35, tr.opacity),
       }}
       onPointerDown={(e) => startDrag(e, "move")}
-      title="Seret untuk memindahkan lapisan"
+      title="Drag to move layers"
     >
       <span className="pointer-events-none absolute inset-0 rounded-[10px] bg-tint" />
       <span className="pointer-events-none absolute -left-1 -top-1 h-2 w-2 rounded-full bg-white shadow" />
@@ -136,7 +136,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
       <span className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 rounded-full bg-white shadow" />
       <button
         type="button"
-        aria-label="Putar lapisan (rotasi)"
+        aria-label="Rotate layers (rotation)"
         data-testid="transform-rotate-handle"
         className="absolute -top-7 left-1/2 flex h-5 w-5 -translate-x-1/2 touch-none items-center justify-center rounded-full border border-accent bg-panel text-accent-text shadow"
         onPointerDown={(e) => startDrag(e, "rotate")}
@@ -145,7 +145,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
       </button>
       <button
         type="button"
-        aria-label="Ubah skala lapisan"
+        aria-label="Change the layer scale"
         data-testid="transform-scale-handle"
         className="absolute -bottom-2.5 -right-2.5 h-5 w-5 touch-none rounded-full border-2 border-accent bg-white shadow"
         onPointerDown={(e) => startDrag(e, "scale")}
@@ -176,7 +176,7 @@ function StudioTransport({ project }: { project: StudioProject }) {
           if (!s.playing && s.time >= d - 0.02) s.setTime(0);
           s.togglePlaying();
         }}
-        aria-label={playing ? "Jeda timeline" : "Putar timeline"}
+        aria-label={playing ? "Pause the timeline" : "Play timeline"}
         data-testid="studio-play-toggle"
       >
         {playing ? <Pause className="h-4.5 w-4.5" /> : <Play className="ml-0.5 h-4.5 w-4.5" />}
@@ -188,7 +188,7 @@ function StudioTransport({ project }: { project: StudioProject }) {
           setPlaying(false);
           setTime(0);
         }}
-        aria-label="Kembali ke awal timeline"
+        aria-label="Go back to the beginning of the timeline"
         data-testid="studio-restart"
       >
         <RotateCcw className="h-3.5 w-3.5" />
@@ -201,7 +201,7 @@ function StudioTransport({ project }: { project: StudioProject }) {
         step={0.01}
         value={shown}
         disabled={dur <= 0}
-        aria-label="Posisi playhead"
+        aria-label="Playhead position"
         data-testid="studio-scrub"
         onPointerDown={() => setPlaying(false)}
         onChange={(e) => {
@@ -347,7 +347,7 @@ export function StudioCanvas({ project }: { project: StudioProject }) {
   }, [fontsReady]);
 
   return (
-    <section className="panel overflow-hidden p-3.5 sm:p-4" aria-label="Pratinjau Studio" data-testid="studio-stage">
+    <section className="panel overflow-hidden p-3.5 sm:p-4" aria-label="Studio Preview" data-testid="studio-stage">
       <div className="stage-bg flex min-h-[240px] items-center justify-center overflow-hidden rounded-2xl border border-separator p-3 sm:p-4">
         <div className="relative inline-block max-w-full leading-none">
           <canvas
@@ -356,7 +356,7 @@ export function StudioCanvas({ project }: { project: StudioProject }) {
             height={540}
             className="checkerboard block h-auto max-h-[48vh] w-auto max-w-full rounded-xl shadow-[0_24px_70px_-25px_rgba(0,0,0,0.9)] ring-1 ring-separator lg:max-h-[50vh]"
             data-testid="studio-canvas"
-            aria-label="Pratinjau komposisi Studio"
+            aria-label="Studio composition preview"
           />
           {handleClip ? <TransformHandle project={project} clip={handleClip} /> : null}
         </div>

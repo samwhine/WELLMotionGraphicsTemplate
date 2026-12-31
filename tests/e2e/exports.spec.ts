@@ -90,7 +90,7 @@ test.describe("Export file nyata", () => {
     await expect(page.getByTestId("export-probe-duration")).toContainText(/0[.,]6/);
     await expect(page.getByTestId("export-probe-video")).toContainText("1920×1080");
     await expect(page.getByTestId("export-probe-video")).toContainText(/vp9/i);
-    await expect(page.getByTestId("export-probe-audio")).toHaveText("tanpa audio");
+    await expect(page.getByTestId("export-probe-audio")).toHaveText("without audio");
     // Frame hasil decode di browser: piksel kosong transparan.
     const browserAlpha = await probeCanvasAlpha(page);
     expect(browserAlpha.w).toBeGreaterThan(0);
@@ -132,7 +132,7 @@ test.describe("Export file nyata", () => {
     await expect(page.getByTestId("export-probe-duration")).toContainText(/0[.,]6/);
     await expect(page.getByTestId("export-probe-video")).toContainText("1920×1080");
     await expect(page.getByTestId("export-probe-video")).toContainText(/avc/i);
-    await expect(page.getByTestId("export-probe-audio")).toHaveText("tanpa audio");
+    await expect(page.getByTestId("export-probe-audio")).toHaveText("without audio");
     const mp4ProbeCanvas = await probeCanvasAlpha(page);
     expect(mp4ProbeCanvas.alphaOpaque).toBe(mp4ProbeCanvas.w * mp4ProbeCanvas.h); // background solid
     expect(mp4ProbeCanvas.distinct).toBeGreaterThan(3);
@@ -181,7 +181,7 @@ test.describe("Export file nyata", () => {
     await expect(page.getByTestId("export-progress")).toBeVisible();
     await page.getByTestId("export-cancel").click();
     await expect(page.getByTestId("export-message")).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("export-message")).toContainText(/dibatalkan/i);
+    await expect(page.getByTestId("export-message")).toContainText(/cancelled/i);
     await expect(page.getByTestId("export-progress")).toHaveCount(0);
     await expect(page.getByTestId("export-start")).toBeEnabled();
     await expect(page.getByTestId("export-option-zip-png")).toBeEnabled();
@@ -199,7 +199,7 @@ test.describe("Export file nyata", () => {
     await page.goto("/template/carousel-feed/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "carousel-feed");
     await waitForPaintedCanvas(page, "stage-canvas");
-    await expect(page.getByTestId("feed-playback-note")).toContainText("Slide 1 dari 4");
+    await expect(page.getByTestId("feed-playback-note")).toContainText("Slide 1 of 4");
     await expect(page.getByTestId("time-slider")).toHaveCount(0);
 
     const feedDims = RATIOS["4:5"];
@@ -262,7 +262,7 @@ test.describe("Export file nyata", () => {
 
     // Still slide aktif (slide 2) PNG & JPG.
     await setRange(page, "field-activeSlide", 1);
-    await expect(page.getByTestId("feed-playback-note")).toContainText("Slide 2 dari 4");
+    await expect(page.getByTestId("feed-playback-note")).toContainText("Slide 2 of 4");
     await openExport(page);
     const stillPng = await runDialogExport(page, "png", join(EXPORT_DIR, "well-carousel-feed-slide-02.png"));
     expect(stillPng.fileName).toBe("well-carousel-feed-slide-02.png");
@@ -289,7 +289,7 @@ test.describe("Export file nyata", () => {
     await setRange(page, "field-duration", 20);
     await expect(page.getByTestId("field-duration-value")).toHaveText("20.0");
     await openExport(page);
-    await expect(page.getByTestId("export-option-mp4")).toContainText("20 dtk");
+    await expect(page.getByTestId("export-option-mp4")).toContainText("20s");
     await closeExportDialog(page);
   });
 });

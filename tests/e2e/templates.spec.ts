@@ -31,10 +31,10 @@ function pixelHash(buf: Buffer): number {
   return h >>> 0;
 }
 
-test.describe("Template (92)", () => {
-  test("registry berisi 92 template dengan id unik dan 10 kategori", async () => {
-    expect(TEMPLATES).toHaveLength(92);
-    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(92);
+test.describe("Template (117)", () => {
+  test("registry berisi 117 template dengan id unik dan 10 kategori", async () => {
+    expect(TEMPLATES).toHaveLength(117);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(117);
     expect(new Set(TEMPLATES.map((t) => t.category)).size).toBe(10);
   });
 

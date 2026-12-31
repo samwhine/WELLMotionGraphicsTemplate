@@ -16,22 +16,26 @@ import { closeScene, openScene, pop, timeScale } from "../../_shared/social-kit"
 
 export const magnifier: TemplateDef = defineTemplate({
   id: "magnifier",
-  name: "Kaca pembesar",
+  name: "Magnifying glass",
   category: "tutorial",
   categoryLabel: "Tutorial",
-  description: "Kaca pembesar bergerak masuk dan memperbesar bagian teks dokumen contoh, lengkap dengan label zoom.",
+  description: "The magnifying glass moves in and enlarges part of the text of the example document, complete with zoom labels.",
   schema: [
-    { key: "docTitle", label: "Judul dokumen", type: "text", group: "Konten" },
-    { key: "docText", label: "Isi dokumen", type: "textarea", group: "Konten" },
-    { key: "lensLabel", label: "Label kaca pembesar", type: "text", group: "Konten" },
-    { key: "zoom", label: "Perbesaran", type: "slider", group: "Gaya", min: 1.3, max: 2.6, step: 0.05 },
+    { key: "docTitle", label: "Document title", type: "text", group: "Content" },
+    { key: "docText", label: "Fill out the document", type: "textarea", group: "Content" },
+    { key: "lensLabel", label: "Magnifying glass label", type: "text", group: "Content" },
+    { key: "zoom", label: "Magnification", type: "slider", group: "Style", min: 1.3, max: 2.6, step: 0.05 },
+    { key: "eyebrow", label: "Document tag", type: "text", group: "Content", placeholder: "DOCUMENT" },
+    { key: "lensSize", label: "Lens size", type: "slider", group: "Style", min: 0.6, max: 1.3, step: 0.05 },
   ],
   defaults: {
-    docTitle: "Panduan singkat",
+    docTitle: "Quick guide",
     docText:
-      "Atur posisi, skala, dan rotasi setiap layer langsung di kanvas. Gunakan keyframe untuk membuat gerakan bertahap, lalu ekspor dalam format MP4, WebM transparan, atau urutan PNG.",
-    lensLabel: "Perbesar detail",
+      "Set the position, scale and rotation of each layer directly on the canvas. Use keyframes to create gradual movements, then export in MP4, transparent WebM, or PNG sequences.",
+    lensLabel: "Zoom in on details",
     zoom: 1.9,
+    eyebrow: "DOCUMENT",
+    lensSize: 1,
     duration: 5.5,
     enter: "fade",
     exit: "fade",
@@ -51,6 +55,8 @@ export const magnifier: TemplateDef = defineTemplate({
     const docText = str(c.params, "docText", "");
     const lensLabel = str(c.params, "lensLabel", "").trim();
     const zoom = clamp(num(c.params, "zoom", 1.9), 1.3, 2.6);
+    const eyebrow = str(c.params, "eyebrow", "DOCUMENT").trim();
+    const lensScale = clamp(num(c.params, "lensSize", 1), 0.6, 1.3);
 
     const padX = 78;
     const docW = W - padX * 2;
@@ -62,8 +68,12 @@ export const magnifier: TemplateDef = defineTemplate({
 
     const drawDoc = () => {
       // Eyebrow chip.
-      fillRR(ctx, padX, 58 * S, 104 * S, 30 * S, 15 * S, withAlpha(accent, 0.16));
-      drawText(ctx, "DOKUMEN", padX + 52 * S, 73 * S + 1, { size: 15 * S, weight: 700, color: accent, align: "center", baseline: "middle", tracking: 1.6 * S });
+      if (eyebrow) {
+        const ebSize = 15 * S;
+        const ebW = Math.min(docW, Math.max(104 * S, measureWidth(ctx, eyebrow, ebSize, 700) + 56 * S));
+        fillRR(ctx, padX, 58 * S, ebW, 30 * S, 15 * S, withAlpha(accent, 0.16));
+        drawText(ctx, eyebrow, padX + ebW / 2, 73 * S + 1, { size: ebSize, weight: 700, color: accent, align: "center", baseline: "middle", tracking: 1.6 * S, maxWidth: ebW - 24 * S });
+      }
       drawText(ctx, docTitle, padX, 104 * S, { size: titleSize, weight: 700, color: primary, baseline: "top", maxWidth: docW, tracking: -0.6 * S });
       fillRR(ctx, padX, 108 * S + titleSize * 1.32, 72 * S, 5 * S, 2.5 * S, accent);
       for (let i = 0; i < lines.length; i++) {
@@ -105,7 +115,7 @@ export const magnifier: TemplateDef = defineTemplate({
     // Lens.
     const lensIn = pop(sc, at(0.62), 1.0, spring);
     if (lensIn > 0.002) {
-      const R = Math.min(W * 0.19, H * 0.2, 172 * S);
+      const R = Math.min(W * 0.19, H * 0.2, 172 * S) * lensScale;
       const targetLx = land ? W * 0.63 : W * 0.56;
       const targetLy = bodyTop + lines.length * bodyLH * 0.48;
       const startX = W + R * 1.2;

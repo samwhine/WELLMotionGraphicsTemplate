@@ -6,19 +6,23 @@ import type { TemplateDef } from "../../../engine/types";
 export const bgDotWave: TemplateDef = defineTemplate({
   id: "dot-wave",
   omitFields: ["color", "fontSize"],
-  name: "Dot wave",
+  name: "Dot waves",
   category: "background",
   categoryLabel: "Background",
-  description: "Matriks titik yang membentuk gelombang sinus berulang, dengan titik terdekat pusat menyala aksen.",
+  description: "A matrix of dots that form a repeating sine wave, with the central nearest dot accented.",
   schema: [
-    { key: "density", label: "Kepadatan kolom", type: "slider", group: "Gaya", min: 16, max: 44, step: 1 },
-    { key: "amplitude", label: "Kekuatan gelombang", type: "slider", group: "Gaya", min: 0.4, max: 1.6, step: 0.05 },
-    { key: "waves", label: "Siklus per durasi", type: "slider", group: "Gerak", min: 1, max: 3, step: 1 },
+    { key: "density", label: "Column density", type: "slider", group: "Style", min: 16, max: 44, step: 1 },
+    { key: "amplitude", label: "Wave power", type: "slider", group: "Style", min: 0.4, max: 1.6, step: 0.05 },
+    { key: "waves", label: "Cycles per duration", type: "slider", group: "Motion", min: 1, max: 3, step: 1 },
+    { key: "dotSize", label: "Dot size", type: "slider", group: "Style", min: 0.6, max: 1.6, step: 0.05 },
+    { key: "glow", label: "Glow strength", type: "slider", group: "Style", min: 0, max: 1.5, step: 0.05 },
   ],
   defaults: {
     density: 28,
     amplitude: 1,
     waves: 1,
+    dotSize: 1,
+    glow: 1,
     accent: "#5b8cff",
     duration: 8,
     enter: "fade",
@@ -36,6 +40,8 @@ export const bgDotWave: TemplateDef = defineTemplate({
     const phase = (t / dur) * Math.PI * 2 * waves;
     const cols = Math.max(8, Math.min(48, Math.round(num(c.params, "density", 28))));
     const amp = Math.max(0.2, num(c.params, "amplitude", 1));
+    const dotSize = Math.max(0.2, num(c.params, "dotSize", 1));
+    const glowStrength = Math.max(0, num(c.params, "glow", 1));
     const dark = theme.mode !== "light";
     const accent = theme.accent;
 
@@ -55,7 +61,7 @@ export const bgDotWave: TemplateDef = defineTemplate({
 
     // Ambient accent glow.
     const glow = ctx.createRadialGradient(W * 0.5, H * 0.48, 0, W * 0.5, H * 0.48, Math.max(W, H) * 0.6);
-    glow.addColorStop(0, withAlpha(accent, dark ? 0.2 : 0.14));
+    glow.addColorStop(0, withAlpha(accent, (dark ? 0.2 : 0.14) * Math.min(1.5, glowStrength)));
     glow.addColorStop(1, withAlpha(accent, 0));
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
@@ -63,7 +69,7 @@ export const bgDotWave: TemplateDef = defineTemplate({
     const rows = Math.max(6, Math.round((cols * H) / W));
     const sx = W / (cols + 1);
     const sy = H / (rows + 1);
-    const baseR = Math.min(sx, sy) * 0.26;
+    const baseR = Math.min(sx, sy) * 0.26 * dotSize;
     const cx = W / 2;
     const cy = H / 2;
     const maxDist = Math.hypot(W, H) * 0.56;
@@ -85,9 +91,9 @@ export const bgDotWave: TemplateDef = defineTemplate({
         const rad = baseR * (0.42 + 1.55 * energy) * (0.7 + 0.3 * fall);
         const alpha = 0.16 + 0.78 * energy;
         const col3 = energy > 0.42 ? accent : mutedCol;
-        if (energy > 0.62) {
+        if (glowStrength > 0.01 && energy > 0.62) {
           ctx.save();
-          ctx.globalAlpha *= (energy - 0.5) * 0.5;
+          ctx.globalAlpha *= (energy - 0.5) * 0.5 * Math.min(1.5, glowStrength);
           ctx.fillStyle = accent;
           ctx.beginPath();
           ctx.arc(x, y, rad * 3.4, 0, Math.PI * 2);

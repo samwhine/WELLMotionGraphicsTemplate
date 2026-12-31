@@ -1,6 +1,6 @@
 ﻿import { clamp01, ease } from "../../../engine/easing";
 import { drawGlyph, drawParagraph, drawText, fillCircle, fillRR, linearGradient, measureWidth, roundRectPath, withAlpha } from "../../../engine/draw";
-import { defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import {
   avatarImg,
@@ -25,29 +25,33 @@ import {
 export const tiktokLikeCounter: TemplateDef = defineTemplate({
   id: "tiktok-like-counter",
   omitFields: ["color"],
-  name: "Penghitung suka TikTok",
+  name: "TikTok likes counter",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Layar video TikTok vertikal dengan rel aksi, penghitung suka besar yang naik saat kursor menekan hati, dan caption di bawah.",
+  categoryLabel: "Social",
+  description: "A vertical TikTok video screen with an action rail, a big like counter that goes up when the cursor presses the heart, and a caption below.",
   schema: [
-    { key: "username", label: "Username kreator", type: "text", group: "Konten" },
-    { key: "caption", label: "Caption", type: "textarea", group: "Konten" },
-    { key: "music", label: "Nama audio", type: "text", group: "Konten" },
-    { key: "likes", label: "Jumlah suka", type: "number", group: "Konten", min: 0, max: 99999999, step: 100 },
-    { key: "comments", label: "Jumlah komentar", type: "number", group: "Konten", min: 0, max: 999999, step: 10 },
-    { key: "bookmarks", label: "Jumlah simpan", type: "number", group: "Konten", min: 0, max: 999999, step: 10 },
-    { key: "likeDemo", label: "Kursor menekan hati", type: "boolean", group: "Gerak" },
+    { key: "username", label: "Creator username", type: "text", group: "Content" },
+    { key: "caption", label: "Captions", type: "textarea", group: "Content" },
+    { key: "music", label: "Audio name", type: "text", group: "Content" },
+    { key: "likes", label: "Number of likes", type: "number", group: "Content", min: 0, max: 99999999, step: 100 },
+    { key: "comments", label: "Number of comments", type: "number", group: "Content", min: 0, max: 999999, step: 10 },
+    { key: "bookmarks", label: "Save amount", type: "number", group: "Content", min: 0, max: 999999, step: 10 },
+    { key: "likeDemo", label: "The cursor presses the heart", type: "boolean", group: "Motion" },
+    { key: "showCaption", label: "Show the caption", type: "boolean", group: "Content" },
+    { key: "showCounterChip", label: "Show the big like counter chip", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FE2C55",
     username: "@nadia.motion",
-    caption: "Satu frame, satu cerita. Konsisten bikin transisi sesederhana ini terasa mahal.",
-    music: "Suara asli — nadia.motion",
+    caption: "One frame, one story. Consistency makes this simple transition feel expensive.",
+    music: "Original sound · nadia.motion",
     likes: 128000,
     comments: 1284,
     bookmarks: 4210,
     likeDemo: true,
+    showCaption: true,
+    showCounterChip: true,
     duration: 5.5,
     enter: "fade",
     enterDur: 0.4,
@@ -65,11 +69,13 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
 
     const username = normalizeHandle(str(c.params, "username", "nadia.motion"));
     const caption = str(c.params, "caption", "");
-    const music = str(c.params, "music", "Suara asli");
+    const music = str(c.params, "music", "Original sound");
     const likes = num(c.params, "likes", 128000);
     const comments = num(c.params, "comments", 1284);
     const bookmarks = num(c.params, "bookmarks", 4210);
     const likeDemo = c.params.likeDemo !== false;
+    const showCaption = bool(c.params, "showCaption", true);
+    const showCounterChip = bool(c.params, "showCounterChip", true);
 
     // Full-bleed video background.
     clipCard(sc, 48);
@@ -91,8 +97,8 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
     const tabsIn = reveal(t, at(0.04), 0.4);
     ctx.save();
     ctx.globalAlpha *= tabsIn;
-    drawText(ctx, "Mengikuti", 250, 82, { size: 30 * S, weight: 550, color: "rgba(255,255,255,0.62)", align: "center", baseline: "middle", maxWidth: 260 });
-    drawText(ctx, "Untuk Kamu", 616, 82, { size: 32 * S, weight: 750, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 320 });
+    drawText(ctx, "Following", 250, 82, { size: 30 * S, weight: 550, color: "rgba(255,255,255,0.62)", align: "center", baseline: "middle", maxWidth: 260 });
+    drawText(ctx, "For you", 616, 82, { size: 32 * S, weight: 750, color: "#ffffff", align: "center", baseline: "middle", maxWidth: 320 });
     fillRR(ctx, 616 - 62, 112, 124, 6, 3, accent);
     drawStrokeGlyph(ctx, "search", 926, 80, 42, "#ffffff", 4.2);
     ctx.restore();
@@ -153,7 +159,7 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
 
     // Share.
     drawGlyph(ctx, "share", railX, 1542, 72 * S, "#ffffff", 5.5);
-    drawText(ctx, "Bagikan", railX, 1606, { size: 23 * S, weight: 600, color: "rgba(255,255,255,0.86)", align: "center", baseline: "middle", maxWidth: 240 });
+    drawText(ctx, "Share", railX, 1606, { size: 23 * S, weight: 600, color: "rgba(255,255,255,0.86)", align: "center", baseline: "middle", maxWidth: 240 });
     ctx.restore();
 
     // "+1" float burst near the heart.
@@ -170,24 +176,27 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
     }
 
     // Creator + caption.
-    const capIn = reveal(t, at(0.32), 0.46);
-    ctx.save();
-    ctx.globalAlpha *= capIn;
-    ctx.translate(0, (1 - capIn) * 22);
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.5)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 5;
-    drawText(ctx, username, 56, H - 462, { size: 37 * S, weight: 750, color: "#ffffff", baseline: "middle", maxWidth: 620 });
-    drawParagraph(ctx, caption, 56, H - 418, {
-      size: 28 * S,
-      weight: 500,
-      color: "rgba(255,255,255,0.95)",
-      maxWidth: 640,
-      lineHeight: 39 * S,
-      maxLines: 3,
-    });
-    ctx.restore();
+    if (showCaption) {
+      const capIn = reveal(t, at(0.32), 0.46);
+      ctx.save();
+      ctx.globalAlpha *= capIn;
+      ctx.translate(0, (1 - capIn) * 22);
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.5)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 5;
+      drawText(ctx, username, 56, H - 462, { size: 37 * S, weight: 750, color: "#ffffff", baseline: "middle", maxWidth: 620 });
+      drawParagraph(ctx, caption, 56, H - 418, {
+        size: 28 * S,
+        weight: 500,
+        color: "rgba(255,255,255,0.95)",
+        maxWidth: 640,
+        lineHeight: 39 * S,
+        maxLines: 3,
+      });
+      ctx.restore();
+      ctx.restore();
+    }
 
     // Music ticker.
     const mIn = reveal(t, at(0.5), 0.42);
@@ -212,9 +221,9 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
 
     // Big like counter chip near the top-left (appears after the heart is pressed, and always tracks the count).
     const counterIn = reveal(t, at(0.14), 0.45);
-    if (counterIn > 0.002) {
+    if (showCounterChip && counterIn > 0.002) {
       const shown = Math.round(likeCount * ease("expo-out", clamp01((t - at(0.14)) / Math.max(0.3, 1.15 * ts))));
-      const label = `${formatThousands(Math.min(likeCount, shown))} suka`;
+      const label = `${formatThousands(Math.min(likeCount, shown))} likes`;
       const cw = Math.min(430, Math.max(190, measureWidth(ctx, label, 30 * S, 700) + 104 * S));
       ctx.save();
       ctx.globalAlpha *= counterIn;

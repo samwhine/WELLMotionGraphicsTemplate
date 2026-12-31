@@ -96,7 +96,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
   const readd = (asset: MediaAssetRecord) => {
     const id = useStudioStore.getState().addMediaAsset({ ...asset });
     if (id) {
-      useUiStore.getState().showToast(`"${asset.name}" ditambahkan lagi di playhead.`, "success");
+      useUiStore.getState().showToast(`"${asset.name}" added again at the playhead.`, "success");
       onAdded();
     }
   };
@@ -104,10 +104,10 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
   const remove = (asset: MediaAssetRecord) => {
     const res = useStudioStore.getState().removeAsset(asset.id);
     if (!res.ok) {
-      useUiStore.getState().showToast(res.reason ?? "Media tidak bisa dihapus.", "error");
+      useUiStore.getState().showToast(res.reason ?? "Media cannot be deleted.", "error");
       return;
     }
-    useUiStore.getState().showToast(`"${asset.name}" dihapus dari bin media.`, "info");
+    useUiStore.getState().showToast(`"${asset.name}" removed from the media bin.`, "info");
   };
 
   return (
@@ -136,7 +136,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
           multiple
           accept={ACCEPTED_MEDIA}
           className="sr-only"
-          aria-label="Impor video, gambar, atau audio"
+          aria-label="Import videos, images or audio"
           data-testid="studio-import-input"
           onChange={(e) => void importFiles(Array.from(e.target.files ?? []))}
         />
@@ -148,11 +148,10 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
           data-testid="studio-import-btn"
         >
           {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-          {importing ? "Mengimpor…" : "Impor video / gambar / audio"}
+          {importing ? "Mengimpor…" : "Import video/image/audio"}
         </button>
         <div className="mt-2 text-[11px] leading-relaxed text-label-2">
-          Atau seret &amp; lepas file ke sini. Video MP4 (H.264), WebM, MOV, gambar, audio MP3/WAV/M4A. File tetap di
-          memori browser dan klip baru ditaruh di posisi playhead.
+          Or drag &amp; drop files here. Video MP4 (H.264), WebM, MOV, images, audio MP3/WAV/M4A. Files stay in browser memory and new clips are placed at the playhead.
         </div>
       </div>
 
@@ -168,7 +167,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
 
       {assets.length === 0 ? (
         <div className="rounded-2xl border border-separator bg-fill-2 p-4 text-center text-xs text-label-2">
-          Bin media kosong. Impor file untuk mulai menggabungkan video, gambar, dan audio.
+          The media bin is empty. Import files to start combining video, images, and audio.
         </div>
       ) : (
         <div className="space-y-2" data-testid="studio-media-list">
@@ -196,8 +195,8 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
               <button
                 type="button"
                 className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-separator text-label transition hover:border-accent hover:bg-tint hover:text-accent-text"
-                aria-label={`Tambah lagi ${asset.name} ke timeline`}
-                title="Tambah lagi ke timeline di posisi playhead"
+                aria-label={`Add ${asset.name} to timeline again`}
+                title="Add it again to the timeline at the playhead position"
                 data-testid={`media-add-${asset.id}`}
                 onClick={() => readd(asset)}
               >
@@ -206,8 +205,8 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
               <button
                 type="button"
                 className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-separator text-label-2 transition hover:border-red hover:bg-red/10 hover:text-red"
-                aria-label={`Hapus ${asset.name} dari bin media`}
-                title="Hapus dari bin media (klip di timeline harus dihapus dulu)"
+                aria-label={`Remove ${asset.name} from the media bin`}
+                title="Remove from media bin (clips in the timeline must be deleted first)"
                 data-testid={`media-remove-${asset.id}`}
                 onClick={() => remove(asset)}
               >
@@ -234,14 +233,14 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
   const addText = () => {
     const id = useStudioStore.getState().addTextClip();
     if (id) {
-      useUiStore.getState().showToast("Klip teks ditambahkan di playhead.", "success");
+      useUiStore.getState().showToast("Text clip added in playhead.", "success");
       onAdded();
     }
   };
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="studio-library">
-      <div className="grid grid-cols-3 gap-1 border-b border-separator p-2" role="tablist" aria-label="Sumber konten Studio">
+      <div className="grid grid-cols-3 gap-1 border-b border-separator p-2" role="tablist" aria-label="Studio content source">
         {(
           [
             { id: "templates", label: "Template", icon: Clapperboard },
@@ -282,16 +281,16 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
                 type="search"
                 className="input input-sm pl-8"
                 style={{ paddingLeft: "2rem" }}
-                placeholder="Cari template untuk ditambahkan…"
+                placeholder="Look for templates to add…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="Cari template Studio"
+                aria-label="Search for Studio templates"
                 data-testid="studio-template-search"
               />
             </label>
             <div className="flex items-center justify-between text-[11px] text-label-2">
-              <span>{matches.length} template</span>
-              <span>Klik untuk menambah di playhead</span>
+              <span>{matches.length} {matches.length === 1 ? "template" : "templates"}</span>
+              <span>Click to add to the playhead</span>
             </div>
             <div className="space-y-1.5">
               {matches.map((tpl) => (
@@ -325,19 +324,18 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
         {tab === "text" ? (
           <div className="space-y-3">
             <div className="panel-soft p-3">
-              <div className="text-xs font-semibold text-label">Klip teks</div>
+              <div className="text-xs font-semibold text-label">Text clip</div>
               <p className="mt-1 text-[11px] leading-relaxed text-label-2">
-                Teks polos yang bisa dianimasikan dengan transisi masuk/keluar, keyframe, effect, dan warna. Setelah
-                ditambahkan, ubah isi, ukuran, dan warna di tab Inspector.
+                Plain text that can be animated with in/out transitions, keyframes, effects, and color. Once added, edit the content, size, and color in the Inspector tab.
               </p>
               <button type="button" className="btn btn-primary btn-sm mt-3 w-full" onClick={addText} data-testid="studio-add-text">
                 <Plus className="h-3.5 w-3.5" />
-                Tambah teks di playhead
+                Add text at playhead
               </button>
             </div>
             <div className="rounded-2xl border border-separator bg-fill-2 p-3 text-[11px] leading-relaxed text-label-2">
-              Tips: tambah teks di atas video dengan memilih track visual paling atas (urutan track di timeline
-              menentukan lapisan depan/belakang).
+              Tip: add text above video by selecting the topmost visual track (track order in the timeline
+              determines the front/back layer).
             </div>
           </div>
         ) : null}

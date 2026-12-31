@@ -233,21 +233,21 @@ export function parsePreset(text: string, lookup: (id: string) => TemplateDef | 
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("File preset bukan JSON yang valid.");
+    throw new Error("The preset file is not valid JSON.");
   }
   if (!isRecord(data) || data.app !== PRESET_APP) {
-    throw new Error("File ini bukan preset WELLMotionGraphicsTemplate.");
+    throw new Error("This file is not a WELLMotionGraphicsTemplate preset.");
   }
   if (data.version !== PRESET_VERSION) {
-    throw new Error(`Versi preset tidak didukung (versi ${String(data.version)}).`);
+    throw new Error(`Unsupported preset version (version ${String(data.version)}).`);
   }
   const templateId = data.templateId;
   if (typeof templateId !== "string" || !templateId) {
-    throw new Error("Preset tidak menyebutkan template asal.");
+    throw new Error("The preset does not name a source template.");
   }
   const template = lookup(templateId);
   if (!template) {
-    throw new Error(`Template "${templateId}" tidak ditemukan di galeri ini.`);
+    throw new Error(`Template "${templateId}" was not found in this gallery.`);
   }
   const name = typeof data.name === "string" && data.name.trim() ? data.name.trim() : template.name;
   const params = resolveParams(template, data.params);

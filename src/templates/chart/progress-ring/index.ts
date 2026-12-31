@@ -12,24 +12,28 @@ export const progressRing: TemplateDef = defineTemplate({
   name: "Progress ring",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Cincin progres melingkar dengan busur spring, angka count-up di tengah, label, dan penanda target.",
+  description: "Circular progress ring with spring bow, center count-up number, label, and target marker.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "label", label: "Label di bawah angka", type: "text", group: "Konten" },
-    { key: "value", label: "Nilai", type: "number", group: "Konten", min: 0, max: 100000, step: 1 },
-    { key: "max", label: "Nilai maksimum", type: "number", group: "Konten", min: 1, max: 100000, step: 1 },
-    { key: "suffix", label: "Akhiran nilai", type: "text", group: "Konten", help: "Misal % atau kosongkan" },
-    { key: "caption", label: "Keterangan bawah", type: "text", group: "Konten" },
-    { key: "showTicks", label: "Tampilkan penanda 25/50/75%", type: "boolean", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "label", label: "Label under the number", type: "text", group: "Content" },
+    { key: "value", label: "Value", type: "number", group: "Content", min: 0, max: 100000, step: 1 },
+    { key: "max", label: "Maximum value", type: "number", group: "Content", min: 1, max: 100000, step: 1 },
+    { key: "suffix", label: "Value suffix", type: "text", group: "Content", help: "For example % or leave blank" },
+    { key: "caption", label: "Bottom description", type: "text", group: "Content" },
+    { key: "showTicks", label: "Show 25/50/75% markers", type: "boolean", group: "Content" },
+    { key: "ringThickness", label: "Ring thickness", type: "slider", group: "Style", min: 0.08, max: 0.26, step: 0.01 },
+    { key: "glow", label: "Arc glow", type: "slider", group: "Style", min: 0, max: 1.5, step: 0.05 },
   ],
   defaults: {
-    title: "Progres Target",
-    label: "Tercapai",
+    title: "Target Progress",
+    label: "Achieved",
     value: 72,
     max: 100,
     suffix: "%",
-    caption: "Dari target bulanan",
+    caption: "From monthly targets",
     showTicks: true,
+    ringThickness: 0.17,
+    glow: 1,
     style: "light",
     accent: "#30d158",
     duration: 5,
@@ -64,6 +68,8 @@ export const progressRing: TemplateDef = defineTemplate({
     const label = str(c.params, "label", "").trim();
     const caption = str(c.params, "caption", "").trim();
     const showTicks = bool(c.params, "showTicks", true);
+    const thicknessScale = clamp(num(c.params, "ringThickness", 0.17), 0.05, 0.4) / 0.17;
+    const glowStrength = Math.max(0, num(c.params, "glow", 1));
 
     const captionSize = clamp(21 * u * fs, 13 * u, 28 * u);
     const labelSize = clamp(25 * u * fs, 15 * u, 33 * u);
@@ -71,7 +77,7 @@ export const progressRing: TemplateDef = defineTemplate({
     const availH = Math.max(80 * u, body.h - captionH);
     const D = Math.min(body.w * 0.86, availH * 0.94);
     const R = Math.max(36 * u, D / 2);
-    const thickness = clamp(R * 0.17, 16 * u, 58 * u);
+    const thickness = clamp(R * 0.17, 16 * u, 58 * u) * thicknessScale;
     const ringR = R - thickness / 2;
     const cx = body.x + body.w / 2;
     const cy = body.y + availH / 2;
@@ -124,8 +130,8 @@ export const progressRing: TemplateDef = defineTemplate({
       g.addColorStop(0.5, accent);
       g.addColorStop(1, withAlpha(accent, 0.92));
       ctx.save();
-      ctx.shadowColor = withAlpha(accent, 0.42);
-      ctx.shadowBlur = 26 * u;
+      ctx.shadowColor = withAlpha(accent, 0.42 * Math.min(1.2, glowStrength));
+      ctx.shadowBlur = 26 * u * glowStrength;
       ctx.beginPath();
       ctx.arc(0, 0, ringR, -Math.PI / 2, -Math.PI / 2 + sweep);
       ctx.strokeStyle = g;

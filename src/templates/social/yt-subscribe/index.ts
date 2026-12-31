@@ -24,34 +24,38 @@ import {
 
 export const ytSubscribe: TemplateDef = defineTemplate({
   id: "yt-subscribe",
-  name: "YouTube subscribe + lonceng",
+  name: "YouTube subscribe + bell",
   category: "social",
-  categoryLabel: "Sosmed",
-  description: "Tombol Subscribe YouTube diklik kursor, berubah jadi Subscribed, lalu lonceng notifikasi berbunyi.",
+  categoryLabel: "Social",
+  description: "Click the YouTube Subscribe button with the cursor, change to Subscribed, then the notification bell sounds.",
   schema: [
-    { key: "avatar", label: "Foto channel", type: "image", group: "Konten" },
-    { key: "channel", label: "Nama channel", type: "text", group: "Konten" },
-    { key: "handle", label: "Handle", type: "text", group: "Konten" },
-    { key: "verified", label: "Centang terverifikasi", type: "boolean", group: "Konten" },
-    { key: "subscribers", label: "Jumlah subscriber", type: "number", group: "Konten", min: 0, max: 999999999, step: 100 },
-    { key: "subscribeLabel", label: "Teks tombol", type: "text", group: "Konten" },
-    { key: "subscribedLabel", label: "Teks setelah diklik", type: "text", group: "Konten" },
-    { key: "bellToast", label: "Teks lonceng aktif", type: "text", group: "Konten" },
-    { key: "clickDemo", label: "Kursor mengklik tombol", type: "boolean", group: "Gerak" },
-    { key: "photos", label: "Thumbnail video (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
+    { key: "avatar", label: "Channel photo", type: "image", group: "Content" },
+    { key: "channel", label: "Channel name", type: "text", group: "Content" },
+    { key: "handle", label: "Handles", type: "text", group: "Content" },
+    { key: "verified", label: "Check verified", type: "boolean", group: "Content" },
+    { key: "subscribers", label: "Number of subscribers", type: "number", group: "Content", min: 0, max: 999999999, step: 100 },
+    { key: "subscribeLabel", label: "Button text", type: "text", group: "Content" },
+    { key: "subscribedLabel", label: "Text after click", type: "text", group: "Content" },
+    { key: "bellToast", label: "Bell text is on", type: "text", group: "Content" },
+    { key: "clickDemo", label: "The cursor clicks the button", type: "boolean", group: "Motion" },
+    { key: "photos", label: "Video thumbnails (3 photos)", type: "photos", group: "Content", maxPhotos: 3, minPhotos: 1 },
+    { key: "showBanner", label: "Show the top banner strip", type: "boolean", group: "Style" },
+    { key: "showThumbnails", label: "Show video thumbnails", type: "boolean", group: "Content" },
   ],
   defaults: {
     style: "light",
     accent: "#FF0000",
     avatar: "",
-    channel: "Studio Gerak",
+    channel: "Motion Studio",
     handle: "@studiogerak",
     verified: true,
     subscribers: 184000,
     subscribeLabel: "Subscribe",
     subscribedLabel: "Subscribed",
-    bellToast: "Lonceng aktif — kamu akan dapat notifikasi video baru",
+    bellToast: "The bell is on. You will get new video notifications",
     clickDemo: true,
+    showBanner: true,
+    showThumbnails: true,
     photos: [
       { src: "sample:10", zoom: 1, panX: 0, panY: 0 },
       { src: "sample:11", zoom: 1, panX: 0, panY: 0 },
@@ -71,7 +75,7 @@ export const ytSubscribe: TemplateDef = defineTemplate({
     const { ctx, W, H, fs: S, t, avail, accent, primary, muted, theme } = sc;
     const ts = timeScale(avail, 3.0);
     const at = (sec: number) => sec * ts;
-    const channel = str(c.params, "channel", "Studio Gerak");
+    const channel = str(c.params, "channel", "Motion Studio");
     const handle = str(c.params, "handle", "@studiogerak");
     const verified = bool(c.params, "verified", true);
     const subscribers = num(c.params, "subscribers", 184000);
@@ -79,25 +83,29 @@ export const ytSubscribe: TemplateDef = defineTemplate({
     const subscribedLabel = str(c.params, "subscribedLabel", "Subscribed");
     const bellToast = str(c.params, "bellToast", "");
     const clickDemo = c.params.clickDemo !== false;
+    const showBanner = c.params.showBanner !== false;
+    const showThumbnails = c.params.showThumbnails !== false;
 
     // Banner strip.
-    ctx.save();
-    clipCard(sc, 44);
-    ctx.fillStyle = linearGradient(ctx, 0, 0, W, 300, [
-      [0, "#16090b"],
-      [0.5, mixDark(accent)],
-      [1, "#0c0d12"],
-    ]);
-    ctx.fillRect(0, 0, W, 300);
-    ctx.fillStyle = "rgba(255,255,255,0.06)";
-    for (let i = 0; i < 5; i++) {
-      ctx.beginPath();
-      ctx.arc(760 + i * 58, 80 + (i % 2) * 60, 120 - i * 12, 0, Math.PI * 2);
-      ctx.fill();
+    if (showBanner) {
+      ctx.save();
+      clipCard(sc, 44);
+      ctx.fillStyle = linearGradient(ctx, 0, 0, W, 300, [
+        [0, "#16090b"],
+        [0.5, mixDark(accent)],
+        [1, "#0c0d12"],
+      ]);
+      ctx.fillRect(0, 0, W, 300);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(760 + i * 58, 80 + (i % 2) * 60, 120 - i * 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
-    ctx.restore();
     brandBadge(sc, "youtube", 90, 84, 26);
-    drawText(ctx, "YouTube", 130, 85, { size: 27 * S, weight: 650, color: "rgba(255,255,255,0.94)", baseline: "middle", maxWidth: 260 });
+    drawText(ctx, "YouTube", 130, 85, { size: 27 * S, weight: 650, color: showBanner ? "rgba(255,255,255,0.94)" : primary, baseline: "middle", maxWidth: 260 });
 
     // Avatar + names.
     const aIn = pop(sc, at(0.06), 0.9, "memantul");
@@ -219,44 +227,46 @@ export const ytSubscribe: TemplateDef = defineTemplate({
     const gridH = 430;
     const gap = 14;
     const tileW = (904 - gap * 2) / 3;
-    for (let i = 0; i < 3; i++) {
-      const p = pop(sc, at(0.5 + i * 0.09), 0.9, "memantul");
-      if (p <= 0.002) continue;
-      const x = 48 + i * (tileW + gap);
-      const tcx = x + tileW / 2;
-      const tcy = gridY + gridH / 2;
-      ctx.save();
-      ctx.globalAlpha *= clamp01(p * 2.2);
-      ctx.translate(tcx, tcy);
-      const s = 0.78 + 0.22 * p;
-      ctx.scale(s, s);
-      ctx.translate(-tcx, -tcy);
-      drawRefPhoto(ctx, photoAt(sc, i, i + 10), x, gridY, tileW, gridH, { radius: 24 });
-      ctx.fillStyle = linearGradient(ctx, 0, gridY + gridH * 0.6, 0, gridY + gridH, [
-        [0, "rgba(0,0,0,0)"],
-        [1, "rgba(0,0,0,0.7)"],
-      ]);
-      ctx.save();
-      roundRectPath(ctx, x, gridY, tileW, gridH, 24);
-      ctx.clip();
-      ctx.fillRect(x, gridY + gridH * 0.5, tileW, gridH * 0.5);
-      ctx.restore();
-      // duration badge
-      const dw = 74;
-      fillRR(ctx, x + tileW - dw - 12, gridY + gridH - 44, dw, 30, 8, "rgba(0,0,0,0.78)");
-      drawText(ctx, ["08:24", "12:10", "05:47"][i], x + tileW - dw / 2 - 12, gridY + gridH - 28, { size: 18 * S, weight: 600, color: "#ffffff", align: "center", baseline: "middle", maxWidth: dw - 10 });
-      // tiny play triangle
-      const pcx = x + 36;
-      const pcy = gridY + 38;
-      fillCircle(ctx, pcx, pcy, 18, "rgba(0,0,0,0.55)");
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(pcx - 5, pcy - 8);
-      ctx.lineTo(pcx + 8, pcy);
-      ctx.lineTo(pcx - 5, pcy + 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+    if (showThumbnails) {
+      for (let i = 0; i < 3; i++) {
+        const p = pop(sc, at(0.5 + i * 0.09), 0.9, "memantul");
+        if (p <= 0.002) continue;
+        const x = 48 + i * (tileW + gap);
+        const tcx = x + tileW / 2;
+        const tcy = gridY + gridH / 2;
+        ctx.save();
+        ctx.globalAlpha *= clamp01(p * 2.2);
+        ctx.translate(tcx, tcy);
+        const s = 0.78 + 0.22 * p;
+        ctx.scale(s, s);
+        ctx.translate(-tcx, -tcy);
+        drawRefPhoto(ctx, photoAt(sc, i, i + 10), x, gridY, tileW, gridH, { radius: 24 });
+        ctx.fillStyle = linearGradient(ctx, 0, gridY + gridH * 0.6, 0, gridY + gridH, [
+          [0, "rgba(0,0,0,0)"],
+          [1, "rgba(0,0,0,0.7)"],
+        ]);
+        ctx.save();
+        roundRectPath(ctx, x, gridY, tileW, gridH, 24);
+        ctx.clip();
+        ctx.fillRect(x, gridY + gridH * 0.5, tileW, gridH * 0.5);
+        ctx.restore();
+        // duration badge
+        const dw = 74;
+        fillRR(ctx, x + tileW - dw - 12, gridY + gridH - 44, dw, 30, 8, "rgba(0,0,0,0.78)");
+        drawText(ctx, ["08:24", "12:10", "05:47"][i], x + tileW - dw / 2 - 12, gridY + gridH - 28, { size: 18 * S, weight: 600, color: "#ffffff", align: "center", baseline: "middle", maxWidth: dw - 10 });
+        // tiny play triangle
+        const pcx = x + 36;
+        const pcy = gridY + 38;
+        fillCircle(ctx, pcx, pcy, 18, "rgba(0,0,0,0.55)");
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(pcx - 5, pcy - 8);
+        ctx.lineTo(pcx + 8, pcy);
+        ctx.lineTo(pcx - 5, pcy + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     if (clickDemo) drawClickCursor(sc, bx + bw * 0.66, cy + 8, clickAt, { from: [760, 640], size: 64, tint: "#ffffff" });

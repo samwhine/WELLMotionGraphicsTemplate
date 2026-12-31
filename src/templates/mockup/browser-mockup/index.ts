@@ -17,28 +17,32 @@ import { closeScene, drawClickCursor, inkOn, openScene, pop, pressAmount, reveal
 
 export const browserMockup: TemplateDef = defineTemplate({
   id: "browser-mockup",
-  name: "Mockup browser",
+  name: "Browser mockup",
   category: "mockup",
   categoryLabel: "Mockup",
-  description: "Jendela browser generik berisi landing page: judul, paragraf, tombol yang diklik kursor, dan foto.",
+  description: "A generic browser window contains a landing page: title, paragraph, cursor-clicked button, and photo.",
   schema: [
-    { key: "url", label: "URL", type: "text", group: "Konten" },
-    { key: "brand", label: "Nama brand", type: "text", group: "Konten" },
-    { key: "headline", label: "Judul", type: "text", group: "Konten" },
-    { key: "body", label: "Paragraf", type: "textarea", group: "Konten" },
-    { key: "buttonLabel", label: "Teks tombol", type: "text", group: "Konten" },
-    { key: "buttonDone", label: "Teks setelah diklik", type: "text", group: "Konten" },
-    { key: "photo", label: "Foto", type: "image", group: "Konten" },
-    { key: "click", label: "Kursor mengklik tombol", type: "boolean", group: "Gerak" },
+    { key: "url", label: "URL", type: "text", group: "Content" },
+    { key: "brand", label: "Brand name", type: "text", group: "Content" },
+    { key: "headline", label: "Title", type: "text", group: "Content" },
+    { key: "body", label: "Paragraph", type: "textarea", group: "Content" },
+    { key: "buttonLabel", label: "Button text", type: "text", group: "Content" },
+    { key: "buttonDone", label: "Text after click", type: "text", group: "Content" },
+    { key: "photo", label: "Photo", type: "image", group: "Content" },
+    { key: "navLinks", label: "Navigation links (comma separated)", type: "text", group: "Content", placeholder: "Produk, Harga" },
+    { key: "click", label: "The cursor clicks the button", type: "boolean", group: "Motion" },
+    { key: "pageTint", label: "Page tint color (blank = theme)", type: "color", group: "Style" },
   ],
   defaults: {
-    url: "kamu.id/produk",
+    url: "your.studio/product",
     brand: "Studio",
-    headline: "Tampilan rapi, pesan sampai",
-    body: "Halaman yang bersih dengan fokus satu hal: membuat orang paham dan langsung bertindak.",
-    buttonLabel: "Coba sekarang",
-    buttonDone: "Berhasil!",
+    headline: "Neat appearance, order arrived",
+    body: "A clean page with one thing in mind: getting people to understand and take action.",
+    buttonLabel: "Try it now",
+    buttonDone: "Success!",
     photo: "",
+    navLinks: "Produk, Harga",
+    pageTint: "",
     click: true,
     duration: 5,
     enter: "fade",
@@ -61,8 +65,14 @@ export const browserMockup: TemplateDef = defineTemplate({
     const headline = str(c.params, "headline", "");
     const body = str(c.params, "body", "");
     const buttonLabel = str(c.params, "buttonLabel", "Coba");
-    const buttonDone = str(c.params, "buttonDone", "Berhasil!");
+    const buttonDone = str(c.params, "buttonDone", "Success!");
     const click = c.params.click === true;
+    const navLinks = str(c.params, "navLinks", "Produk, Harga")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 2);
+    const pageTint = str(c.params, "pageTint", "").trim();
 
     const winIn = ease("expo-out", clamp01((t - at(0.04)) / 0.5));
     const wx = 46;
@@ -81,7 +91,7 @@ export const browserMockup: TemplateDef = defineTemplate({
 
     // Page background tint.
     ctx.save();
-    ctx.fillStyle = theme.isGlass ? "rgba(12,14,22,0.55)" : theme.surfaceSolid;
+    ctx.fillStyle = pageTint || (theme.isGlass ? "rgba(12,14,22,0.55)" : theme.surfaceSolid);
     ctx.fillRect(fx + 1, fy, fw - 2, fh - 1);
     ctx.restore();
 
@@ -96,9 +106,13 @@ export const browserMockup: TemplateDef = defineTemplate({
     ctx.globalAlpha *= rowIn;
     fillCircle(ctx, tx + 13, ty + 14, 12, accent);
     drawText(ctx, brand, tx + 36, ty + 15, { size: 24 * S, weight: 700, color: primary, baseline: "middle", maxWidth: colW * 0.6 });
-    // two nav links
-    drawText(ctx, "Produk", tx + colW - 112 * S, ty + 15, { size: 19 * S, weight: 500, color: muted, baseline: "middle", align: "right", maxWidth: 66 * S });
-    drawText(ctx, "Harga", tx + colW, ty + 15, { size: 19 * S, weight: 500, color: muted, baseline: "middle", align: "right", maxWidth: 50 * S });
+    // two nav links, laid out from the right edge so any label width fits.
+    let navRight = tx + colW;
+    for (let i = navLinks.length - 1; i >= 0; i--) {
+      const label = navLinks[i];
+      drawText(ctx, label, navRight, ty + 15, { size: 19 * S, weight: 500, color: muted, baseline: "middle", align: "right", maxWidth: 96 * S });
+      navRight -= Math.min(110 * S, measureWidth(ctx, label, 19 * S, 500)) + 18 * S;
+    }
     ctx.restore();
 
     // Headline.

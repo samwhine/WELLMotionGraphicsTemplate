@@ -9,22 +9,24 @@ import { photoBaseDefaults, photoFields, polaroidFan } from "../../_shared/colla
 export const collagePolaroid: TemplateDef = defineTemplate({
   id: "polaroid",
   omitFields: ["color", "fontSize"],
-  name: "Tumpukan Polaroid",
+  name: "Stack of Polaroids",
   category: "collage",
-  categoryLabel: "Foto: kolase",
-  description: "Tumpukan kartu polaroid 2–8 foto dengan caption per foto, jatuh dengan spring, dan opsi Ken Burns.",
+  categoryLabel: "Photo collage",
+  description: "Polaroid card stacks of 2–8 photos with captions per photo, fall with spring, and Ken Burns options.",
   minPhotos: 2,
   maxPhotos: 8,
   schema: [
     ...photoFields(8, 2, false, ["gap", "radius", "photoStagger"]),
     {
       key: "captions",
-      label: "Caption per foto (satu per baris)",
+      label: "Caption per photo (one per line)",
       type: "textarea",
-      group: "Konten",
-      placeholder: "Pagi di pantai\nKopi favorit",
-      help: "Baris ke-1 untuk foto ke-1, dan seterusnya.",
+      group: "Content",
+      placeholder: "Morning at the beach\\nFavorite coffee",
+      help: "1st row for 1st photo, and so on.",
     },
+    { key: "title", label: "Album title (optional)", type: "text", group: "Content", placeholder: "Summer in pictures" },
+    { key: "date", label: "Date stamp (optional)", type: "text", group: "Content", placeholder: "July 2026" },
   ],
   defaults: photoBaseDefaults(4, {
     duration: 5,
@@ -32,7 +34,9 @@ export const collagePolaroid: TemplateDef = defineTemplate({
     photoTransition: "zoom",
     radius: 10,
     gap: 14,
-    captions: "Pagi yang tenang\nKopi favorit\nSore cerah\nMalam minggu",
+    captions: "Quiet morning\\nFavorite coffee\\nSunny afternoon\\nSunday evening",
+    title: "",
+    date: "",
     kenBurns: true,
     spring: "memantul",
   }),
@@ -49,6 +53,8 @@ export const collagePolaroid: TemplateDef = defineTemplate({
     const captions = str(params, "captions", "")
       .split("\n")
       .map((s) => s.trim());
+    const albumTitle = str(params, "title", "").trim();
+    const dateStamp = str(params, "date", "").trim();
 
     // Card size: landscape-ish polaroid (photo window 1:1, caption strip below).
     const areaW = safe.w * 0.86;
@@ -70,6 +76,36 @@ export const collagePolaroid: TemplateDef = defineTemplate({
     const fan = polaroidFan(n, cx, baseY, cardW);
     const paper = theme.mode === "light" ? "#ffffff" : "#f7f5f1";
     const ink = "#2a2a2e";
+
+    // Optional album headline + date stamp tucked above the fan.
+    if (albumTitle || dateStamp) {
+      const headIn = clamp01(springProgress(timing.local, 0.05, spring, 0.8));
+      const tSize = Math.min(48 * u, safe.h * 0.064, safe.w * 0.055);
+      const ty = safe.y + safe.h * 0.075;
+      ctx.save();
+      ctx.globalAlpha *= headIn;
+      if (albumTitle) {
+        drawText(ctx, albumTitle, cx, dateStamp ? ty - tSize * 0.42 : ty, {
+          size: tSize,
+          weight: 750,
+          color: theme.text,
+          align: "center",
+          baseline: "middle",
+          maxWidth: safe.w * 0.7,
+        });
+      }
+      if (dateStamp) {
+        drawText(ctx, dateStamp, cx, albumTitle ? ty + tSize * 0.5 : ty, {
+          size: Math.max(11, tSize * 0.42),
+          weight: 600,
+          color: withAlpha(theme.text, 0.6),
+          align: "center",
+          baseline: "middle",
+          maxWidth: safe.w * 0.6,
+        });
+      }
+      ctx.restore();
+    }
 
     for (const pl of fan) {
       const i = pl.index;
@@ -119,7 +155,7 @@ export const collagePolaroid: TemplateDef = defineTemplate({
       ctx.restore();
 
       // Caption
-      const cap = captions[i] || (i === 0 ? "Momen kita" : `Foto ${i + 1}`);
+      const cap = captions[i] || (i === 0 ? "Our moment" : `Photo ${i + 1}`);
       const capSize = Math.max(14 * u, cardW * 0.075);
       ctx.font = fontString(capSize, 600);
       ctx.fillStyle = ink;
@@ -141,6 +177,5 @@ export const collagePolaroid: TemplateDef = defineTemplate({
       ctx.restore();
       ctx.restore();
     }
-    void drawText;
   },
 });

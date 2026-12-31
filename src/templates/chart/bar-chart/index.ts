@@ -1,6 +1,6 @@
 import { drawText, measureWidth, withAlpha } from "../../../engine/draw";
 import { clamp, clamp01 } from "../../../engine/easing";
-import { bool, defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, fontScale, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -18,25 +18,29 @@ import {
 
 export const barChart: TemplateDef = defineTemplate({
   id: "bar-chart",
-  name: "Bar chart",
+  name: "Bar charts",
   category: "chart",
   categoryLabel: "Chart",
-  description: "Grafik batang dengan pertumbuhan spring bertahap, grid halus, dan label nilai.",
+  description: "Bar graph with gradual spring growth, fine grid, and value labels.",
   schema: [
-    { key: "title", label: "Judul", type: "text", group: "Konten" },
-    { key: "data", label: "Data (pisah koma)", type: "text", group: "Konten", help: "Contoh: 42, 68, 55, 91, 74" },
-    { key: "labels", label: "Label (pisah koma)", type: "text", group: "Konten", help: "Contoh: Jan, Feb, Mar, Apr, Mei" },
-    { key: "suffix", label: "Akhiran nilai", type: "text", group: "Konten", help: "Misal % atau rb" },
-    { key: "showValues", label: "Tampilkan nilai", type: "boolean", group: "Konten" },
-    { key: "showGrid", label: "Tampilkan grid & sumbu", type: "boolean", group: "Konten" },
+    { key: "title", label: "Title", type: "text", group: "Content" },
+    { key: "data", label: "Data (comma separated)", type: "text", group: "Content", help: "Example: 42, 68, 55, 91, 74" },
+    { key: "labels", label: "Label (comma separated)", type: "text", group: "Content", help: "Example: Jan, Feb, Mar, Apr, May" },
+    { key: "suffix", label: "Value suffix", type: "text", group: "Content", help: "For example % or rb" },
+    { key: "showValues", label: "Show value", type: "boolean", group: "Content" },
+    { key: "showGrid", label: "Show grid & axes", type: "boolean", group: "Content" },
+    { key: "barWidth", label: "Bar width", type: "slider", group: "Style", min: 0.3, max: 0.8, step: 0.05 },
+    { key: "ticks", label: "Grid line count", type: "slider", group: "Content", min: 2, max: 8, step: 1 },
   ],
   defaults: {
-    title: "Pertumbuhan Bulanan",
+    title: "Monthly Growth",
     data: "42, 68, 55, 91, 74",
-    labels: "Jan, Feb, Mar, Apr, Mei",
+    labels: "Jan, Feb, Mar, Apr, May",
     suffix: "%",
     showValues: true,
     showGrid: true,
+    barWidth: 0.5,
+    ticks: 4,
     duration: 5,
     enter: "fade",
     exit: "fade",
@@ -67,6 +71,8 @@ export const barChart: TemplateDef = defineTemplate({
     const suffix = str(c.params, "suffix", "");
     const showValues = bool(c.params, "showValues", true);
     const showGrid = bool(c.params, "showGrid", true);
+    const barWidthFrac = clamp(num(c.params, "barWidth", 0.5), 0.2, 0.95);
+    const tickCount = clamp(Math.round(num(c.params, "ticks", 4)), 2, 8);
     const accent = theme.accent;
     const textCol = frame.textCol;
 
@@ -85,14 +91,14 @@ export const barChart: TemplateDef = defineTemplate({
 
     const n = values.length;
     const slot = plotW / n;
-    const barW = Math.min(slot * 0.5, 112 * u);
+    const barW = Math.min(slot * barWidthFrac, 112 * u);
     const barR = Math.min(barW / 2, 16 * u);
     const maxIndex = values.indexOf(Math.max(...values));
 
     // Axis fade + horizontal grid.
     const axisAlpha = clamp01(lt / 0.4);
     if (showGrid) {
-      const ticks = 4;
+      const ticks = tickCount;
       ctx.save();
       ctx.lineWidth = Math.max(1, 1.5 * u);
       for (let k = 0; k <= ticks; k++) {

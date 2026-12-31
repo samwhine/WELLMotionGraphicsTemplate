@@ -9,27 +9,29 @@ import { trackStep } from "../../_shared/collage-motion";
 export const collageCardStack: TemplateDef = defineTemplate({
   id: "card-stack",
   omitFields: ["color"],
-  name: "Card stack",
+  name: "Card stacks",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Tumpukan kartu foto: kartu depan digeser keluar, kartu di belakang naik ke depan dengan caption per kartu. Atur tahan, kecepatan geser, radius, dan judul. 2–10 foto.",
+    "Photo card stack: front card slides out, back card moves up to front with caption per card. Set hold, swipe speed, radius, and title. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     {
       key: "captions",
-      label: "Caption per kartu (satu per baris)",
+      label: "Caption per card (one per line)",
       type: "textarea",
-      group: "Konten",
-      placeholder: "Pagi di pantai\nSore yang hangat",
-      help: "Baris ke-1 untuk kartu ke-1, dan seterusnya.",
+      group: "Content",
+      placeholder: "Morning at the beach\\nWarm afternoon",
+      help: "1st row for 1st card, and so on.",
     },
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Tumpukan cerita" },
-    { key: "hold", label: "Tahan per kartu (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
-    { key: "transDur", label: "Kecepatan geser (dtk)", type: "slider", group: "Gerak", min: 0.2, max: 1, step: 0.05 },
-    { key: "showDots", label: "Indikator titik", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Stacks of stories" },
+    { key: "hold", label: "Hold per card (sec)", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+    { key: "transDur", label: "Shear speed (sec)", type: "slider", group: "Motion", min: 0.2, max: 1, step: 0.05 },
+    { key: "showDots", label: "Point indicator", type: "boolean", group: "Style" },
+    { key: "showCounter", label: "Card counter", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -40,9 +42,11 @@ export const collageCardStack: TemplateDef = defineTemplate({
     gap: 16,
     hold: 0.85,
     transDur: 0.45,
-    title: "Tumpukan cerita",
-    captions: "Pagi di pantai\nSore yang hangat\nMalam penuh bintang\nKopi favorit\nJalan-jalan akhir pekan",
+    title: "Stacks of stories",
+    captions: "Morning on the beach\\nWarm afternoon\\nNight full of stars\\nFavorite coffee\\nWeekend trip",
     showDots: true,
+    showCounter: true,
+    border: false,
     kenBurns: true,
     spring: "lembut",
   }),
@@ -59,6 +63,8 @@ export const collageCardStack: TemplateDef = defineTemplate({
     const trans = Math.max(0.05, num(params, "transDur", 0.45));
     const title = str(params, "title", "").trim();
     const showDots = bool(params, "showDots", true);
+    const showCounter = bool(params, "showCounter", true);
+    const showBorder = bool(params, "border", false);
     const radius = Math.max(0, num(params, "radius", 28)) * u;
     const fs = num(params, "fontSize", 100) / 100;
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
@@ -175,8 +181,23 @@ export const collageCardStack: TemplateDef = defineTemplate({
       strokeRR(ctx, -drawW / 2, -cardH / 2, drawW, cardH, radius, withAlpha("#ffffff", 0.34), Math.max(1, 1.6 * u));
       ctx.restore();
 
+      // Optional crisp white gallery frame inside the card.
+      if (showBorder) {
+        const inset = Math.max(4 * u, Math.min(drawW, cardH) * 0.032);
+        strokeRR(
+          ctx,
+          -drawW / 2 + inset,
+          -cardH / 2 + inset,
+          drawW - inset * 2,
+          cardH - inset * 2,
+          Math.max(0, radius - inset * 0.5),
+          "rgba(255,255,255,0.92)",
+          Math.max(2, 4.5 * u),
+        );
+      }
+
       // Card counter pill on the settled front card.
-      if (leaving === null && depth <= 0.015) {
+      if (showCounter && leaving === null && depth <= 0.015) {
         const pillW = Math.max(64 * u, drawW * 0.22);
         const pillH = Math.max(24 * u, 36 * u);
         const px = drawW / 2 - pillW - drawW * 0.05;

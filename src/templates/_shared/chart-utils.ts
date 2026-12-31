@@ -207,7 +207,7 @@ export function drawEmptyState(ctx: CanvasRenderingContext2D, body: Rect, theme:
   ctx.lineTo(cx - r * 0.1, cy - r * 1.35);
   ctx.stroke();
   ctx.restore();
-  drawText(ctx, "Data belum diisi", cx, cy + r * 0.1, {
+  drawText(ctx, "Data has not been filled in", cx, cy + r * 0.1, {
     size: 24 * u,
     weight: 500,
     color: theme.muted,

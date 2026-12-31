@@ -9,19 +9,21 @@ import { flipAngle, flipScaleX, trackStep } from "../../_shared/collage-motion";
 export const collageFlipDeck: TemplateDef = defineTemplate({
   id: "flip-deck",
   omitFields: ["color"],
-  name: "Flip deck",
+  name: "Flip decks",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Kartu foto berputar 3D mengelilingi sumbu vertikal untuk membuka foto berikutnya di tumpukan. Atur tahan, kecepatan flip, radius, dan judul. 2–10 foto.",
+    "The photo card rotates in 3D around a vertical axis to reveal the next photo in the stack. Set hold, flip speed, radius, and title. 2–10 photos.",
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
     ...photoFields(10, 2, false, ["gap", "photoStagger"]),
-    { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Kartu kenangan" },
-    { key: "hold", label: "Tahan per kartu (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
-    { key: "transDur", label: "Kecepatan flip (dtk)", type: "slider", group: "Gerak", min: 0.25, max: 1.2, step: 0.05 },
-    { key: "showDots", label: "Indikator titik", type: "boolean", group: "Gaya" },
+    { key: "title", label: "Title (optional)", type: "text", group: "Content", placeholder: "Memory card" },
+    { key: "hold", label: "Hold per card (sec)", type: "slider", group: "Motion", min: 0.4, max: 3, step: 0.05 },
+    { key: "transDur", label: "Flip speed (sec)", type: "slider", group: "Motion", min: 0.25, max: 1.2, step: 0.05 },
+    { key: "showDots", label: "Point indicator", type: "boolean", group: "Style" },
+    { key: "showCounter", label: "Card counter", type: "boolean", group: "Style" },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(4, {
     duration: 6,
@@ -32,8 +34,10 @@ export const collageFlipDeck: TemplateDef = defineTemplate({
     gap: 16,
     hold: 0.95,
     transDur: 0.6,
-    title: "Kartu kenangan",
+    title: "Memory card",
     showDots: true,
+    showCounter: true,
+    border: false,
     kenBurns: true,
     spring: "lembut",
   }),
@@ -50,6 +54,8 @@ export const collageFlipDeck: TemplateDef = defineTemplate({
     const trans = Math.max(0.05, num(params, "transDur", 0.6));
     const title = str(params, "title", "").trim();
     const showDots = bool(params, "showDots", true);
+    const showCounter = bool(params, "showCounter", true);
+    const showBorder = bool(params, "border", false);
     const radius = Math.max(0, num(params, "radius", 26)) * u;
     const fs = num(params, "fontSize", 100) / 100;
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
@@ -153,8 +159,23 @@ export const collageFlipDeck: TemplateDef = defineTemplate({
       ctx.stroke();
       ctx.restore();
 
+      // Optional crisp white gallery frame.
+      if (showBorder) {
+        const inset = Math.max(3 * u, Math.min(cardW, cardH) * 0.035);
+        strokeRR(
+          ctx,
+          -cardW / 2 + inset,
+          -cardH / 2 + inset,
+          cardW - inset * 2,
+          cardH - inset * 2,
+          Math.max(0, radius - inset * 0.6),
+          "rgba(255,255,255,0.92)",
+          Math.max(2, 5 * u),
+        );
+      }
+
       // Card number badge on the top card when settled.
-      if (lift <= 0.001) {
+      if (showCounter && lift <= 0.001) {
         const pillW = Math.max(64 * u, cardW * 0.24);
         const pillH = Math.max(26 * u, 38 * u * fs);
         const px = -cardW / 2 + cardW * 0.055;

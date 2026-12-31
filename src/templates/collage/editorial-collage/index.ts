@@ -1,5 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
-import { drawParagraph, drawPhotoCover, drawText, roundRectPath, strokeRR, withAlpha } from "../../../engine/draw";
+import { drawParagraph, drawPhotoCover, drawText, fillRR, measureWidth, roundRectPath, strokeRR, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
@@ -10,18 +10,20 @@ import { editorialLayout } from "../../_shared/collage-motion";
 export const collageEditorial: TemplateDef = defineTemplate({
   id: "editorial-collage",
   omitFields: ["color"],
-  name: "Kolase editorial",
+  name: "Editorial collage",
   category: "collage",
-  categoryLabel: "Foto: kolase",
+  categoryLabel: "Photo collage",
   description:
-    "Satu foto besar dengan judul dan subjudul di atasnya, ditemani 2–4 foto kecil miring yang muncul bergantian. Atur kemiringan dan jeda. 3–5 foto.",
+    "One large photo with the title and subtitle above it, accompanied by 2-4 small tilted photos that appear alternately. Set the incline and pause. 3–5 photos.",
   minPhotos: 3,
   maxPhotos: 5,
   schema: [
     ...photoFields(5, 3, false),
-    { key: "title", label: "Judul", type: "text", group: "Konten", placeholder: "Sorotan" },
-    { key: "subtitle", label: "Subjudul (opsional)", type: "text", group: "Konten", placeholder: "Kumpulan momen pilihan" },
-    { key: "tilt", label: "Kemiringan foto kecil (°)", type: "slider", group: "Gaya", min: 0, max: 10, step: 0.5 },
+    { key: "title", label: "Title", type: "text", group: "Content", placeholder: "Highlights" },
+    { key: "subtitle", label: "Subtitle (optional)", type: "text", group: "Content", placeholder: "Collection of selected moments" },
+    { key: "kicker", label: "Kicker label (optional)", type: "text", group: "Content", placeholder: "Issue 01" },
+    { key: "tilt", label: "Small photo tilt (°)", type: "slider", group: "Style", min: 0, max: 10, step: 0.5 },
+    { key: "border", label: "White photo frame", type: "boolean", group: "Style" },
   ],
   defaults: photoBaseDefaults(5, {
     duration: 6,
@@ -32,8 +34,10 @@ export const collageEditorial: TemplateDef = defineTemplate({
     gap: 16,
     photoStagger: 0.1,
     tilt: 4,
-    title: "Sorotan",
-    subtitle: "Kumpulan momen pilihan",
+    title: "Highlights",
+    subtitle: "Collection of selected moments",
+    kicker: "",
+    border: false,
     kenBurns: true,
     spring: "lembut",
   }),
@@ -53,6 +57,8 @@ export const collageEditorial: TemplateDef = defineTemplate({
     const preset = str(params, "spring", "lembut");
     const title = str(params, "title", "").trim();
     const subtitle = str(params, "subtitle", "").trim();
+    const kicker = str(params, "kicker", "").trim();
+    const showBorder = bool(params, "border", false);
     const fs = num(params, "fontSize", 100) / 100;
     const kb = bool(params, "kenBurns", false) ? clamp01(local / Math.max(0.2, timing.avail)) : 0;
 
@@ -102,6 +108,36 @@ export const collageEditorial: TemplateDef = defineTemplate({
       ctx.fillRect(-bw / 2, bh * 0.36, bw, bh * 0.64);
     }
     const headIn = springProgress(local, 0.05, preset, 0.9);
+    if (showBorder) {
+      const inset = Math.max(4 * u, pad * 0.32);
+      strokeRR(
+        ctx,
+        -bw / 2 + inset,
+        -bh / 2 + inset,
+        bw - inset * 2,
+        bh - inset * 2,
+        Math.max(0, radius - inset * 0.5),
+        "rgba(255,255,255,0.92)",
+        Math.max(2, 4.5 * u),
+      );
+    }
+    if (kicker) {
+      const kSize = Math.min(24 * u * fs, bw * 0.03);
+      const kPadX = kSize * 0.85;
+      const kH = kSize * 2.1;
+      const kW = Math.min(bw - pad * 2, measureWidth(ctx, kicker, kSize, 700) + kPadX * 2);
+      ctx.save();
+      ctx.globalAlpha *= clamp01(0.3 + 0.7 * headIn);
+      fillRR(ctx, -bw / 2 + pad, -bh / 2 + pad, kW, kH, kH / 2, withAlpha(theme.accent, 0.94));
+      drawText(ctx, kicker, -bw / 2 + pad + kPadX, -bh / 2 + pad + kH / 2 + 0.5 * u, {
+        size: kSize,
+        weight: 700,
+        color: "#ffffff",
+        baseline: "middle",
+        maxWidth: Math.max(20 * u, kW - kPadX * 2),
+      });
+      ctx.restore();
+    }
     if (title) {
       drawText(ctx, title, -bw / 2 + pad, bh / 2 - pad - (subtitle ? subSize * 1.9 : 0), {
         size: titleSize,
@@ -171,6 +207,19 @@ export const collageEditorial: TemplateDef = defineTemplate({
       });
 
       strokeRR(ctx, -w / 2, -h / 2, w, h, radius, withAlpha("#ffffff", 0.6), Math.max(1.5, 3 * u));
+      if (showBorder) {
+        const inset = Math.max(3 * u, Math.min(w, h) * 0.035);
+        strokeRR(
+          ctx,
+          -w / 2 + inset,
+          -h / 2 + inset,
+          w - inset * 2,
+          h - inset * 2,
+          Math.max(0, Math.min(radius, Math.min(w, h) / 2) - inset * 0.5),
+          "rgba(255,255,255,0.92)",
+          Math.max(2, 4 * u),
+        );
+      }
       ctx.restore();
     }
   },

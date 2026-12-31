@@ -12,24 +12,26 @@ const DECLINE = "#ff453a";
 
 export const notificationIncomingCall: TemplateDef = defineTemplate({
   id: "incoming-call",
-  name: "Panggilan masuk",
+  name: "Incoming call",
   category: "notification",
-  categoryLabel: "Notifikasi",
-  description: "Layar panggilan masuk dengan avatar berdenyut, nama pemanggil, dan tombol terima atau tolak.",
+  categoryLabel: "Notification",
+  description: "Incoming call screen with pulsating avatar, caller name and accept or reject button.",
   schema: [
-    { key: "name", label: "Nama pemanggil", type: "text", group: "Konten", placeholder: "Nama" },
-    { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
-    { key: "callLabel", label: "Label panggilan", type: "text", group: "Konten", placeholder: "Panggilan video masuk" },
-    { key: "acceptLabel", label: "Teks tombol terima", type: "text", group: "Konten", placeholder: "Terima" },
-    { key: "declineLabel", label: "Teks tombol tolak", type: "text", group: "Konten", placeholder: "Tolak" },
-    { key: "showPulse", label: "Pulse ring", type: "boolean", group: "Gerak" },
+    { key: "name", label: "Caller name", type: "text", group: "Content", placeholder: "Name" },
+    { key: "avatar", label: "Avatar photo (optional)", type: "image", group: "Content" },
+    { key: "callLabel", label: "Call label", type: "text", group: "Content", placeholder: "Incoming video call" },
+    { key: "acceptLabel", label: "Accept button text", type: "text", group: "Content", placeholder: "Accept" },
+    { key: "declineLabel", label: "Decline button text", type: "text", group: "Content", placeholder: "Reject" },
+    { key: "showPulse", label: "Pulse rings", type: "boolean", group: "Motion" },
+    { key: "subLabel", label: "Second line", type: "text", group: "Content", placeholder: "Incoming call" },
+    { key: "radius", label: "Corner radius", type: "slider", group: "Style", min: 24, max: 64, step: 1 },
   ],
   defaults: {
     name: "Sinta Prameswari",
     avatar: "",
-    callLabel: "Panggilan video masuk",
-    acceptLabel: "Terima",
-    declineLabel: "Tolak",
+    callLabel: "Incoming video call",
+    acceptLabel: "Accept",
+    declineLabel: "Reject",
     showPulse: true,
     duration: 5,
     enter: "pop",
@@ -38,6 +40,8 @@ export const notificationIncomingCall: TemplateDef = defineTemplate({
     exitDur: 0.35,
     delay: 0.1,
     spring: "lembut",
+    subLabel: "Incoming call",
+    radius: 46,
   },
   getDuration: simpleDuration,
   render(c) {
@@ -52,10 +56,12 @@ export const notificationIncomingCall: TemplateDef = defineTemplate({
     const k = Math.max(0.45, Math.min(1.3, avail / 4.2));
 
     const name = str(c.params, "name", "Sinta Prameswari");
-    const callLabel = str(c.params, "callLabel", "Panggilan video masuk");
-    const acceptLabel = str(c.params, "acceptLabel", "Terima");
-    const declineLabel = str(c.params, "declineLabel", "Tolak");
+    const callLabel = str(c.params, "callLabel", "Incoming video call");
+    const acceptLabel = str(c.params, "acceptLabel", "Accept");
+    const declineLabel = str(c.params, "declineLabel", "Reject");
     const showPulse = bool(c.params, "showPulse", true);
+    const subLabel = str(c.params, "subLabel", "Incoming call").trim();
+    const radius = Math.max(16, num(c.params, "radius", 46)) * u;
 
     const cardW = Math.min(safe.w * 0.9, 640 * u);
     const pad = 44 * u;
@@ -78,7 +84,7 @@ export const notificationIncomingCall: TemplateDef = defineTemplate({
     const pop = (at: number): number => clamp01(springProgress(local, at * k, springPreset, 0.75));
     const fade = (at: number): number => clamp01(ease("expo-out", segment(local, at * k, at * k + 0.32)));
 
-    notifCardPanel(ctx, cardX, cardY, cardW, cardH, 46 * u, theme);
+    notifCardPanel(ctx, cardX, cardY, cardW, cardH, radius, theme);
 
     // Soft accent glow behind the avatar.
     const avatarCx = cx;
@@ -161,10 +167,10 @@ export const notificationIncomingCall: TemplateDef = defineTemplate({
       });
       ctx.restore();
       const pSub = fade(0.28);
-      if (pSub > 0) {
+      if (pSub > 0 && subLabel) {
         ctx.save();
         ctx.globalAlpha *= pSub;
-        drawText(ctx, "Panggilan masuk", cx, cardY + subOff + (1 - pSub) * 12 * u, {
+        drawText(ctx, subLabel, cx, cardY + subOff + (1 - pSub) * 12 * u, {
           size: 24 * u * fs,
           weight: 450,
           color: muted,

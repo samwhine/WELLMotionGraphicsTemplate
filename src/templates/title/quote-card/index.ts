@@ -8,27 +8,41 @@ import {
   withAlpha,
   wrapLines,
 } from "../../../engine/draw";
-import { defineTemplate, simpleDuration, str } from "../../../engine/schema";
+import { bool, defineTemplate, simpleDuration, str } from "../../../engine/schema";
 import type { TemplateDef } from "../../../engine/types";
 import { avatarImg, closeScene, openScene, pop, reveal, socialAvatar, timeScale } from "../../_shared/social-kit";
 
 export const quoteCard: TemplateDef = defineTemplate({
   id: "quote-card",
-  name: "Kartu kutipan",
+  name: "Quote card",
   category: "title",
-  categoryLabel: "Judul",
-  description: "Kartu kutipan elegan dengan tanda kutip besar, teks bertahap, garis aksen, dan identitas penulis.",
+  categoryLabel: "Title",
+  description: "Elegant quote card with large quotation marks, graduated text, accent line and author identity.",
   schema: [
-    { key: "quote", label: "Kutipan", type: "textarea", group: "Konten" },
-    { key: "author", label: "Penulis", type: "text", group: "Konten" },
-    { key: "role", label: "Jabatan / keterangan", type: "text", group: "Konten" },
-    { key: "avatar", label: "Foto penulis (opsional)", type: "image", group: "Konten" },
+    { key: "quote", label: "Quote", type: "textarea", group: "Content" },
+    { key: "author", label: "Author", type: "text", group: "Content" },
+    { key: "role", label: "Position / description", type: "text", group: "Content" },
+    { key: "avatar", label: "Author's photo (optional)", type: "image", group: "Content" },
+    { key: "showMark", label: "Large quotation mark", type: "boolean", group: "Style" },
+    {
+      key: "barPos",
+      label: "Accent bar position",
+      type: "select",
+      group: "Style",
+      options: [
+        { value: "left", label: "Left side" },
+        { value: "top", label: "Top edge" },
+        { value: "bottom", label: "Bottom edge" },
+      ],
+    },
   ],
   defaults: {
-    quote: "Desain yang baik bukan cuma terlihat indah, tapi membuat orang merasa jelas.",
+    quote: "Good design not only looks beautiful, but makes people feel clear.",
     author: "Raka Mahendra",
     role: "Motion Designer",
     avatar: "",
+    showMark: true,
+    barPos: "left",
     duration: 6,
     enter: "fade",
     exit: "fade",
@@ -48,17 +62,21 @@ export const quoteCard: TemplateDef = defineTemplate({
     const author = str(c.params, "author", "Anonim").trim();
     const role = str(c.params, "role", "").trim();
     const img = avatarImg(sc, "avatar");
+    const showMark = bool(c.params, "showMark", true);
+    const barPos = str(c.params, "barPos", "left");
 
-    // Accent bar on the left edge of the card.
+    // Accent bar on the chosen edge of the card; it grows in from zero.
     const pBar = ease("expo-out", clamp01(t / at(0.5)));
-    fillRR(ctx, 0, 0, 12 * S, H * pBar, 0, accent);
+    if (barPos === "top") fillRR(ctx, 0, 0, W * pBar, 12 * S, 0, accent);
+    else if (barPos === "bottom") fillRR(ctx, W * (1 - pBar), H - 12 * S, W * pBar, 12 * S, 0, accent);
+    else fillRR(ctx, 0, 0, 12 * S, H * pBar, 0, accent);
 
     const pad = 86;
     const contentW = W - pad - 76;
 
     // Big opening quote mark.
     const qmPop = pop(sc, at(0.04), 0.8, "memantul");
-    if (qmPop > 0.002) {
+    if (qmPop > 0.002 && showMark) {
       ctx.save();
       ctx.globalAlpha *= clamp01(qmPop * 2);
       ctx.translate(pad, pad * 0.72);
