@@ -9,6 +9,7 @@ import { editorialLayout } from "../../_shared/collage-motion";
 
 export const collageEditorial: TemplateDef = defineTemplate({
   id: "editorial-collage",
+  omitFields: ["color"],
   name: "Kolase editorial",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -17,7 +18,7 @@ export const collageEditorial: TemplateDef = defineTemplate({
   minPhotos: 3,
   maxPhotos: 5,
   schema: [
-    ...photoFields(5, 3),
+    ...photoFields(5, 3, false),
     { key: "title", label: "Judul", type: "text", group: "Konten", placeholder: "Sorotan" },
     { key: "subtitle", label: "Subjudul (opsional)", type: "text", group: "Konten", placeholder: "Kumpulan momen pilihan" },
     { key: "tilt", label: "Kemiringan foto kecil (°)", type: "slider", group: "Gaya", min: 0, max: 10, step: 0.5 },

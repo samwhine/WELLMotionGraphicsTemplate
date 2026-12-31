@@ -32,6 +32,15 @@ export interface ParamField {
   itemLabelKey?: string;
   defaultItem?: Record<string, unknown>;
   allowEmpty?: boolean;
+  /** Field hanya ditampilkan bila nilai field lain (params/default) ada di daftar `in`. */
+  visibleWhen?: { key: string; in: string[] };
+}
+
+/** True when a field should be visible for the current control values. */
+export function isFieldVisible(field: ParamField, values: Record<string, unknown>): boolean {
+  const cond = field.visibleWhen;
+  if (!cond) return true;
+  return cond.in.includes(String(values[cond.key] ?? ""));
 }
 
 export interface PhotoRef {
@@ -103,6 +112,10 @@ export interface TemplateDef {
   maxPhotos?: number;
   /** Allowed aspect ratios; undefined means all. */
   ratios?: string[];
+  /** Base schema keys hidden for this template (option has no effect here). */
+  omitFields?: string[];
+  /** Per-field overrides merged after base schema is built (e.g. trimmed option list). */
+  fieldOverrides?: Record<string, Partial<ParamField>>;
 }
 
 export const RATIOS: Record<string, { w: number; h: number; label: string }> = {

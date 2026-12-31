@@ -27,7 +27,7 @@ export const followerAlert: TemplateDef = defineTemplate({
     { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "Sekarang" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#e1306c",
     avatar: "",
     appName: "Pengikut baru",

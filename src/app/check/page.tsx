@@ -52,7 +52,7 @@ function PlatformStrip({ fontsReady }: { fontsReady: boolean }) {
       ref={ref}
       width={880}
       height={110}
-      className="block w-full max-w-full rounded-xl border border-white/10 bg-black/30"
+      className="block w-full max-w-full rounded-xl border border-separator bg-grouped"
       data-testid="check-platforms"
       aria-label="Logo platform dari simple-icons"
     />
@@ -75,11 +75,11 @@ function CheckCard({
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{title}</h2>
         {ok === undefined ? null : ok ? (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-text">
             <CheckCircle2 className="h-3.5 w-3.5" /> siap
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-text">
             <XCircle className="h-3.5 w-3.5" /> belum
           </span>
         )}
@@ -140,7 +140,7 @@ export default function CheckPage() {
 
   return (
     <div className="min-h-screen" data-testid="check-page">
-      <header className="sticky top-0 z-20 border-b border-white/8 bg-[#08090d]/85 backdrop-blur-xl">
+      <header className="glass-bar sticky top-0 z-20">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="btn btn-ghost btn-sm" data-testid="check-back">
             <ArrowLeft className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function CheckPage() {
             data-testid="check-logo"
           />
           <h1 className="min-w-0 text-[13px] font-bold leading-tight sm:text-base">Pemeriksaan browser &amp; library</h1>
-          <span className="ml-auto hidden text-[11px] text-white/40 sm:inline">/check · lokal, tanpa unggahan</span>
+          <span className="ml-auto hidden text-[11px] text-label-2 sm:inline">/check · lokal, tanpa unggahan</span>
         </div>
       </header>
 
@@ -165,7 +165,7 @@ export default function CheckPage() {
             {fonts.map((f) => (
               <div
                 key={f.label}
-                className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-separator bg-fill-2 px-3 py-2"
                 data-testid={`check-font-${f.label.toLowerCase().replace(/\s+/g, "-")}`}
                 data-ok={f.ok ? "true" : "false"}
               >
@@ -173,21 +173,21 @@ export default function CheckPage() {
                   {f.label} — Halo 123 👋
                 </span>
                 {f.ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                  <CheckCircle2 className="h-4 w-4 text-green-text" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-amber-300" />
+                  <XCircle className="h-4 w-4 text-orange-text" />
                 )}
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-white/40">
+          <p className="mt-2 text-[11px] leading-relaxed text-label-2">
             Teks di canvas tetap memakai Inter Variable + Noto Color Emoji setelah font selesai dimuat.
           </p>
         </CheckCard>
 
         <CheckCard title="simple-icons (logo platform)" ok={fontsReady} testId="check-simple-icons">
           <PlatformStrip fontsReady={fontsReady} />
-          <p className="mt-2 text-[11px] leading-relaxed text-white/40">
+          <p className="mt-2 text-[11px] leading-relaxed text-label-2">
             {Object.keys(PLATFORMS).length} merek resmi digambar dari path SVG simple-icons (24×24 viewBox).
           </p>
         </CheckCard>
@@ -197,7 +197,7 @@ export default function CheckPage() {
             {[Sparkles, Film, Clapperboard, Download, Music2, Type].map((Icon, i) => (
               <span
                 key={i}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-sky-200"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-separator bg-fill-2 text-accent-text"
               >
                 <Icon className="h-5 w-5" />
               </span>
@@ -206,7 +206,7 @@ export default function CheckPage() {
         </CheckCard>
 
         <CheckCard title="Glisse (Liquid Glass)" testId="check-glisse">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-500/35 via-indigo-500/25 to-fuchsia-500/25 p-4">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br bg-tint p-4">
             <Glass variant="regular" interactive className="flex flex-wrap items-center gap-2 rounded-2xl p-3">
               <Button variant="filled" size="sm" data-testid="glisse-btn-filled">
                 Simpan
@@ -232,11 +232,11 @@ export default function CheckPage() {
                 onValueChange={(v) => setSegment(v ?? "glass")}
                 size="sm"
               />
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
-                <span className="text-xs text-white/70">Aktif</span>
+              <div className="flex items-center gap-2 rounded-xl border border-separator bg-fill-2 px-3 py-1.5">
+                <span className="text-xs text-label">Aktif</span>
                 <Switch checked={toggle} onCheckedChange={setToggle} aria-label="Contoh switch Glisse" />
               </div>
-              <div className="flex min-w-[150px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+              <div className="flex min-w-[150px] flex-1 items-center gap-2 rounded-xl border border-separator bg-fill-2 px-3 py-1.5">
                 <Slider
                   min={0}
                   max={100}
@@ -245,20 +245,20 @@ export default function CheckPage() {
                   onValueChange={(v) => setSlide(Array.isArray(v) ? Number(v[0]) : v)}
                   aria-label="Contoh slider Glisse"
                 />
-                <span className="w-8 text-right font-mono text-xs text-white/70">{slide}</span>
+                <span className="w-8 text-right font-mono text-xs text-label">{slide}</span>
               </div>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-white/40">
+          <p className="mt-2 text-[11px] text-label-2">
             Segmen: {segment} · switch: {toggle ? "nyala" : "mati"} · slider: {slide}
           </p>
         </CheckCard>
 
         <CheckCard title="Motion (animasi UI)" testId="check-motion">
-          <div className="relative flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-white/8 bg-black/25">
+          <div className="relative flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-separator bg-grouped">
             <motion.div
               data-testid="check-motion-box"
-              className="flex items-center gap-2 rounded-xl border border-sky-300/40 bg-sky-400/20 px-4 py-2 text-xs font-semibold text-sky-100"
+              className="flex items-center gap-2 rounded-xl border border-accent bg-tint px-4 py-2 text-xs font-semibold text-accent-text"
               initial={{ opacity: 0, y: 14, scale: 0.9 }}
               animate={{ opacity: [0, 1, 1, 0], y: [14, 0, 0, -10], scale: [0.9, 1, 1, 0.96] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
@@ -275,7 +275,7 @@ export default function CheckPage() {
           testId="check-caps"
         >
           {capError ? (
-            <div className="text-sm text-red-200">{capError}</div>
+            <div className="text-sm text-red">{capError}</div>
           ) : caps ? (
             <div className="space-y-1.5 font-mono text-xs" data-testid="check-caps-list">
               {(
@@ -291,36 +291,36 @@ export default function CheckPage() {
                 ] as const
               ).map(([key, label, ok]) => (
                 <div key={key} className="flex items-center justify-between gap-2" data-testid={`cap-${key}`} data-ok={ok ? "true" : "false"}>
-                  <span className="text-white/65">{label}</span>
-                  <span className={ok ? "text-emerald-300" : "text-amber-300"}>{ok ? "didukung" : "tidak tersedia"}</span>
+                  <span className="text-label">{label}</span>
+                  <span className={ok ? "text-green-text" : "text-orange-text"}>{ok ? "didukung" : "tidak tersedia"}</span>
                 </div>
               ))}
-              <p className="pt-1 font-sans text-[11px] leading-relaxed text-white/40">
+              <p className="pt-1 font-sans text-[11px] leading-relaxed text-label-2">
                 {barrierCount}/4 encoder dasar tersedia di browser ini. ZIP PNG sequence, PNG, dan JPG selalu tersedia
                 tanpa WebCodecs.
               </p>
             </div>
           ) : (
-            <div className="text-xs text-white/45">Memeriksa encoder video &amp; audio…</div>
+            <div className="text-xs text-label-2">Memeriksa encoder video &amp; audio…</div>
           )}
         </CheckCard>
 
         <CheckCard title="Registry template" ok={registryOk} testId="check-registry">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono">{TEMPLATES.length} template</span>
-            <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono">
+            <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">{TEMPLATES.length} template</span>
+            <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">
               {new Set(TEMPLATES.map((t) => t.category)).size} kategori
             </span>
-            <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono">
+            <span className="rounded-lg border border-separator bg-fill-2 px-2.5 py-1 font-mono">
               {TEMPLATES.filter((t) => t.exportKind === "feed").length} feed
             </span>
           </div>
           {registryOk ? (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-300">
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-green-text">
               <CheckCircle2 className="h-3.5 w-3.5" /> Semua schema default &amp; id unik valid.
             </p>
           ) : (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-red-200" data-testid="check-registry-problems">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-red" data-testid="check-registry-problems">
               {registryErrors.map((p) => (
                 <li key={p}>{p}</li>
               ))}

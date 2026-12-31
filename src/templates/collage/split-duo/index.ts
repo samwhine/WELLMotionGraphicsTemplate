@@ -14,6 +14,7 @@ function polygonPath(ctx: CanvasRenderingContext2D, pts: Point[]): void {
 
 export const collageSplitDuo: TemplateDef = defineTemplate({
   id: "split-duo",
+  omitFields: ["color"],
   name: "Split duo",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -22,7 +23,7 @@ export const collageSplitDuo: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["radius", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Dua sisi cerita" },
     { key: "slant", label: "Kemiringan pembatas (°)", type: "slider", group: "Gaya", min: -24, max: 24, step: 1 },
     { key: "hold", label: "Tahan per ganti (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },

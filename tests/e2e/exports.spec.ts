@@ -31,7 +31,7 @@ test.describe("Export file nyata", () => {
   test("template biasa: ZIP PNG transparan, WebM VP9 alpha, MP4 H.264, JPG, unduh ulang", async ({ page }) => {
     test.setTimeout(240_000);
     const errors = collectPageErrors(page);
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
 
@@ -171,7 +171,7 @@ test.describe("Export file nyata", () => {
     const errors = collectPageErrors(page);
     const downloads: string[] = [];
     page.on("download", (d) => downloads.push(d.suggestedFilename()));
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
     await setRange(page, "field-duration", 8);
@@ -196,7 +196,7 @@ test.describe("Export file nyata", () => {
   }) => {
     test.setTimeout(180_000);
     const errors = collectPageErrors(page);
-    await page.goto("/?template=carousel-feed");
+    await page.goto("/template/carousel-feed/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "carousel-feed");
     await waitForPaintedCanvas(page, "stage-canvas");
     await expect(page.getByTestId("feed-playback-note")).toContainText("Slide 1 dari 4");
@@ -283,7 +283,7 @@ test.describe("Export file nyata", () => {
   });
 
   test("durasi export template dibatasi 60 dtk pada rencana export (slider maksimum 20 dtk)", async ({ page }) => {
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
     await setRange(page, "field-duration", 20);

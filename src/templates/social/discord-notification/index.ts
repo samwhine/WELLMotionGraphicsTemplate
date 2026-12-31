@@ -42,7 +42,7 @@ export const discordNotification: TemplateDef = defineTemplate({
     { key: "showReactions", label: "Tampilkan reaksi emoji", type: "boolean", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#5865F2",
     avatar: "",
     server: "Studio Gerak",

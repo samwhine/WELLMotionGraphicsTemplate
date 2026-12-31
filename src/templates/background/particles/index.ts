@@ -5,6 +5,7 @@ import type { TemplateDef } from "../../../engine/types";
 
 export const bgParticles: TemplateDef = defineTemplate({
   id: "particles",
+  omitFields: ["color", "fontSize"],
   name: "Partikel",
   category: "background",
   categoryLabel: "Background",

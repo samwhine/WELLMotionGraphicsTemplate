@@ -5,6 +5,7 @@ import type { TemplateDef } from "../../../engine/types";
 
 export const bgDotWave: TemplateDef = defineTemplate({
   id: "dot-wave",
+  omitFields: ["color", "fontSize"],
   name: "Dot wave",
   category: "background",
   categoryLabel: "Background",

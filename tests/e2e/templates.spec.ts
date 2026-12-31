@@ -41,7 +41,7 @@ test.describe("Template (92)", () => {
   for (const tpl of TEMPLATES) {
     test(`${tpl.category}/${tpl.id}: buka, ubah parameter, screenshot 3 fase, export PNG`, async ({ page }) => {
       const errors = collectPageErrors(page);
-      await page.goto(`/?template=${tpl.id}`);
+      await page.goto(`/template/${tpl.id}/`);
 
       const editor = page.getByTestId("editor-view");
       await expect(editor).toHaveAttribute("data-template-id", tpl.id);
@@ -112,11 +112,16 @@ test.describe("Template (92)", () => {
       expect(allSame, "screenshot awal/tengah/akhir identik").toBe(false);
       expect(shots[0].length).toBeGreaterThan(1000);
 
-      // Ubah parameter lewat panel kontrol (semua template punya fontSize di schema dasar).
-      const before = await page.getByTestId("field-fontSize-value").textContent();
-      await setRange(page, "field-fontSize", 118);
-      await expect(page.getByTestId("field-fontSize-value")).toHaveText("118%");
-      expect(before).not.toBe("118%");
+      // Ubah parameter lewat panel kontrol: fontSize bila template memakainya, selain itu durasi
+      // (template tanpa teks meng-omit fontSize dari schema-nya).
+      const hasFontSize = tpl.schema.some((f) => f.key === "fontSize");
+      const changeKey = hasFontSize ? "fontSize" : "duration";
+      const durationNow = Number(tpl.defaults.duration ?? 4);
+      const changeTo = hasFontSize ? 118 : Math.min(20, Math.max(12, Math.round((durationNow + 1) * 10) / 10));
+      const before = await page.getByTestId(`field-${changeKey}-value`).textContent();
+      await setRange(page, `field-${changeKey}`, changeTo);
+      await expect(page.getByTestId(`field-${changeKey}-value`)).not.toHaveText(before ?? "");
+      if (hasFontSize) await expect(page.getByTestId("field-fontSize-value")).toHaveText("118%");
 
       // Export masih frame PNG resolusi penuh (jalur cepat, tetap memvalidasi file hasil).
       await page.getByTestId("export-open").click();

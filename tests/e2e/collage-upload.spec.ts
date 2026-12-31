@@ -23,7 +23,7 @@ test.describe("Kolase: unggah multi-foto, drag-drop, crop, dan export", () => {
   test("slide-left menerima multi-upload, drop, reorder, replace, zoom/pan, lalu export PNG", async ({ page }) => {
     test.setTimeout(120_000);
     const errors = collectPageErrors(page);
-    await page.goto("/?template=slide-left");
+    await page.goto("/template/slide-left/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "slide-left");
     await waitForPaintedCanvas(page, "stage-canvas");
 
@@ -100,7 +100,7 @@ test.describe("Kolase: unggah multi-foto, drag-drop, crop, dan export", () => {
 
   test("scrapbook (maks 6 foto) menolak tambahan saat penuh dan tetap bisa hapus", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/?template=scrapbook");
+    await page.goto("/template/scrapbook/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "scrapbook");
     await waitForPaintedCanvas(page, "stage-canvas");
     const count = page.getByTestId("field-photos-count");

@@ -48,7 +48,7 @@ export const tiktokComment: TemplateDef = defineTemplate({
     { key: "baseCount", label: "Jumlah komentar awal", type: "number", group: "Konten", min: 0, max: 999999, step: 1 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FE2C55",
     comments: [
       { user: "dimas.pratama", text: "Ini transisinya halus banget, rahasianya pakai spring ya?", likes: 842, verified: false },

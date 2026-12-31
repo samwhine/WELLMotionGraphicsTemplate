@@ -7,6 +7,7 @@ import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
 
 export const collageLoopMarquee: TemplateDef = defineTemplate({
   id: "loop-marquee",
+  omitFields: ["color", "fontSize"],
   name: "Loop marquee",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -14,7 +15,7 @@ export const collageLoopMarquee: TemplateDef = defineTemplate({
   minPhotos: 1,
   maxPhotos: 20,
   schema: [
-    ...photoFields(20, 1),
+    ...photoFields(20, 1, false, ["kenBurns", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Momen" },
     { key: "rows", label: "Jumlah baris", type: "select", group: "Gaya", options: [{ value: "1", label: "1 baris" }, { value: "2", label: "2 baris" }, { value: "3", label: "3 baris" }] },
     { key: "speed", label: "Kecepatan jalan", type: "slider", group: "Gerak", min: 20, max: 240, step: 5 },

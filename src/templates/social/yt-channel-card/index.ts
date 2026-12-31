@@ -41,7 +41,7 @@ export const ytChannelCard: TemplateDef = defineTemplate({
     { key: "photos", label: "Thumbnail video (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FF0000",
     avatar: "",
     channel: "Studio Gerak",

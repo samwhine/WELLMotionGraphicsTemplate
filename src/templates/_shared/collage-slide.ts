@@ -38,6 +38,7 @@ export function createSlideTemplate(direction: SlideDirection): TemplateDef {
   const meta = META[direction];
   return defineTemplate({
     id: meta.id,
+    omitFields: ["color"],
     name: meta.name,
     category: "collage",
     categoryLabel: "Foto: kolase",
@@ -45,7 +46,7 @@ export function createSlideTemplate(direction: SlideDirection): TemplateDef {
     minPhotos: 2,
     maxPhotos: 10,
     schema: [
-      ...photoFields(10, 2),
+      ...photoFields(10, 2, false, ["photoStagger"]),
       { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Momen kita" },
       { key: "hold", label: "Tahan per foto (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
       { key: "transDur", label: "Kecepatan transisi (dtk)", type: "slider", group: "Gerak", min: 0.2, max: 1.2, step: 0.05 },

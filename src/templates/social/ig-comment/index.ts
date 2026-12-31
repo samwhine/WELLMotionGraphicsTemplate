@@ -48,7 +48,7 @@ export const igComment: TemplateDef = defineTemplate({
     { key: "inputPlaceholder", label: "Teks kolom balasan", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#E1306C",
     comments: [
       { user: "dimas.pratama", text: "Transisi nya halus banget, penasaran bikinnya gimana?", likes: 42, verified: false },

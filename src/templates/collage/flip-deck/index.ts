@@ -8,6 +8,7 @@ import { flipAngle, flipScaleX, trackStep } from "../../_shared/collage-motion";
 
 export const collageFlipDeck: TemplateDef = defineTemplate({
   id: "flip-deck",
+  omitFields: ["color"],
   name: "Flip deck",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -16,7 +17,7 @@ export const collageFlipDeck: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Kartu kenangan" },
     { key: "hold", label: "Tahan per kartu (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
     { key: "transDur", label: "Kecepatan flip (dtk)", type: "slider", group: "Gerak", min: 0.25, max: 1.2, step: 0.05 },

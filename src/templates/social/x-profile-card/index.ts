@@ -45,7 +45,7 @@ export const xProfileCard: TemplateDef = defineTemplate({
     { key: "photos", label: "Foto grid (3 foto)", type: "photos", group: "Konten", maxPhotos: 3, minPhotos: 1 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#1d9bf0",
     avatar: "",
     name: "Raka Mahendra",

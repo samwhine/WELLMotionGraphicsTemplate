@@ -114,8 +114,26 @@ export interface TextOpts {
   font?: string;
 }
 
+let activeFontStack: string | null = null;
+
+/** Runs `fn` with an optional global font-family override (null = template fonts). */
+export function withActiveFont<T>(stack: string | null, fn: () => T): T {
+  const previous = activeFontStack;
+  activeFontStack = stack;
+  try {
+    return fn();
+  } finally {
+    activeFontStack = previous;
+  }
+}
+
+/** Family actually used for text: global override wins, else the requested template family. */
+export function resolveFontFamily(family: string = FONT): string {
+  return activeFontStack ?? family;
+}
+
 export function fontString(size: number, weight = 600, family = FONT): string {
-  return `${weight} ${Math.max(1, size)}px ${family}`;
+  return `${weight} ${Math.max(1, size)}px ${resolveFontFamily(family)}`;
 }
 
 export function measureWidth(ctx: CanvasRenderingContext2D, text: string, size: number, weight = 600): number {

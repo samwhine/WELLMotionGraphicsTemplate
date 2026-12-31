@@ -17,6 +17,7 @@ import { drawPulseRing } from "../../_shared/design-kit";
 
 export const iosIncomingCall: TemplateDef = defineTemplate({
   id: "ios-incoming-call",
+  omitFields: ["color"],
   name: "Panggilan masuk iOS",
   category: "social",
   categoryLabel: "Sosmed",
@@ -31,7 +32,7 @@ export const iosIncomingCall: TemplateDef = defineTemplate({
     { key: "pulse", label: "Kekuatan denyut", type: "slider", group: "Gerak", min: 0.4, max: 1.6, step: 0.05 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#30d158",
     avatar: "",
     caller: "Raka Mahendra",

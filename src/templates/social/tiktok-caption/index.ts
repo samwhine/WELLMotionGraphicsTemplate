@@ -31,6 +31,7 @@ interface WordBox {
 
 export const tiktokCaption: TemplateDef = defineTemplate({
   id: "tiktok-caption",
+  omitFields: ["color"],
   name: "Caption per kata TikTok",
   category: "social",
   categoryLabel: "Sosmed",
@@ -45,7 +46,7 @@ export const tiktokCaption: TemplateDef = defineTemplate({
     { key: "highlight", label: "Sorot kata aktif dengan pil aksen", type: "boolean", group: "Gaya" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FE2C55",
     username: "@nadia.motion",
     caption: "Satu gerakan kecil yang konsisten bisa mengubah frame biasa jadi cerita.",

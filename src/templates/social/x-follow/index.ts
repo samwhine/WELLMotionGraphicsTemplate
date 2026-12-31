@@ -49,7 +49,7 @@ export const xFollow: TemplateDef = defineTemplate({
     { key: "clickFirst", label: "Kursor mengikuti akun pertama", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#1d9bf0",
     accounts: [
       {

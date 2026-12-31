@@ -24,7 +24,7 @@ export const counter: TemplateDef = defineTemplate({
     { key: "speed", label: "Kecepatan hitung", type: "slider", group: "Gerak", min: 0.5, max: 2, step: 0.05 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#0a84ff",
     label: "Pengikut baru",
     from: 0,

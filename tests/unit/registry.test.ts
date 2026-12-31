@@ -2,7 +2,15 @@
 import { BASE_SCHEMA, ENTER_EXIT, TEXT_EFFECTS, LOOK_EFFECTS, OVERLAY_EFFECTS, PHOTO_TRANSITION_OPTIONS } from "@/engine/schema";
 import { FONT } from "@/engine/draw";
 import { RATIOS } from "@/engine/types";
-import { TEMPLATES, TEMPLATE_BY_ID, getTemplate, listCategories, validateRegistry } from "@/templates/registry";
+import {
+  TEMPLATES,
+  TEMPLATE_BY_ID,
+  getTemplate,
+  listCategories,
+  templateIdFromPath,
+  templatePath,
+  validateRegistry,
+} from "@/templates/registry";
 
 const EXPECTED_COUNTS: Record<string, number> = {
   chat: 3,
@@ -165,14 +173,26 @@ describe("registry template", () => {
     }
   });
 
-  it("setiap template mewarisi seluruh parameter umum dari BASE_SCHEMA", () => {
+  it("setiap template mewarisi parameter umum BASE_SCHEMA kecuali yang dinyatakan di omitFields", () => {
     const baseKeys = BASE_SCHEMA.map((f) => f.key);
+    const baseKeySet = new Set(baseKeys);
+    // Green-screen murni: preset Light/Dark/Glass tidak mengubah tampilan, jadi field style sengaja disembunyikan.
+    const styleOmitted = ["green-counter", "green-counter-pop"];
+    const omittedSeen: string[] = [];
     for (const t of TEMPLATES) {
       const keys = new Set(t.schema.map((f) => f.key));
-      for (const k of baseKeys) expect(keys.has(k), `${t.id} punya field ${k}`).toBe(true);
+      const omit = new Set(t.omitFields ?? []);
+      // omitFields hanya boleh menyembunyikan field umum dan alasannya harus eksplisit di template.
+      for (const k of omit) expect(baseKeySet.has(k), `${t.id} omit ${k} adalah field umum`).toBe(true);
+      if (omit.has("style")) omittedSeen.push(t.id);
+      for (const k of baseKeys) {
+        expect(keys.has(k), `${t.id} field ${k}`).toBe(!omit.has(k));
+      }
       // Tidak ada key ganda dalam satu schema.
       expect(keys.size, `${t.id} key unik`).toBe(t.schema.length);
     }
+    // Hanya green-screen murni yang boleh menyembunyikan preset gaya.
+    expect(omittedSeen.sort()).toEqual(styleOmitted);
   });
 
   it("setiap template punya default untuk semua field non-effects", () => {
@@ -189,8 +209,14 @@ describe("registry template", () => {
   });
 
   it("setiap template mendukung 3 preset gaya: Light, Dark, Glass", () => {
+    const styleOmitted = new Set(["green-counter", "green-counter-pop"]);
     for (const t of TEMPLATES) {
       const style = t.schema.find((f) => f.key === "style");
+      if (styleOmitted.has(t.id)) {
+        // Lihat test BASE_SCHEMA: green-screen tidak memakai preset gaya.
+        expect(style, `${t.id} tanpa style`).toBeUndefined();
+        continue;
+      }
       expect(style?.type, `${t.id} style select`).toBe("select");
       expect((style?.options ?? []).map((o) => o.value)).toEqual(["light", "dark", "glass"]);
       expect((style?.options ?? []).map((o) => o.label)).toEqual(["Light", "Dark", "Glass"]);
@@ -274,6 +300,30 @@ describe("registry template", () => {
 
   it("engine memakai font Inter untuk canvas", () => {
     expect(FONT).toContain("Inter Variable");
+  });
+});
+
+describe("rute statis template", () => {
+  it("templatePath membuat URL /template/<id>/ dan templateIdFromPath memvalidasinya", () => {
+    expect(templatePath("lower-third")).toBe("/template/lower-third/");
+    expect(templatePath("carousel-feed")).toBe("/template/carousel-feed/");
+    expect(templateIdFromPath("/template/lower-third/")).toBe("lower-third");
+    expect(templateIdFromPath("/template/lower-third")).toBe("lower-third");
+    expect(templateIdFromPath("/")).toBeNull();
+    expect(templateIdFromPath("/studio/")).toBeNull();
+    expect(templateIdFromPath("/template/")).toBeNull();
+    expect(templateIdFromPath("/template/tidak-ada/")).toBeNull();
+    expect(templateIdFromPath("/template/../studio/")).toBeNull();
+    expect(templateIdFromPath("/template/%E0%A4%A/")).toBeNull();
+    expect(templateIdFromPath("/template/lower-third/extra/")).toBeNull();
+  });
+
+  it("setiap template punya path unik yang bisa dibaca kembali", () => {
+    const paths = TEMPLATES.map((t) => templatePath(t.id));
+    expect(new Set(paths).size).toBe(92);
+    for (const t of TEMPLATES) {
+      expect(templateIdFromPath(templatePath(t.id))).toBe(t.id);
+    }
   });
 });
 

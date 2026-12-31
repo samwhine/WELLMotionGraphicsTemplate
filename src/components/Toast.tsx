@@ -23,10 +23,10 @@ export function Toast() {
         className={cn(
           "pop-in pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-xl",
           toast.tone === "error"
-            ? "border-red-400/35 bg-red-950/80 text-red-50"
+            ? "border-red/30 bg-panel text-red"
             : toast.tone === "success"
-              ? "border-emerald-400/30 bg-emerald-950/80 text-emerald-50"
-              : "border-white/12 bg-slate-900/90 text-white/90",
+              ? "border-green/30 bg-panel text-green-text"
+              : "border-separator bg-panel text-label",
         )}
       >
         <Icon className="mt-0.5 h-4 w-4 flex-none opacity-85" />
@@ -35,7 +35,7 @@ export function Toast() {
           type="button"
           onClick={dismiss}
           aria-label="Tutup notifikasi"
-          className="-mr-1 ml-1 rounded-md p-0.5 opacity-60 transition hover:bg-white/10 hover:opacity-100"
+          className="-mr-1 ml-1 rounded-md p-0.5 opacity-60 transition hover:bg-fill hover:opacity-100"
         >
           <X className="h-3.5 w-3.5" />
         </button>

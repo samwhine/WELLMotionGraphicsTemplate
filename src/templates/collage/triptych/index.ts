@@ -8,6 +8,7 @@ import { loopStep, wrapIndex } from "../../_shared/collage-motion";
 
 export const collageTriptych: TemplateDef = defineTemplate({
   id: "triptych",
+  omitFields: ["color"],
   name: "Triptych",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -16,7 +17,7 @@ export const collageTriptych: TemplateDef = defineTemplate({
   minPhotos: 3,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 3),
+    ...photoFields(10, 3, false, ["photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Tiga sisi cerita" },
     { key: "subtitle", label: "Subjudul (opsional)", type: "text", group: "Konten", placeholder: "Satu momen, tiga sudut pandang" },
     { key: "hold", label: "Tahan per kolom (dtk)", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },

@@ -4,6 +4,7 @@ import type { TemplateDef } from "../../../engine/types";
 
 export const bgGrid: TemplateDef = defineTemplate({
   id: "background-grid",
+  omitFields: ["color", "fontSize"],
   name: "Grid perspektif",
   category: "background",
   categoryLabel: "Background",

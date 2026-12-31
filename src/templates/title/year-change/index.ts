@@ -8,6 +8,7 @@ import { drawSpark } from "../../_shared/design-kit";
 
 export const yearChange: TemplateDef = defineTemplate({
   id: "year-change",
+  omitFields: ["fontSize"],
   name: "Tahun baru",
   category: "title",
   categoryLabel: "Judul",

@@ -195,16 +195,16 @@ function paletteFor(variant: ChatSceneProps["variant"], theme: Theme): Palette {
   if (variant === "whatsapp") {
     if (theme.mode === "light") {
       return {
-        panelBg: "#efeae2",
-        headerBg: "#ffffff",
+        panelBg: "#f2f2f7",
+        headerBg: "rgba(249,249,249,0.94)",
         meBg: "#d9fdd3",
-        meText: "#111b21",
+        meText: "#000000",
         themBg: "#ffffff",
-        themText: "#111b21",
-        muted: "#667781",
+        themText: "#000000",
+        muted: "#8e8e93",
         inputBg: "#ffffff",
-        radius: 16,
-        border: "rgba(0,0,0,0.08)",
+        radius: 18,
+        border: "rgba(60,60,67,0.18)",
       };
     }
     if (theme.isGlass) {
@@ -222,31 +222,31 @@ function paletteFor(variant: ChatSceneProps["variant"], theme: Theme): Palette {
       };
     }
     return {
-      panelBg: "#0b141a",
-      headerBg: "#1f2c34",
+      panelBg: "#000000",
+      headerBg: "rgba(28,28,30,0.94)",
       meBg: "#005c4b",
-      meText: "#e9edef",
-      themBg: "#202c33",
-      themText: "#e9edef",
-      muted: "#8696a0",
-      inputBg: "#1f2c34",
-      radius: 14,
-      border: "rgba(255,255,255,0.08)",
+      meText: "#ffffff",
+      themBg: "#1c1c1e",
+      themText: "#ffffff",
+      muted: "#8e8e93",
+      inputBg: "#1c1c1e",
+      radius: 18,
+      border: "rgba(84,84,88,0.65)",
     };
   }
   if (variant === "dm") {
     if (theme.mode === "light") {
       return {
         panelBg: "#ffffff",
-        headerBg: "#ffffff",
+        headerBg: "rgba(249,249,249,0.94)",
         meBg: theme.accent,
         meText: "#ffffff",
-        themBg: "#efeff4",
-        themText: "#1d1d1f",
-        muted: "#86868b",
+        themBg: "#e9e9eb",
+        themText: "#000000",
+        muted: "#8e8e93",
         inputBg: "#f2f2f7",
         radius: 22,
-        border: "rgba(0,0,0,0.08)",
+        border: "rgba(60,60,67,0.18)",
       };
     }
     if (theme.isGlass) {
@@ -264,31 +264,31 @@ function paletteFor(variant: ChatSceneProps["variant"], theme: Theme): Palette {
       };
     }
     return {
-      panelBg: "#141418",
-      headerBg: "#141418",
+      panelBg: "#000000",
+      headerBg: "rgba(28,28,30,0.94)",
       meBg: theme.accent,
       meText: "#ffffff",
-      themBg: "#2a2a30",
-      themText: "#f5f5f7",
-      muted: "#9a9aa3",
-      inputBg: "#222228",
+      themBg: "#2c2c2e",
+      themText: "#ffffff",
+      muted: "#8e8e93",
+      inputBg: "#1c1c1e",
       radius: 22,
-      border: "rgba(255,255,255,0.09)",
+      border: "rgba(84,84,88,0.65)",
     };
   }
   // imessage
   if (theme.mode === "light") {
     return {
       panelBg: "#ffffff",
-      headerBg: "rgba(255,255,255,0.92)",
+      headerBg: "rgba(249,249,249,0.94)",
       meBg: theme.accent,
       meText: "#ffffff",
       themBg: "#e9e9eb",
-      themText: "#1d1d1f",
-      muted: "#86868b",
+      themText: "#000000",
+      muted: "#8e8e93",
       inputBg: "#f2f2f7",
       radius: 26,
-      border: "rgba(0,0,0,0.08)",
+      border: "rgba(60,60,67,0.18)",
     };
   }
   if (theme.isGlass) {
@@ -306,16 +306,16 @@ function paletteFor(variant: ChatSceneProps["variant"], theme: Theme): Palette {
     };
   }
   return {
-    panelBg: "#121216",
-    headerBg: "rgba(24,24,28,0.94)",
+    panelBg: "#000000",
+    headerBg: "rgba(28,28,30,0.94)",
     meBg: theme.accent,
     meText: "#ffffff",
     themBg: "#2c2c2e",
-    themText: "#f5f5f7",
-    muted: "#9a9aa3",
-    inputBg: "#232328",
+    themText: "#ffffff",
+    muted: "#8e8e93",
+    inputBg: "#1c1c1e",
     radius: 26,
-    border: "rgba(255,255,255,0.09)",
+    border: "rgba(84,84,88,0.65)",
   };
 }
 

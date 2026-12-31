@@ -30,7 +30,7 @@ export const progressRing: TemplateDef = defineTemplate({
     suffix: "%",
     caption: "Dari target bulanan",
     showTicks: true,
-    style: "dark",
+    style: "light",
     accent: "#30d158",
     duration: 5,
     enter: "fade",

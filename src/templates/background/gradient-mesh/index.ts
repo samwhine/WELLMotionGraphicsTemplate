@@ -6,6 +6,7 @@ import { hueShift } from "../../_shared/chart-utils";
 
 export const bgGradientMesh: TemplateDef = defineTemplate({
   id: "gradient-mesh",
+  omitFields: ["color", "fontSize"],
   name: "Gradient mesh",
   category: "background",
   categoryLabel: "Background",

@@ -7,6 +7,7 @@ import { hueShift } from "../../_shared/chart-utils";
 
 export const bgAurora: TemplateDef = defineTemplate({
   id: "aurora",
+  omitFields: ["color", "fontSize"],
   name: "Aurora",
   category: "background",
   categoryLabel: "Background",

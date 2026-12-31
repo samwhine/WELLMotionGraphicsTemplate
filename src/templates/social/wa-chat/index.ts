@@ -25,6 +25,7 @@ const AUTO_TIMES = ["09.41", "09.41", "09.42", "09.42", "09.43", "09.43", "09.44
 
 export const waChat: TemplateDef = defineTemplate({
   id: "wa-chat",
+  omitFields: ["color"],
   name: "Chat WhatsApp",
   category: "social",
   categoryLabel: "Sosmed",
@@ -60,7 +61,7 @@ export const waChat: TemplateDef = defineTemplate({
     { key: "readReceipts", label: "Centang biru saat dibaca", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#25D366",
     avatar: "",
     name: "Tim Kreatif",
@@ -104,8 +105,11 @@ export const waChat: TemplateDef = defineTemplate({
     const headerH = 178;
     const inputH = 150;
     const inputTop = H - inputH;
-    const chatBg = sc.light ? "#efeae2" : sc.glass ? "rgba(8,18,22,0.35)" : "#0b141a";
-    const headerBg = sc.light ? "#008069" : sc.glass ? "rgba(10,34,38,0.86)" : "#1f2c34";
+    const chatBg = sc.light ? "#efeae2" : sc.glass ? "rgba(8,18,22,0.35)" : "#000000";
+    const headerBg = sc.light ? "rgba(249,249,249,0.96)" : sc.glass ? "rgba(28,28,30,0.86)" : "rgba(28,28,30,0.96)";
+    const headerFg = sc.light ? "#000000" : "#ffffff";
+    const headerMuted = sc.light ? "rgba(60,60,67,0.62)" : "rgba(235,235,245,0.62)";
+    const headerIcon = sc.light ? "#25d366" : "#25d366";
     const outFill = sc.light ? "#d9fdd3" : "#005c4b";
     const inFill = sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "#202c33";
     const outText = sc.light ? "#111b21" : "#e9edef";
@@ -151,16 +155,16 @@ export const waChat: TemplateDef = defineTemplate({
     ctx.clip();
     ctx.fillStyle = headerBg;
     ctx.fillRect(0, 0, 1000, headerH);
-    ctx.fillStyle = withAlpha("#ffffff", 0.07);
-    ctx.fillRect(0, 0, 1000, 3);
+    ctx.fillStyle = sc.light ? "rgba(60,60,67,0.16)" : withAlpha("#ffffff", 0.07);
+    ctx.fillRect(0, 0, 1000, 1.5);
     ctx.restore();
 
     const hIn = reveal(t, at(0.03), 0.42);
     ctx.save();
     ctx.globalAlpha *= hIn;
-    drawStrokeGlyph(ctx, "arrow-left", 62, 88, 40, "#ffffff", 4.6);
-    socialAvatar(ctx, 134, 88, 40, { img: avatarImg(sc), name, accent: "#8696a0", ring: "rgba(255,255,255,0.22)", ringWidth: 3 });
-    drawText(ctx, name, 196, 68, { size: 33 * S, weight: 700, color: "#ffffff", baseline: "middle", maxWidth: 480 });
+    drawStrokeGlyph(ctx, "arrow-left", 62, 88, 40, headerIcon, 4.6);
+    socialAvatar(ctx, 134, 88, 40, { img: avatarImg(sc), name, accent: "#8e8e93", ring: sc.light ? "rgba(60,60,67,0.14)" : "rgba(255,255,255,0.22)", ringWidth: 2 });
+    drawText(ctx, name, 196, 68, { size: 31 * S, weight: 700, color: headerFg, baseline: "middle", maxWidth: 480 });
     const videoIn = 0; // keep layout stable; typing state computed below
     void videoIn;
     // typing detection window: before an incoming bubble arrives (after the previous event).
@@ -173,19 +177,19 @@ export const waChat: TemplateDef = defineTemplate({
       if (t >= prev + 0.12 && t < arrivals[i]) typingNow = true;
     }
     if (typingNow) {
-      drawText(ctx, "sedang mengetik", 196, 110, { size: 23 * S, weight: 500, color: "rgba(255,255,255,0.86)", baseline: "middle", maxWidth: 420 });
+      drawText(ctx, "sedang mengetik", 196, 110, { size: 21 * S, weight: 500, color: headerMuted, baseline: "middle", maxWidth: 420 });
       for (let k = 0; k < 3; k++) {
         const lift = 0.5 + 0.5 * Math.sin(t * 9 - k * 0.9);
         ctx.save();
         ctx.globalAlpha *= 0.4 + 0.6 * lift;
-        fillCircle(ctx, 196 + measureWidth(ctx, "sedang mengetik  ", 23 * S, 500) + k * 13, 110 - lift * 3, 4, "#ffffff");
+        fillCircle(ctx, 196 + measureWidth(ctx, "sedang mengetik  ", 21 * S, 500) + k * 13, 110 - lift * 3, 4, headerMuted);
         ctx.restore();
       }
     } else {
-      drawText(ctx, statusLabel, 196, 110, { size: 23 * S, weight: 500, color: "rgba(255,255,255,0.72)", baseline: "middle", maxWidth: 420 });
+      drawText(ctx, statusLabel, 196, 110, { size: 21 * S, weight: 500, color: headerMuted, baseline: "middle", maxWidth: 420 });
     }
-    drawGlyph(ctx, "video", 862, 88, 42, "#ffffff", 4);
-    drawGlyph(ctx, "phone", 936, 88, 38, "#ffffff", 4);
+    drawGlyph(ctx, "video", 862, 88, 42, headerIcon, 4);
+    drawGlyph(ctx, "phone", 936, 88, 38, headerIcon, 4);
     ctx.restore();
 
     // Bubble layout (bottom-up).
@@ -305,9 +309,9 @@ export const waChat: TemplateDef = defineTemplate({
     const fieldH = 84;
     const fieldX = 104;
     const fieldW = W - fieldX - 54;
-    fillRR(ctx, fieldX, fieldY, fieldW, fieldH, 44, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "#2a3942");
+    fillRR(ctx, fieldX, fieldY, fieldW, fieldH, 44, sc.light ? "#ffffff" : sc.glass ? "rgba(255,255,255,0.1)" : "#2c2c2e");
     drawGlyph(ctx, "smile", 62, fieldY + fieldH / 2, 42, "rgba(255,255,255,0.62)", 3.6);
-    drawText(ctx, placeholder, fieldX + 32, fieldY + fieldH / 2 + 1, { size: 26 * S, weight: 450, color: sc.light ? "#8696a0" : "rgba(233,237,239,0.6)", baseline: "middle", maxWidth: fieldW - 130 });
+    drawText(ctx, placeholder, fieldX + 32, fieldY + fieldH / 2 + 1, { size: 26 * S, weight: 450, color: sc.light ? "#8e8e93" : "rgba(235,235,245,0.6)", baseline: "middle", maxWidth: fieldW - 130 });
     fillCircle(ctx, fieldX + fieldW - 38, fieldY + fieldH / 2, 30, accent);
     drawGlyph(ctx, "send", fieldX + fieldW - 38, fieldY + fieldH / 2, 28, "#ffffff", 3.2);
     fillRR(ctx, W / 2 - 120, H - 30, 240, 8, 4, "rgba(255,255,255,0.3)");

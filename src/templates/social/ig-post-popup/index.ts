@@ -37,7 +37,7 @@ export const igPostPopup: TemplateDef = defineTemplate({
     { key: "doubleTap", label: "Kursor ketuk dua kali foto", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#E1306C",
     photo: "",
     name: "Nadia Kusuma",

@@ -13,6 +13,7 @@ import {
   withAlpha,
 } from "../../engine/draw";
 import type { Theme } from "../../engine/types";
+import { iosPalette } from "./ios-kit";
 
 export interface ScreenRect {
   x: number;
@@ -31,52 +32,57 @@ export function drawPhoneFrame(
   theme: Theme,
   opts: { radiusRatio?: number; shadow?: boolean } = {},
 ): ScreenRect {
-  const r = w * (opts.radiusRatio ?? 0.16);
+  const r = w * (opts.radiusRatio ?? 0.155);
+  const pal = iosPalette(theme);
   const body = linearGradient(ctx, x, y, x + w, y + h, [
-    [0, theme.mode === "light" ? "#2a2d36" : "#262a35"],
-    [0.5, "#0e1016"],
-    [1, "#1c1f29"],
+    [0, theme.dark ? "#48484a" : "#e5e5ea"],
+    [0.5, theme.dark ? "#2c2c2e" : "#c7c7cc"],
+    [1, theme.dark ? "#3a3a3c" : "#d1d1d6"],
   ]);
   if (opts.shadow !== false) {
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = w * 0.22;
+    ctx.shadowColor = theme.dark ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0.22)";
+    ctx.shadowBlur = w * 0.2;
     ctx.shadowOffsetY = h * 0.035;
-    fillRR(ctx, x, y, w, h, r, "#0e1016");
+    fillRR(ctx, x, y, w, h, r, theme.dark ? "#2c2c2e" : "#d1d1d6");
     ctx.restore();
   }
   fillRR(ctx, x, y, w, h, r, body);
-  // Side buttons.
-  fillRR(ctx, x - w * 0.012, y + h * 0.18, w * 0.02, h * 0.07, w * 0.012, "#3a3f4d");
-  fillRR(ctx, x - w * 0.012, y + h * 0.28, w * 0.02, h * 0.1, w * 0.012, "#3a3f4d");
-  fillRR(ctx, x + w - w * 0.008, y + h * 0.24, w * 0.02, h * 0.12, w * 0.012, "#3a3f4d");
+  // Side buttons (titanium).
+  const btn = theme.dark ? "#636366" : "#aeaeb2";
+  fillRR(ctx, x - w * 0.012, y + h * 0.18, w * 0.02, h * 0.07, w * 0.012, btn);
+  fillRR(ctx, x - w * 0.012, y + h * 0.28, w * 0.02, h * 0.1, w * 0.012, btn);
+  fillRR(ctx, x + w - w * 0.008, y + h * 0.24, w * 0.02, h * 0.12, w * 0.012, btn);
 
-  const inset = w * 0.035;
+  const inset = w * 0.032;
   const sx = x + inset;
   const sy = y + inset;
   const sw = w - inset * 2;
   const sh = h - inset * 2;
   const sr = Math.max(4, r - inset);
-  fillRR(ctx, sx, sy, sw, sh, sr, "#05070c");
+  fillRR(ctx, sx, sy, sw, sh, sr, "#000000");
 
   ctx.save();
   roundRectPath(ctx, sx, sy, sw, sh, sr);
   ctx.clip();
-  // Screen placeholder tint; caller covers or draws over it.
+  // Screen placeholder: iOS wallpaper gradient; caller covers or draws over it.
   const g = linearGradient(ctx, sx, sy, sx + sw, sy + sh, [
-    [0, "#1d2740"],
-    [1, "#3a2c52"],
+    [0, pal.blue],
+    [0.55, pal.indigo],
+    [1, pal.purple],
   ]);
   ctx.fillStyle = g;
   ctx.fillRect(sx, sy, sw, sh);
   ctx.restore();
 
-  // Dynamic-island style pill (generic).
-  const pillW = sw * 0.32;
-  const pillH = Math.max(10, h * 0.026);
-  fillRR(ctx, x + w / 2 - pillW / 2, sy + pillH * 0.55, pillW, pillH, pillH / 2, "#05060a");
+  // Dynamic Island.
+  const pillW = sw * 0.3;
+  const pillH = Math.max(10, h * 0.028);
+  fillRR(ctx, x + w / 2 - pillW / 2, sy + pillH * 0.5, pillW, pillH, pillH / 2, "#000000");
+  // Home indicator.
+  fillRR(ctx, x + w / 2 - sw * 0.16, y + h - inset - Math.max(4, h * 0.009), sw * 0.32, Math.max(4, h * 0.009), 999, theme.dark ? "rgba(255,255,255,0.72)" : "rgba(0,0,0,0.42)");
   // Rim highlight.
-  strokeRR(ctx, x + 1, y + 1, w - 2, h - 2, r - 1, "rgba(255,255,255,0.16)", Math.max(1.5, w * 0.008));
+  strokeRR(ctx, x + 1, y + 1, w - 2, h - 2, r - 1, theme.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.5)", Math.max(1.5, w * 0.008));
   return { x: sx, y: sy, w: sw, h: sh };
 }
 
@@ -103,7 +109,7 @@ export function drawBrowserFrame(
   ctx.save();
   roundRectPath(ctx, x, y, w, h, r);
   ctx.clip();
-  ctx.fillStyle = theme.isGlass ? "rgba(255,255,255,0.06)" : theme.surface2;
+  ctx.fillStyle = theme.isGlass ? "rgba(255,255,255,0.06)" : theme.mode === "light" ? "#f2f2f7" : theme.surface2;
   ctx.fillRect(x, y, w, barH);
   ctx.strokeStyle = theme.border;
   ctx.lineWidth = 1.5;
@@ -114,7 +120,7 @@ export function drawBrowserFrame(
   ctx.restore();
 
   const dotR = barH * 0.12;
-  const dots = ["#ff5f57", "#febc2e", "#28c840"];
+  const dots = ["#ff3b30", "#ffcc00", "#34c759"];
   for (let i = 0; i < 3; i++) {
     fillCircle(ctx, x + barH * 0.42 + i * dotR * 3.4, y + barH / 2, dotR, dots[i]);
   }
@@ -170,7 +176,7 @@ export function drawBurst(
   if (life < 0 || life > 0.9) return;
   const p = clamp01(life / 0.9);
   const eased = 1 - Math.pow(1 - p, 3);
-  const colors = [accent, "#ffd166", "#ff5d8f", "#ffffff", "#5eead4"];
+  const colors = [accent, "#ff9f0a", "#ff375f", "#30d158", "#5e5ce6", "#ffd60a"];
   ctx.save();
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + 0.35;

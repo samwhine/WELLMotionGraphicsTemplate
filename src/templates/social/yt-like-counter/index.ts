@@ -37,7 +37,7 @@ export const ytLikeCounter: TemplateDef = defineTemplate({
     { key: "likeDemo", label: "Kursor menekan Suka", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#ff2d3a",
     title: "Rahasia transisi mulus dalam 60 detik",
     label: "Suka",

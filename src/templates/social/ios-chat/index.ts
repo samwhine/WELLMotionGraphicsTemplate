@@ -53,7 +53,7 @@ export const iosChat: TemplateDef = defineTemplate({
     { key: "readReceipt", label: "Teks status di bawah", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#0a84ff",
     avatar: "",
     name: "Maya",

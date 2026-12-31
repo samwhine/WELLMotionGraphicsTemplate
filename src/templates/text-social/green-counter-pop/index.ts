@@ -1,5 +1,5 @@
 import { clamp01, ease } from "../../../engine/easing";
-import { fillRR, measureWidth } from "../../../engine/draw";
+import { fillRR, fontString, measureWidth } from "../../../engine/draw";
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { contentTiming } from "../../../engine/timing";
@@ -35,7 +35,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
     { key: "chroma", label: "Warna chroma", type: "color", group: "Gaya", help: "Default #00B140. Latar selalu solid penuh agar mudah di-key." },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     bg: "solid",
     bg1: DEFAULT_CHROMA,
     bg2: DEFAULT_CHROMA,
@@ -56,6 +56,17 @@ export const greenCounterPop: TemplateDef = defineTemplate({
     spring: "memantul",
   },
   getDuration: simpleDuration,
+  omitFields: ["style", "color", "accent", "bg2"],
+  fieldOverrides: {
+    bg: {
+      label: "Latar",
+      options: [
+        { value: "solid", label: "Hijau solid (chroma)" },
+        { value: "transparent", label: "Transparan (alpha)" },
+      ],
+    },
+    bg1: { visibleWhen: { key: "bg", in: ["solid"] } },
+  },
   render(c) {
     paintGreenScreen(c);
     const { ctx, safe, u } = c;
@@ -163,7 +174,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
         const pw = Math.min(safe.w * 0.84, measureWidth(ctx, label, shownSize, 800) + pillSize * 1.5);
         fillRR(ctx, cx - pw / 2, pillY - pillH / 2, pw, pillH, pillH / 2, POP);
         ctx.save();
-        ctx.font = `800 ${shownSize}px "Inter Variable", Inter, sans-serif`;
+        ctx.font = fontString(shownSize, 800);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = PILL_INK;
@@ -201,7 +212,7 @@ export const greenCounterPop: TemplateDef = defineTemplate({
     const paintAux = (text: string, x: number): void => {
       if (!text) return;
       ctx.save();
-      ctx.font = `800 ${lay.auxSize}px "Inter Variable", Inter, sans-serif`;
+      ctx.font = fontString(lay.auxSize, 800);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";

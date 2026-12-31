@@ -60,10 +60,10 @@ function ClipIcon({ kind }: { kind: TimelineClipKind }) {
 }
 
 const KIND_STYLE: Record<TimelineClipKind, string> = {
-  template: "bg-gradient-to-b from-sky-500/80 to-blue-700/85 text-sky-50",
-  video: "bg-gradient-to-b from-violet-500/80 to-indigo-700/85 text-violet-50",
-  image: "bg-gradient-to-b from-emerald-500/75 to-teal-700/85 text-emerald-50",
-  text: "bg-gradient-to-b from-amber-500/80 to-orange-700/85 text-amber-50",
+  template: "bg-gradient-to-b from-sky-500 to-blue-600 text-white",
+  video: "bg-gradient-to-b from-violet-500 to-indigo-600 text-white",
+  image: "bg-gradient-to-b from-emerald-500 to-teal-600 text-white",
+  text: "bg-gradient-to-b from-amber-500 to-orange-600 text-white",
   audio: "bg-gradient-to-b from-rose-500/75 to-pink-700/85 text-rose-50",
 };
 
@@ -144,10 +144,10 @@ function IconButton({
     <button
       type="button"
       className={cn(
-        "flex h-6 w-6 flex-none items-center justify-center rounded-md border border-transparent text-white/50 transition hover:bg-white/10 hover:text-white",
-        active && "border-sky-300/40 bg-sky-400/20 text-sky-100",
-        danger && "hover:bg-red-400/20 hover:text-red-200",
-        disabled && "cursor-not-allowed opacity-30 hover:bg-transparent hover:text-white/50",
+        "flex h-6 w-6 flex-none items-center justify-center rounded-md border border-transparent text-label-2 transition hover:bg-fill hover:text-label",
+        active && "border-accent bg-tint text-accent-text",
+        danger && "hover:bg-red/20 hover:text-red",
+        disabled && "cursor-not-allowed opacity-30 hover:bg-transparent hover:text-label-2",
       )}
       aria-label={label}
       aria-pressed={active}
@@ -273,11 +273,11 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
 
   return (
     <section className="panel flex min-h-0 flex-col overflow-hidden" aria-label="Timeline Studio" data-testid="studio-timeline">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-white/8 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-separator px-3 py-2">
         <div className="mr-1 flex items-center gap-2 text-xs font-semibold">
-          <Film className="h-4 w-4 text-sky-300" />
+          <Film className="h-4 w-4 text-accent-text" />
           Timeline
-          <span className="font-mono text-[11px] font-normal text-white/45" data-testid="timeline-duration">
+          <span className="font-mono text-[11px] font-normal text-label-2" data-testid="timeline-duration">
             {formatClock(duration, true)} · {clipCount} klip
           </span>
         </div>
@@ -307,7 +307,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm !px-2 text-red-200/90 hover:text-red-100"
+            className="btn btn-ghost btn-sm !px-2 text-red/90 hover:text-red"
             onClick={() => useStudioStore.getState().deleteSelected()}
             title="Hapus klip terpilih (Delete)"
             data-testid="timeline-delete"
@@ -316,7 +316,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             <span className="hidden sm:inline">Hapus</span>
           </button>
         </div>
-        <div className="hidden h-5 w-px bg-white/10 sm:block" />
+        <div className="hidden h-5 w-px bg-fill sm:block" />
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -342,7 +342,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            className={cn("btn btn-ghost btn-sm !px-2", snap && "!border-sky-300/50 !bg-sky-400/15 !text-sky-100")}
+            className={cn("btn btn-ghost btn-sm !px-2", snap && "!border-accent !bg-tint !text-accent-text")}
             aria-pressed={snap}
             onClick={() => useStudioStore.getState().setSnap(!snap)}
             title="Snapping ke tepi klip & playhead"
@@ -373,8 +373,8 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
 
       <div className="flex min-h-0 flex-1">
         {/* Track headers */}
-        <div className="w-[148px] flex-none border-r border-white/8 bg-black/20 sm:w-[168px]" data-testid="timeline-headers">
-          <div className="flex items-center px-3 text-[10px] font-semibold uppercase tracking-wider text-white/30" style={{ height: RULER_H }}>
+        <div className="w-[148px] flex-none border-r border-separator bg-grouped sm:w-[168px]" data-testid="timeline-headers">
+          <div className="flex items-center px-3 text-[10px] font-semibold uppercase tracking-wider text-label-3" style={{ height: RULER_H }}>
             Track
           </div>
           {project.tracks.map((track, ti) => {
@@ -384,8 +384,8 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
               <div
                 key={track.id}
                 className={cn(
-                  "flex flex-col justify-center gap-1 border-b border-white/6 px-2 transition",
-                  selectedTrack && "bg-sky-400/[0.07]",
+                  "flex flex-col justify-center gap-1 border-b border-separator px-2 transition",
+                  selectedTrack && "bg-tint",
                 )}
                 style={{ height: track.kind === "visual" ? LANE_VISUAL_H : LANE_AUDIO_H }}
                 data-testid={`track-header-${ti}`}
@@ -393,16 +393,16 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                 <div className="flex items-center gap-1.5">
                   <span
                     className={cn(
-                      "flex h-5 w-5 flex-none items-center justify-center rounded-md border border-white/10",
-                      track.kind === "visual" ? "bg-sky-400/15 text-sky-200" : "bg-rose-400/15 text-rose-200",
+                      "flex h-5 w-5 flex-none items-center justify-center rounded-md border border-separator",
+                      track.kind === "visual" ? "bg-tint text-accent-text" : "bg-rose-400/15 text-rose-200",
                     )}
                   >
                     {track.kind === "visual" ? <Clapperboard className="h-3 w-3" /> : <Music2 className="h-3 w-3" />}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-white/80" title={track.name}>
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-label" title={track.name}>
                     {track.name}
                   </span>
-                  <span className="font-mono text-[10px] text-white/30">{track.clips.length}</span>
+                  <span className="font-mono text-[10px] text-label-3">{track.clips.length}</span>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <IconButton
@@ -466,7 +466,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
         <div ref={scrollRef} className="scroll-thin min-w-0 flex-1 overflow-x-auto overflow-y-hidden" data-testid="timeline-scroll">
           <div ref={innerRef} className="relative select-none" style={{ width: contentW }}>
             <div
-              className="relative cursor-col-resize border-b border-white/8 bg-black/25"
+              className="relative cursor-col-resize border-b border-separator bg-grouped"
               style={{ height: RULER_H }}
               onPointerDown={onRulerDown}
               data-testid="timeline-ruler"
@@ -474,8 +474,8 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             >
               {ticks.map((t) => (
                 <div key={t} className="pointer-events-none absolute top-0" style={{ left: t * pxPerSec }}>
-                  <span className="absolute left-0 top-0 h-2 w-px bg-white/30" />
-                  <span className="absolute left-1 top-[7px] whitespace-nowrap font-mono text-[10px] leading-none text-white/45">
+                  <span className="absolute left-0 top-0 h-2 w-px bg-fill" />
+                  <span className="absolute left-1 top-[7px] whitespace-nowrap font-mono text-[10px] leading-none text-label-2">
                     {step >= 1 ? formatClock(t) : `${t.toFixed(2).replace(/0$/, "")}s`}
                   </span>
                 </div>
@@ -486,9 +486,9 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
               <div
                 key={track.id}
                 className={cn(
-                  "relative border-b border-white/6",
+                  "relative border-b border-separator",
                   track.hidden && "opacity-40",
-                  selectedTrackIndex === ti && "bg-white/[0.015]",
+                  selectedTrackIndex === ti && "bg-fill-2",
                 )}
                 style={{ height: track.kind === "visual" ? LANE_VISUAL_H : LANE_AUDIO_H, ...gridBg }}
                 data-track-index={ti}
@@ -511,8 +511,8 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                         "group absolute bottom-1.5 top-1.5 z-10 flex touch-none select-none items-center overflow-hidden rounded-lg border text-[11px] font-semibold shadow-md transition-[box-shadow,border-color]",
                         KIND_STYLE[clip.kind],
                         selected
-                          ? "z-20 border-white ring-2 ring-sky-300/80"
-                          : "border-white/15 hover:border-white/45",
+                          ? "z-20 border-label ring-2 ring-accent"
+                          : "border-separator hover:border-label-3",
                         track.locked ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
                         clip.muted && "opacity-55",
                       )}
@@ -522,7 +522,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                       }`}
                       onPointerDown={(e) => onClipDown(e, clip, ti)}
                     >
-                      <span className="ml-1.5 flex h-5 w-5 flex-none items-center justify-center rounded-md bg-black/25">
+                      <span className="ml-1.5 flex h-5 w-5 flex-none items-center justify-center rounded-md bg-grouped">
                         <ClipIcon kind={clip.kind} />
                       </span>
                       <span className="ml-1 min-w-0 flex-1 truncate px-1 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
@@ -532,7 +532,7 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                         <VolumeX className="mr-1.5 h-3 w-3 flex-none opacity-80" />
                       ) : null}
                       {clip.keyframes.length > 0 ? (
-                        <span className="mr-1.5 hidden flex-none items-center gap-0.5 rounded bg-black/30 px-1 py-0.5 font-mono text-[9px] text-white/85 sm:inline-flex">
+                        <span className="mr-1.5 hidden flex-none items-center gap-0.5 rounded bg-grouped px-1 py-0.5 font-mono text-[9px] text-label sm:inline-flex">
                           <Magnet className="h-2.5 w-2.5" />
                           {clip.keyframes.length}
                         </span>
@@ -541,14 +541,14 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
                         data-handle="start"
                         data-testid="clip-trim-start"
                         title="Trim awal klip"
-                        className="absolute inset-y-0 left-0 z-10 w-1.5 cursor-ew-resize bg-white/0 transition group-hover:bg-white/30"
+                        className="absolute inset-y-0 left-0 z-10 w-1.5 cursor-ew-resize bg-transparent transition group-hover:bg-fill"
                         onPointerDown={(e) => onTrimDown("start")(e, clip, ti)}
                       />
                       <span
                         data-handle="end"
                         data-testid="clip-trim-end"
                         title="Trim akhir klip"
-                        className="absolute inset-y-0 right-0 z-10 w-1.5 cursor-ew-resize bg-white/0 transition group-hover:bg-white/30"
+                        className="absolute inset-y-0 right-0 z-10 w-1.5 cursor-ew-resize bg-transparent transition group-hover:bg-fill"
                         onPointerDown={(e) => onTrimDown("end")(e, clip, ti)}
                       />
                     </div>
@@ -558,22 +558,22 @@ export function StudioTimeline({ project }: { project: StudioProject }) {
             ))}
 
             {clipCount === 0 ? (
-              <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center px-4 text-center text-xs text-white/35" style={{ top: RULER_H + 18 }}>
+              <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center px-4 text-center text-xs text-label-2" style={{ top: RULER_H + 18 }}>
                 Timeline kosong — impor video/audio atau tambahkan template &amp; teks dari panel kanan.
               </div>
             ) : null}
 
             <div
-              className="pointer-events-none absolute bottom-0 top-0 z-30 w-px bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)]"
+              className="pointer-events-none absolute bottom-0 top-0 z-30 w-px bg-accent shadow-[0_0_10px_rgba(0,122,255,0.45)]"
               style={{ left: playheadX }}
               data-testid="studio-playhead"
             >
-              <span className="absolute -left-[5px] top-0 h-2.5 w-2.5 rounded-b-full bg-sky-400" />
+              <span className="absolute -left-[5px] top-0 h-2.5 w-2.5 rounded-b-full bg-accent" />
             </div>
           </div>
         </div>
       </div>
-      <div className="border-t border-white/8 px-3 py-1.5 text-[11px] leading-relaxed text-white/35">
+      <div className="border-t border-separator px-3 py-1.5 text-[11px] leading-relaxed text-label-2">
         Seret klip untuk memindahkan, seret tepinya untuk trim, klik ruler untuk memindah playhead. Maksimal 3 menit.
       </div>
     </section>

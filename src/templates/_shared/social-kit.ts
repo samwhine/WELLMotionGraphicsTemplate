@@ -11,6 +11,7 @@ import {
   drawText,
   fillCircle,
   fillRR,
+  fontString,
   linearGradient,
   roundRectPath,
   strokeRR,
@@ -626,9 +627,9 @@ export function statLine(ctx: CanvasRenderingContext2D, parts: { value: string; 
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     const bText = `${p.value} `;
-    ctx.font = `700 ${size}px "Inter Variable", "Inter", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, sans-serif`;
+    ctx.font = fontString(size, 700);
     const bw = ctx.measureText(bText).width;
-    ctx.font = `500 ${size}px "Inter Variable", "Inter", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, sans-serif`;
+    ctx.font = fontString(size, 500);
     const lw = ctx.measureText(p.label).width;
     segs.push({ text: bText, bold: true, w: bw });
     segs.push({ text: p.label, bold: false, w: lw });

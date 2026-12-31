@@ -24,6 +24,7 @@ import {
 
 export const tiktokLikeCounter: TemplateDef = defineTemplate({
   id: "tiktok-like-counter",
+  omitFields: ["color"],
   name: "Penghitung suka TikTok",
   category: "social",
   categoryLabel: "Sosmed",
@@ -38,7 +39,7 @@ export const tiktokLikeCounter: TemplateDef = defineTemplate({
     { key: "likeDemo", label: "Kursor menekan hati", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FE2C55",
     username: "@nadia.motion",
     caption: "Satu frame, satu cerita. Konsisten bikin transisi sesederhana ini terasa mahal.",

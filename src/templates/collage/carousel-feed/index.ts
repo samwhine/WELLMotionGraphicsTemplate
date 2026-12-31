@@ -192,6 +192,10 @@ function drawSlide(c: RenderContext): void {
 
 export const collageCarouselFeed: TemplateDef = defineTemplate({
   id: "carousel-feed",
+  omitFields: ["color"],
+  fieldOverrides: {
+    radius: { visibleWhen: { key: "bleed", in: ["false"] } },
+  },
   name: "Carousel feed",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -201,7 +205,7 @@ export const collageCarouselFeed: TemplateDef = defineTemplate({
   minPhotos: 1,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 1),
+    ...photoFields(10, 1, false, ["kenBurns", "gap", "photoStagger"]),
     { key: "title", label: "Judul utama (opsional)", type: "text", group: "Konten", placeholder: "" },
     { key: "titles", label: "Judul per slide (satu per baris, opsional)", type: "textarea", group: "Konten", placeholder: "Slide 1\nSlide 2" },
     { key: "captions", label: "Caption per slide (satu per baris)", type: "textarea", group: "Konten", placeholder: "Geser untuk lihat semua →" },

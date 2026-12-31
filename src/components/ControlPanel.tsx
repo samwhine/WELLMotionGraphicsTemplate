@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { SlidersHorizontal } from "lucide-react";
-import { RATIOS, type ParamField, type Params, type TemplateDef } from "@/engine/types";
+import { SlidersHorizontal, Type } from "lucide-react";
+import { FONT_CATEGORIES, FONT_OPTIONS, fontCssStack, fontOption } from "@/engine/fonts";
+import { isFieldVisible, RATIOS, type ParamField, type Params, type TemplateDef } from "@/engine/types";
 import { useUiStore } from "@/state/uiStore";
 import { FieldControl } from "./FieldControl";
 
@@ -10,6 +11,8 @@ interface ControlPanelProps {
   template: TemplateDef;
   params: Params;
   onChange: (key: string, value: unknown) => void;
+  fontId: string;
+  onFontChange: (fontId: string) => void;
 }
 
 interface Group {
@@ -17,10 +20,11 @@ interface Group {
   fields: ParamField[];
 }
 
-function buildGroups(template: TemplateDef): Group[] {
+function buildGroups(template: TemplateDef, values: Params): Group[] {
   const groups: Group[] = [];
   const index = new Map<string, Group>();
   for (const field of template.schema) {
+    if (!isFieldVisible(field, values)) continue;
     const name = field.group ?? "Umum";
     let g = index.get(name);
     if (!g) {
@@ -43,24 +47,72 @@ function sortGroups(groups: Group[]): Group[] {
   });
 }
 
-export function ControlPanel({ template, params, onChange }: ControlPanelProps) {
-  const groups = useMemo(() => sortGroups(buildGroups(template)), [template]);
+export function ControlPanel({ template, params, onChange, fontId, onFontChange }: ControlPanelProps) {
+  const groups = useMemo(
+    () => sortGroups(buildGroups(template, { ...template.defaults, ...params })),
+    [template, params],
+  );
   const showError = (message: string) => useUiStore.getState().showToast(message, "error");
+  const activeFont = fontOption(fontId);
+  const previewFont = activeFont?.family ?? "Inter Variable";
 
   return (
-    <aside className="panel flex min-h-0 flex-col overflow-hidden" data-testid="control-panel" aria-label="Panel kontrol template">
-      <div className="flex items-center justify-between gap-2 border-b border-white/8 px-4 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <SlidersHorizontal className="h-4 w-4 text-sky-300" />
+    <aside
+      className="panel flex min-h-0 flex-col overflow-hidden lg:sticky lg:top-[72px]"
+      data-testid="control-panel"
+      aria-label="Panel kontrol template"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-separator px-4 py-3">
+        <div className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.01em] text-label">
+          <SlidersHorizontal className="h-4 w-4 text-accent-text" />
           Kontrol template
         </div>
-        <span className="text-[11px] text-white/40">{template.schema.length} parameter</span>
+        <span className="text-[12px] text-label-2">{template.schema.length} parameter</span>
       </div>
-      <div className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5 lg:max-h-[calc(100vh-170px)]">
+      <div className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto bg-grouped p-3.5 lg:max-h-[calc(100vh-160px)]">
+        <section data-testid="font-picker-section" aria-label="Font global">
+          <h3 className="mb-1.5 flex items-center gap-1.5 px-1.5 text-[12px] font-medium uppercase tracking-[0.04em] text-label-2">
+            <Type className="h-3.5 w-3.5" />
+            Font global
+          </h3>
+          <div className="rounded-[16px] border border-separator bg-panel p-3.5">
+            <select
+              className="input w-full"
+              aria-label="Font global untuk semua teks template"
+              data-testid="font-picker"
+              value={fontId}
+              onChange={(e) => onFontChange(e.target.value)}
+            >
+              <option value="">Ikuti template</option>
+              {FONT_CATEGORIES.map((category) => (
+                <optgroup key={category} label={category}>
+                  {FONT_OPTIONS.filter((f) => f.category === category).map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <p
+              className="mt-2.5 truncate text-[20px] text-label"
+              style={{ fontFamily: fontCssStack(fontId) }}
+              data-testid="font-preview"
+              data-font-family={previewFont}
+            >
+              Contoh teks 123
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-label-2">
+              {activeFont
+                ? `Font aktif: ${activeFont.label}. Berlaku untuk pratinjau dan export.`
+                : "Ikuti template: tipografi bawaan tiap template dipakai untuk pratinjau dan export."}
+            </p>
+          </div>
+        </section>
         {groups.map((group) => (
-          <section key={group.name} className="panel-soft p-3.5" data-testid={`group-${group.name.toLowerCase()}`}>
-            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">{group.name}</h3>
-            <div className="grid gap-3.5">
+          <section key={group.name} data-testid={`group-${group.name.toLowerCase()}`}>
+            <h3 className="mb-1.5 px-1.5 text-[12px] font-medium uppercase tracking-[0.04em] text-label-2">{group.name}</h3>
+            <div className="grid gap-3.5 rounded-[16px] border border-separator bg-panel p-3.5">
               {group.fields.map((field) => {
                 const isRatio = field.key === "ratio";
                 const restricted = isRatio && template.ratios && template.ratios.length > 0;

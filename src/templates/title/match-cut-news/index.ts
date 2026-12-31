@@ -1,46 +1,83 @@
 import { clamp, clamp01, ease } from "../../../engine/easing";
-import {
-  drawPhotoCover,
-  drawText,
-  fillRR,
-  measureWidth,
-  strokeRR,
-  wrapLines,
-} from "../../../engine/draw";
+import { drawPhotoCover, drawText, fillRR, measureWidth, strokeRR } from "../../../engine/draw";
 import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
-import { cutSettle, drawPhrase, fitPhrase, type PhraseLayout } from "../../_shared/match-cut";
+import {
+  MARKER_STYLE_OPTIONS,
+  NEWS_PAGE_OPTIONS,
+  cutSettle,
+  drawColumnFlow,
+  drawMarkerShape,
+  drawPaperTexture,
+  drawPhrase,
+  fitPhrase,
+  flowPhraseColumns,
+  markerInk,
+  newsPalette,
+  resolveMarkerStyle,
+  type MarkerStyle,
+  type PhraseLayout,
+} from "../../_shared/match-cut";
 
-const PAPER = "#f4efe3";
-const INK = "#15130f";
-const INK_SOFT = "rgba(21,19,15,0.76)";
-const MARKER = "#ffe14d";
 const PAGE_W = 900;
 const PAGE_H = 1200;
+const MARGIN = 44;
+const SERIF = 'Georgia, "Times New Roman", "Noto Color Emoji", serif';
+const NEWS_FILLER =
+  "Sejumlah pelaku industri menilai perubahan ini berlangsung cepat di berbagai kota besar. " +
+  "Mereka menyebut kebiasaan baru itu tumbuh dari perangkat yang paling dekat dengan tangan. " +
+  "Data lapangan menunjukkan lonjakan yang merata pada hampir semua kelompok usia. " +
+  "Pengamat menyarankan pembaca mencermati detail kecil yang sering terlewat dari pemberitaan. " +
+  "Di sisi lain, pelaku usaha kecil mulai menyesuaikan cara mereka menyapa pelanggan setiap hari. " +
+  "Pemerintah daerah berencana meninjau kembali aturan lama agar sesuai dengan kondisi terkini. " +
+  "Sejumlah pakar mengingatkan pentingnya verifikasi sebelum membagikan kabar di ruang publik. " +
+  "Hingga berita ini diturunkan, perkembangan terbaru masih terus dipantau dari lapangan.";
+
+function upper(value: string, fallback: string): string {
+  return value.trim().toUpperCase() || fallback;
+}
+
+function fitSingleLine(ctx: CanvasRenderingContext2D, text: string, maxW: number, start: number, weight: number): number {
+  let size = start;
+  for (let i = 0; i < 24 && measureWidth(ctx, text, size, weight) > maxW; i++) size *= 0.94;
+  return Math.max(24, size);
+}
 
 export const matchCutNews: TemplateDef = defineTemplate({
   id: "match-cut-news",
+  omitFields: ["color"],
   name: "Match cut koran",
   category: "title",
   categoryLabel: "Judul",
-  description: "Halaman koran di-zoom cepat ke kata yang di-highlight lalu match cut ke teks layar penuh. Semua kata bisa diubah.",
+  description:
+    "Halaman koran padat multi-kolom bergaya editorial, zoom dalam ke kata yang di-highlight di judul atau isi, lalu hard cut ke frasa kinetik dengan marker. Gaya halaman Color sampai Print dan marker Stabilo, Blok, atau Hand drawn.",
   schema: [
+    { key: "pageStyle", label: "Gaya halaman koran", type: "select", group: "Gaya", options: NEWS_PAGE_OPTIONS },
+    { key: "markerStyle", label: "Gaya marker", type: "select", group: "Gaya", options: MARKER_STYLE_OPTIONS },
     { key: "masthead", label: "Nama koran (masthead)", type: "text", group: "Konten", placeholder: "HARIAN PAGI" },
     { key: "date", label: "Tanggal / edisi", type: "text", group: "Konten" },
     { key: "tag", label: "Kicker", type: "text", group: "Konten", placeholder: "EKSKLUSIF" },
     { key: "headline", label: "Judul koran", type: "textarea", group: "Konten" },
-    { key: "highlight", label: "Kata di-highlight di judul", type: "text", group: "Konten", help: "Harus ada di dalam judul. Frasa ini yang di-zoom dan di-match cut." },
+    {
+      key: "highlight",
+      label: "Kata di-highlight (judul atau isi)",
+      type: "text",
+      group: "Konten",
+      help: "Dicari di judul lebih dulu, lalu di teks isi. Frasa ini yang di-zoom dan di-match cut.",
+    },
     { key: "body", label: "Teks isi koran", type: "textarea", group: "Konten" },
     { key: "photo", label: "Foto koran (opsional)", type: "image", group: "Konten" },
     { key: "cutText", label: "Teks besar setelah cut", type: "textarea", group: "Konten" },
     { key: "cutSub", label: "Subteks setelah cut", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#c9242b",
+    pageStyle: "color",
+    markerStyle: "stabilo",
     masthead: "HARIAN PAGI",
-    date: "Edisi pagi ini",
+    date: "Edisi pagi ini · Kamis",
     tag: "EKSKLUSIF",
     headline: "Terobosan baru mengubah cara kita membuat konten setiap hari",
     highlight: "terobosan baru",
@@ -64,159 +101,268 @@ export const matchCutNews: TemplateDef = defineTemplate({
     const local = timing.local;
     const avail = timing.avail;
     const fs = fontScale(params);
-    const accent = theme.accent;
     const cx = safe.x + safe.w / 2;
     const cy = safe.y + safe.h / 2;
 
-    const masthead = str(params, "masthead", "HARIAN PAGI").trim().toUpperCase() || "HARIAN PAGI";
+    const pageStyle = str(params, "pageStyle", "color");
+    const markerStyle: MarkerStyle = resolveMarkerStyle(params.markerStyle);
+    const pal = newsPalette(pageStyle, theme.accent);
+    const marker = markerInk(markerStyle);
+
+    const masthead = upper(str(params, "masthead", "HARIAN PAGI"), "HARIAN PAGI");
     const date = str(params, "date", "").trim();
-    const tag = str(params, "tag", "").trim().toUpperCase();
+    const tag = upper(str(params, "tag", ""), "");
     const headline = str(params, "headline", "").trim() || "Judul koran";
     const highlight = str(params, "highlight", "").trim();
     const body = str(params, "body", "").trim();
-    const cutText = str(params, "cutText", "").trim().toUpperCase() || highlight.toUpperCase() || headline.toUpperCase();
+    const cutText = upper(str(params, "cutText", ""), highlight.toUpperCase() || headline.toUpperCase());
     const cutSub = str(params, "cutSub", "").trim();
     const photoRef = str(params, "photo", "").trim();
     const photoImg = assets.getImage(photoRef || "sample:1");
+    const contentW = PAGE_W - MARGIN * 2;
 
-    const cutAt = Math.max(0.5, Math.min(avail * 0.5, 2.1));
-    const margin = 56;
-    const contentW = PAGE_W - margin * 2;
+    // ---------------- Page layout (page coordinates) ----------------
+    const headLay: PhraseLayout = fitPhrase(
+      ctx,
+      headline.toUpperCase(),
+      highlight.toUpperCase(),
+      contentW - 4,
+      76,
+      900,
+      4,
+      { lineHeightMul: 1.04 },
+    );
+    const keysY = 200;
+    const headY = 236;
+    const headX = MARGIN;
+    const ruleY = headY + headLay.h + 16;
+    const mainTop = ruleY + 16;
+    const bottom = PAGE_H - 56;
+    const colGap = 18;
+    const colW = (contentW - colGap * 3) / 4;
 
-    // ---------------- Newspaper page layout (page coordinates) ----------------
-    const headSize = Math.min(84, contentW * 0.115);
-    const headLay: PhraseLayout = fitPhrase(ctx, headline.toUpperCase(), highlight.toUpperCase(), contentW - 10, headSize, 900, 4, {
-      lineHeightMul: 1.1,
-    });
-    const headY = 274;
-    const headX = margin;
-    const keysY = Math.max(236, headY - 38);
-    const ruleY = headY + headLay.h + 26;
-    const colY = ruleY + 30;
-    const colGap = 30;
-    const colW = (contentW - colGap) / 2;
-    const photoH = 250;
+    const photoTop = mainTop;
+    const photoW = colW * 2 + colGap;
+    const photoH = Math.round(photoW * 0.58);
+    const secondHeadSize = 21;
+    const secondHeadText = "Warga kota beralih ke video pendek untuk mencari kabar";
+    const secondHeadY = photoTop + photoH + 30;
+    const secondHeadLines = 2;
+    const secondHeadH = secondHeadLines * secondHeadSize * 1.12;
+    const rightTop = secondHeadY + secondHeadH + 16;
 
-    // Camera target: the highlighted phrase (fallback: headline block centre).
-    const hl = headLay.hlBox;
-    const focusPageX = hl ? headX + hl.x + hl.w / 2 : PAGE_W / 2;
-    const focusPageY = hl ? headY + hl.y + hl.h / 2 : headY + headLay.h / 2;
+    const columns = [
+      { x: MARGIN, top: mainTop, bottom },
+      { x: MARGIN + colW + colGap, top: mainTop, bottom },
+      { x: MARGIN + (colW + colGap) * 2, top: rightTop, bottom },
+      { x: MARGIN + (colW + colGap) * 3, top: rightTop, bottom },
+    ];
 
-    const baseScale = Math.min((safe.w * 0.76) / PAGE_W, (safe.h * 0.82) / PAGE_H);
+    const headHasHl = headLay.hlBox !== null;
+    const flowText = `${body} ${NEWS_FILLER} ${NEWS_FILLER} ${NEWS_FILLER}`;
+    const bodyFlow = flowPhraseColumns(
+      ctx,
+      flowText,
+      headHasHl ? "" : highlight,
+      colW,
+      columns,
+      15.5,
+      500,
+      1.36,
+      SERIF,
+    );
+    const hl = headHasHl && headLay.hlBox ? headLay.hlBox : bodyFlow.hlBox;
+    const focusPageX = headHasHl && headLay.hlBox ? headX + headLay.hlBox.x + headLay.hlBox.w / 2 : hl ? hl.x + hl.w / 2 : PAGE_W / 2;
+    const focusPageY = headHasHl && headLay.hlBox ? headY + headLay.hlBox.y + headLay.hlBox.h / 2 : hl ? hl.y + hl.h / 2 : PAGE_H / 2;
+
+    const baseScale = Math.min((safe.w * 0.76) / PAGE_W, (safe.h * 0.84) / PAGE_H);
 
     const drawPage = (): void => {
       ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.38)";
+      ctx.shadowColor = "rgba(0,0,0,0.36)";
       ctx.shadowBlur = 46;
       ctx.shadowOffsetY = 20;
-      fillRR(ctx, 0, 0, PAGE_W, PAGE_H, 6, PAPER);
+      fillRR(ctx, 0, 0, PAGE_W, PAGE_H, 4, pal.paper);
       ctx.restore();
-      fillRR(ctx, 0, 0, PAGE_W, PAGE_H, 6, PAPER);
-      strokeRR(ctx, 14, 14, PAGE_W - 28, PAGE_H - 28, 2, "rgba(21,19,15,0.16)", 2);
+      fillRR(ctx, 0, 0, PAGE_W, PAGE_H, 4, pal.paper);
+      drawPaperTexture(ctx, PAGE_W, PAGE_H, pal, 17);
+      strokeRR(ctx, 12, 12, PAGE_W - 24, PAGE_H - 24, 1, pal.rule, 1.5);
 
-      // Masthead.
-      ctx.fillStyle = INK;
-      ctx.fillRect(margin, 40, contentW, 8);
-      drawText(ctx, masthead, PAGE_W / 2, 60, {
-        size: 88,
-        weight: 900,
-        color: INK,
-        align: "center",
-        baseline: "top",
-        maxWidth: contentW - 16,
-        tracking: 1.5,
-      });
-      ctx.fillRect(margin, 164, contentW, 3);
-      if (date) {
-        drawText(ctx, date, margin, 176, { size: 22, weight: 600, color: INK_SOFT, baseline: "top", maxWidth: contentW * 0.6 });
-      }
-      drawText(ctx, "EDISI CETAK", PAGE_W - margin, 176, {
-        size: 22,
+      // Top strip + masthead.
+      drawText(ctx, date || "Edisi pagi ini", MARGIN, 26, {
+        size: 14,
         weight: 600,
-        color: INK_SOFT,
+        color: pal.inkSoft,
+        baseline: "top",
+        maxWidth: contentW * 0.55,
+      });
+      drawText(ctx, "HARGA Rp2.500 · 24 HALAMAN", PAGE_W - MARGIN, 26, {
+        size: 14,
+        weight: 600,
+        color: pal.inkSoft,
         align: "right",
         baseline: "top",
       });
-      ctx.fillStyle = "rgba(21,19,15,0.35)";
-      ctx.fillRect(margin, 208, contentW, 2);
+      ctx.fillStyle = pal.ink;
+      ctx.fillRect(MARGIN, 48, contentW, 3);
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(MARGIN, 55, contentW, 1);
+
+      const mastSize = fitSingleLine(ctx, masthead, contentW - 12, 80, 900);
+      drawText(ctx, masthead, PAGE_W / 2, 68, {
+        size: mastSize,
+        weight: 900,
+        color: pal.ink,
+        align: "center",
+        baseline: "top",
+        tracking: Math.max(1, mastSize * 0.022),
+      });
+      ctx.fillStyle = pal.ink;
+      ctx.fillRect(MARGIN, 152, contentW, 2.5);
+      ctx.fillRect(MARGIN, 158, contentW, 1);
 
       // Kicker.
       if (tag) {
-        ctx.fillStyle = accent;
-        ctx.fillRect(margin, keysY, 10, 26);
-        drawText(ctx, tag, margin + 22, keysY + 1, {
-          size: 25,
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(MARGIN, keysY + 2, 8, 22);
+        drawText(ctx, tag, MARGIN + 18, keysY, {
+          size: 21,
           weight: 800,
-          color: accent,
+          color: pal.accent,
           baseline: "top",
-          tracking: 2.4,
-          maxWidth: contentW - 40,
+          tracking: 2.2,
+          maxWidth: contentW - 30,
+        });
+        drawText(ctx, "LAPORAN KHUSUS", PAGE_W - MARGIN, keysY + 1, {
+          size: 14,
+          weight: 700,
+          color: pal.inkSoft,
+          align: "right",
+          baseline: "top",
+          tracking: 1.4,
         });
       }
 
-      // Headline with highlight marker.
-      drawPhrase(ctx, headLay, headX, headY, INK, { markerColor: MARKER, radius: 9 });
-
-      // Divider under headline.
-      ctx.fillStyle = INK;
-      ctx.fillRect(margin, ruleY, contentW, 3);
-
-      // Body column (left).
-      if (body) {
-        const bSize = 26;
-        const bLH = 37;
-        const lines = wrapLines(ctx, body, colW, bSize, 500).slice(0, 8);
-        lines.forEach((line, i) => {
-          drawText(ctx, line, margin, colY + i * bLH, { size: bSize, weight: 500, color: "rgba(21,19,15,0.86)", baseline: "top" });
+      // Headline with print misregistration for the Print style.
+      if (pal.texture === "print") {
+        drawPhrase(ctx, headLay, headX + 2.2, headY + 1.4, "rgba(25,25,25,0.18)", { markerStyle });
+        drawPhrase(ctx, headLay, headX - 1.6, headY - 0.8, "rgba(25,25,25,0.1)", { markerStyle });
+      }
+      if (highlight) {
+        drawPhrase(ctx, headLay, headX, headY, pal.ink, {
+          markerColor: marker.color,
+          markerAlpha: marker.alpha,
+          markerStyle,
+          markerSeed: 11,
         });
+      } else {
+        drawPhrase(ctx, headLay, headX, headY, pal.ink);
       }
 
-      // Photo column (right), print-styled grayscale with a soft ink wash.
-      const px = margin + colW + colGap;
+      // Rule under headline.
+      ctx.fillStyle = pal.ink;
+      ctx.fillRect(MARGIN, ruleY, contentW, 3);
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(MARGIN, ruleY + 5, contentW, 1);
+
+      // Vertical column rules.
+      ctx.fillStyle = pal.rule;
+      ctx.globalAlpha *= 0.55;
+      ctx.fillRect(columns[1].x - colGap / 2, mainTop, 1, bottom - mainTop);
+      ctx.fillRect(columns[2].x - colGap / 2, mainTop, 1, bottom - mainTop);
+      ctx.fillRect(columns[2].x + colW + colGap / 2, rightTop, 1, bottom - rightTop);
+      ctx.globalAlpha = 1;
+
+      // Photo block spanning columns 3-4.
+      const photoX = columns[2].x;
       ctx.save();
-      ctx.filter = "grayscale(1) contrast(1.08)";
-      drawPhotoCover(ctx, photoImg, px, colY, colW, photoH, { radius: 2 });
-      ctx.fillStyle = "rgba(21,19,15,0.1)";
-      ctx.fillRect(px, colY, colW, photoH);
+      ctx.filter = pal.photoFilter;
+      drawPhotoCover(ctx, photoImg, photoX, photoTop, photoW, photoH, { radius: 0 });
       ctx.restore();
-      drawText(ctx, "FOTO: DOKUMENTASI", px, colY + photoH + 10, { size: 16, weight: 600, color: INK_SOFT, baseline: "top" });
-
-      // Lower text columns simulated as print bars.
-      const lowRule = 924;
-      ctx.fillStyle = "rgba(21,19,15,0.4)";
-      ctx.fillRect(margin, lowRule, contentW, 2);
-      const cols = 3;
-      const gap3 = 26;
-      const cw = (contentW - gap3 * (cols - 1)) / cols;
-      for (let col = 0; col < cols; col++) {
-        const x0 = margin + col * (cw + gap3);
-        for (let row = 0; row < 12; row++) {
-          const seed = (col * 7 + row * 5) % 6;
-          const w = cw * (0.62 + seed * 0.07);
-          ctx.fillStyle = "rgba(21,19,15,0.17)";
-          ctx.fillRect(x0, lowRule + 26 + row * 17, w, 8);
+      ctx.fillStyle = pal.photoWash;
+      ctx.fillRect(photoX, photoTop, photoW, photoH);
+      if (pal.texture === "print" || pal.texture === "photocopy") {
+        ctx.fillStyle = pal.dark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.12)";
+        for (let y = photoTop + 3; y < photoTop + photoH; y += 6) {
+          for (let x = photoX + 3; x < photoX + photoW; x += 6) ctx.fillRect(x, y, 1.6, 1.6);
         }
       }
-      drawText(ctx, "HALAMAN 1", PAGE_W / 2, PAGE_H - 48, { size: 18, weight: 700, color: INK_SOFT, align: "center", baseline: "top", tracking: 1.5 });
+      ctx.strokeStyle = pal.rule;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(photoX + 0.5, photoTop + 0.5, photoW - 1, photoH - 1);
+      drawText(ctx, "FOTO: DOKUMENTASI HARIAN PAGI", photoX, photoTop + photoH + 5, {
+        size: 11.5,
+        weight: 600,
+        color: pal.inkSoft,
+        baseline: "top",
+        tracking: 0.6,
+      });
+      // Secondary headline under the photo.
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(photoX, secondHeadY - 12, photoW, 1);
+      drawText(ctx, secondHeadText, photoX, secondHeadY, {
+        size: secondHeadSize,
+        weight: 800,
+        color: pal.ink,
+        baseline: "top",
+        maxWidth: photoW,
+        tracking: 0.2,
+      });
+
+      // Dense multi-column body.
+      drawColumnFlow(ctx, bodyFlow, pal.ink, {
+        markerColor: marker.color,
+        markerStyle,
+        markerAlpha: marker.alpha,
+        markerSeed: 5,
+      });
+
+      // Footer.
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(MARGIN, PAGE_H - 46, contentW, 1.5);
+      drawText(ctx, `${masthead} · EDISI CETAK`, MARGIN, PAGE_H - 36, {
+        size: 12.5,
+        weight: 700,
+        color: pal.inkSoft,
+        baseline: "top",
+        tracking: 0.8,
+      });
+      drawText(ctx, "HALAMAN 1", PAGE_W - MARGIN, PAGE_H - 36, {
+        size: 12.5,
+        weight: 700,
+        color: pal.inkSoft,
+        align: "right",
+        baseline: "top",
+        tracking: 1.2,
+      });
+      drawText(ctx, "Berita selengkapnya di halaman 4", PAGE_W / 2, PAGE_H - 36, {
+        size: 12.5,
+        weight: 600,
+        color: pal.inkSoft,
+        align: "center",
+        baseline: "top",
+      });
     };
 
-    // ---------------- Phase 1: zoom into the highlighted word ----------------
+    const cutAt = Math.max(0.5, Math.min(avail * 0.5, 2.1));
+
+    // ---------------- Phase 1: push-in then deep zoom into the highlighted words ----------------
     if (local < cutAt) {
       const p = clamp01(local / cutAt);
       const cam = ease("ease-in-out", p);
-      const whip = clamp01((p - 0.82) / 0.18);
+      const whip = clamp01((p - 0.84) / 0.16);
       const zoomEnd = hl
         ? clamp(
             Math.min(
-              (safe.w * 0.8) / Math.max(1, hl.w * baseScale),
-              (safe.h * 0.46) / Math.max(1, hl.h * baseScale),
+              (safe.w * 0.62) / Math.max(1, hl.w * baseScale),
+              (safe.h * 0.34) / Math.max(1, hl.h * baseScale),
             ),
-            1.5,
-            11,
+            2,
+            14,
           )
-        : 2.1;
-      const zoom = 1 + (zoomEnd - 1) * cam + (zoomEnd - 1) * 0.04 * whip * whip;
-      const rot = (-1.4 + 1.4 * ease("ease-out", clamp01(local / (cutAt * 0.7)))) * (Math.PI / 180);
+        : 2.4;
+      const zoom = 1 + (zoomEnd - 1) * cam + (zoomEnd - 1) * 0.06 * whip * whip;
+      const rot = (-1.1 + 1.1 * ease("ease-out", clamp01(local / (cutAt * 0.7)))) * (Math.PI / 180);
       const fx = PAGE_W / 2 + (focusPageX - PAGE_W / 2) * cam;
       const fy = PAGE_H / 2 + (focusPageY - PAGE_H / 2) * cam;
 
@@ -230,21 +376,28 @@ export const matchCutNews: TemplateDef = defineTemplate({
       return;
     }
 
-    // ---------------- Phase 2: full-screen kinetic title (post match cut) ----------------
+    // ---------------- Phase 2: hard cut to kinetic phrase + marker ----------------
     const dt = local - cutAt;
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = pal.paper;
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = INK;
-    const frameM = Math.min(safe.w, safe.h) * 0.035;
+    drawPaperTexture(ctx, c.width, c.height, pal, 31);
+    const frameM = Math.min(safe.w, safe.h) * 0.032;
+    ctx.fillStyle = pal.ink;
     ctx.fillRect(safe.x + frameM, safe.y + frameM, safe.w - frameM * 2, 4);
     ctx.fillRect(safe.x + frameM, safe.y + safe.h - frameM - 4, safe.w - frameM * 2, 4);
 
     const maxW = safe.w * 0.86;
     const startSize = Math.min(safe.w * 0.2, safe.h * 0.2) * fs;
-    const phrase = fitPhrase(ctx, cutText, cutText, maxW - 8, startSize, 900, 3, { lineHeightMul: 1.07 });
+    const normCut = cutText.toLocaleLowerCase();
+    const normHl = highlight.toLocaleLowerCase();
+    const cutHighlight = normHl && normCut.includes(normHl) ? highlight : cutText;
+    const phrase = fitPhrase(ctx, cutText, cutHighlight, maxW - 8, startSize, 900, 3, {
+      lineHeightMul: 1.07,
+    });
     const kickSize = Math.max(20 * u * fs, Math.min(32 * u * fs, safe.w * 0.03));
     const subSize = Math.max(24 * u * fs, Math.min(46 * u * fs, safe.w * 0.038, safe.h * 0.048));
-    const subLines = cutSub ? wrapLines(ctx, cutSub, safe.w * 0.8, subSize, 600).slice(0, 2) : [];
+    const subLinesMax = 2;
+    const subLines = cutSub ? fitWrapped(ctx, cutSub, safe.w * 0.8, subSize, 600, subLinesMax) : [];
     const subLH = subSize * 1.28;
     const kickH = tag ? kickSize * 1.4 : 0;
     const gap1 = tag ? kickSize * 1.05 : 0;
@@ -255,8 +408,8 @@ export const matchCutNews: TemplateDef = defineTemplate({
     const kickY = top;
     const textY = top + kickH + gap1;
     const subY = textY + phrase.h + gap2;
+    const textX = cx - (maxW - 8) / 2;
 
-    // Snap-in scale settle around the block centre.
     const settle = cutSettle(local, cutAt, 0.34);
     const scale = 1.055 - 0.055 * Math.min(1.08, settle);
     const midY = top + totalH / 2;
@@ -270,7 +423,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       drawText(ctx, tag, cx, kickY + kickH / 2, {
         size: kickSize,
         weight: 800,
-        color: accent,
+        color: pal.accent,
         align: "center",
         baseline: "middle",
         tracking: 3,
@@ -278,19 +431,27 @@ export const matchCutNews: TemplateDef = defineTemplate({
       });
       const half = Math.min(safe.w * 0.35, tw / 2 + 6);
       const ly = kickY + kickH / 2;
-      ctx.fillStyle = accent;
+      ctx.fillStyle = pal.accent;
       ctx.fillRect(cx - half - 84 * u, ly - 2, 62 * u, 4);
       ctx.fillRect(cx + half + 22 * u, ly - 2, 62 * u, 4);
     }
 
-    // Marker boxes swipe in from the left, then the phrase sits on top.
+    // Markers swipe in from the left with the chosen marker style, then the phrase sits on top.
     for (const m of phrase.markers) {
       const mp = ease("expo-out", clamp01((dt - 0.02 - m.line * 0.055) / 0.26));
       if (mp <= 0.002) continue;
-      const w = (m.x1 - m.x0) * mp;
-      fillRR(ctx, cx - (maxW - 8) / 2 + m.x0, textY + m.line * phrase.lineH + phrase.size * 0.08, w, phrase.size * 1.02, phrase.size * 0.12, MARKER);
+      drawMarkerShape(
+        ctx,
+        textX + m.x0,
+        textY + m.line * phrase.lineH + phrase.size * 0.06,
+        m.x1 - m.x0,
+        phrase.size * 1.06,
+        markerStyle,
+        marker.color,
+        { alpha: 1, radius: phrase.size * marker.radiusMul, seed: 21 + m.line, progress: mp },
+      );
     }
-    drawPhrase(ctx, { ...phrase, markers: [] }, cx - (maxW - 8) / 2, textY, INK);
+    drawPhrase(ctx, { ...phrase, markers: [] }, textX, textY, pal.ink);
 
     for (let i = 0; i < subLines.length; i++) {
       const sp = ease("expo-out", clamp01((dt - 0.14 - i * 0.06) / 0.34));
@@ -298,7 +459,7 @@ export const matchCutNews: TemplateDef = defineTemplate({
       drawText(ctx, subLines[i], cx, subY + i * subLH + (1 - sp) * 14 * u, {
         size: subSize,
         weight: 600,
-        color: "rgba(21,19,15,0.74)",
+        color: pal.inkSoft,
         align: "center",
         baseline: "top",
         alpha: sp,
@@ -308,3 +469,31 @@ export const matchCutNews: TemplateDef = defineTemplate({
     ctx.restore();
   },
 });
+
+
+/** Wraps a caption to at most `maxLines` lines, shrinking until it fits. */
+function fitWrapped(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  size: number,
+  weight: number,
+  maxLines: number,
+): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (cur && measureWidth(ctx, next, size, weight) > maxW) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines);
+}
+

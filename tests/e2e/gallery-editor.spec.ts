@@ -69,8 +69,8 @@ test.describe("Galeri & Editor", () => {
     await expect(page.getByTestId("gallery-search")).toHaveValue("");
 
     // Navigasi ke /check dan /studio.
-    await expect(page.getByTestId("nav-check")).toHaveAttribute("href", "/check");
-    await expect(page.getByTestId("nav-studio")).toHaveAttribute("href", "/studio");
+    await expect(page.getByTestId("nav-check")).toHaveAttribute("href", /\/check\/?$/);
+    await expect(page.getByTestId("nav-studio")).toHaveAttribute("href", /\/studio\/?$/);
     expect(errors).toEqual([]);
   });
 
@@ -93,7 +93,7 @@ test.describe("Galeri & Editor", () => {
     page,
   }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
 
@@ -204,7 +204,7 @@ test.describe("Galeri & Editor", () => {
 
   test("preset dari template lain berpindah template dengan benar", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
     const dlP = page.waitForEvent("download");
@@ -213,21 +213,22 @@ test.describe("Galeri & Editor", () => {
     const presetPath = join(EXPORT_DIR, "lower-third-default.wellpreset.json");
     await dl.saveAs(presetPath);
 
-    await page.goto("/?template=quote-card");
+    await page.goto("/template/quote-card/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "quote-card");
     await page.getByTestId("preset-open-input").setInputFiles(presetPath);
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
+    await expect(page).toHaveURL(/\/template\/lower-third\/$/);
     expect(errors).toEqual([]);
   });
 
   test("'Buka di Studio' membawa template dan parameter ke Studio", async ({ page }) => {
     const errors = collectPageErrors(page);
-    await page.goto("/?template=lower-third");
+    await page.goto("/template/lower-third/");
     await expect(page.getByTestId("editor-view")).toHaveAttribute("data-template-id", "lower-third");
     await waitForPaintedCanvas(page, "stage-canvas");
     await page.getByTestId("field-name").fill("Bawaan dari Editor");
     await page.getByTestId("open-studio").click();
-    await expect(page).toHaveURL(/\/studio$/);
+    await expect(page).toHaveURL(/\/studio\/?$/);
     await expect(page.getByTestId("studio-view")).toBeVisible();
     const clips = page.locator('[data-testid="studio-clip"]');
     await expect(clips).toHaveCount(1);

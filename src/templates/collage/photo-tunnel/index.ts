@@ -8,6 +8,7 @@ import { tunnelAlpha, tunnelItems, tunnelScale } from "../../_shared/collage-mot
 
 export const collagePhotoTunnel: TemplateDef = defineTemplate({
   id: "photo-tunnel",
+  omitFields: ["color"],
   name: "Terowongan foto",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -16,7 +17,7 @@ export const collagePhotoTunnel: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["kenBurns", "gap", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Masuk ke dalam" },
     { key: "tempo", label: "Tempo (dtk per foto)", type: "slider", group: "Gerak", min: 0.5, max: 1.6, step: 0.05 },
     { key: "lanes", label: "Jumlah lajur", type: "slider", group: "Gerak", min: 2, max: 5, step: 1 },

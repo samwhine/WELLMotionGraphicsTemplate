@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { assetStore } from "@/engine/assets";
 import { renderFrame, renderStaticFrame } from "@/engine/engine";
+import { ensureFontLoaded } from "@/engine/fonts";
 import { photosOf } from "@/engine/schema";
 import { RATIOS, type Params, type TemplateDef } from "@/engine/types";
 import { useFontsReady } from "@/lib/hooks";
@@ -37,14 +38,14 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
           {Array.from({ length: slides }, (_, i) => (
             <span
               key={i}
-              className={cn("h-2 rounded-full transition-all", i === active ? "w-6 bg-sky-400" : "w-2 bg-white/20")}
+              className={cn("h-2 rounded-full transition-all", i === active ? "w-6 bg-accent" : "w-2 bg-fill")}
             />
           ))}
-          <span className="ml-1 text-xs font-medium text-white/70">
+          <span className="ml-1 text-[13px] font-medium text-label">
             Slide {active + 1} dari {slides}
           </span>
         </div>
-        <span className="text-[11px] text-white/40">
+        <span className="text-[12px] text-label-2">
           Pratinjau per slide. Ubah &ldquo;Slide pratinjau&rdquo; di panel Kontrol. Export berisi semua slide.
         </span>
       </div>
@@ -63,7 +64,7 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
       <div className="flex items-center gap-3">
         <button
           type="button"
-          className="btn btn-primary h-11 w-11 flex-none rounded-full p-0"
+          className="btn btn-primary h-11 w-11 flex-none rounded-full p-0 shadow-sm"
           onClick={toggle}
           aria-label={playing ? "Jeda animasi" : "Putar animasi"}
           data-testid="play-toggle"
@@ -72,7 +73,7 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
         </button>
         <button
           type="button"
-          className="btn btn-ghost btn-icon h-9 w-9 flex-none rounded-full p-0"
+          className="btn btn-ghost btn-icon h-11 w-11 flex-none rounded-full p-0"
           onClick={() => setTime(0)}
           aria-label="Kembali ke awal"
           data-testid="play-restart"
@@ -94,8 +95,8 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
             setTime(Number(e.target.value));
           }}
         />
-        <span className="flex-none font-mono text-xs tabular-nums text-white/70" data-testid="editor-time">
-          {formatClock(shown, true)} <span className="text-white/35">/ {formatClock(dur, true)}</span>
+        <span className="flex-none text-[13px] tabular-nums text-label" data-testid="editor-time">
+          {formatClock(shown, true)} <span className="text-label-2">/ {formatClock(dur, true)}</span>
         </span>
       </div>
     </div>
@@ -104,7 +105,19 @@ function PlaybackBar({ template, params }: { template: TemplateDef; params: Para
 
 export function TemplateStage({ template, params }: { template: TemplateDef; params: Params }) {
   const fontsReady = useFontsReady();
+  const fontId = useEditorStore((s) => s.fontId);
+  const [fontRevision, setFontRevision] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void ensureFontLoaded(fontId).then(() => {
+      if (!cancelled) setFontRevision((n) => n + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fontId]);
 
   useEffect(() => {
     if (!fontsReady) return;
@@ -117,6 +130,7 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
     let lastW = 0;
     let lastH = 0;
     let lastTpl = "";
+    let lastFont = "\u0000";
     let lastErrorParams: Params | null = null;
 
     const tick = (now: number) => {
@@ -135,15 +149,22 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
           t = dur;
         }
         const { w, h } = previewSize(tpl, s.params);
-        const changed = s.params !== lastParams || t !== lastTime || w !== lastW || h !== lastH || tpl.id !== lastTpl;
+        const fontIdNow = s.fontId;
+        const changed =
+          s.params !== lastParams ||
+          t !== lastTime ||
+          w !== lastW ||
+          h !== lastH ||
+          tpl.id !== lastTpl ||
+          fontIdNow !== lastFont;
         if (changed) {
           const ctx = canvas.getContext("2d");
           if (ctx) {
             if (canvas.width !== w) canvas.width = w;
             if (canvas.height !== h) canvas.height = h;
             try {
-              if (isFeed) renderStaticFrame(ctx, tpl, s.params, dur, w, h, assetStore);
-              else renderFrame(ctx, tpl, s.params, t, w, h, assetStore);
+              if (isFeed) renderStaticFrame(ctx, tpl, s.params, dur, w, h, assetStore, { fontId: fontIdNow });
+              else renderFrame(ctx, tpl, s.params, t, w, h, assetStore, { fontId: fontIdNow });
             } catch (err) {
               if (lastErrorParams !== s.params) {
                 lastErrorParams = s.params;
@@ -158,6 +179,7 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
           lastW = w;
           lastH = h;
           lastTpl = tpl.id;
+          lastFont = fontIdNow;
         }
       }
       last = now;
@@ -165,16 +187,16 @@ export function TemplateStage({ template, params }: { template: TemplateDef; par
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [fontsReady, template]);
+  }, [fontsReady, template, fontRevision]);
 
   return (
-    <section className="panel overflow-hidden p-4 sm:p-5" aria-label="Pratinjau template">
-      <div className="stage-bg relative flex min-h-[240px] items-center justify-center overflow-hidden rounded-2xl border border-white/8 p-3 sm:p-5">
+    <section className="panel overflow-hidden p-3 sm:p-4" aria-label="Pratinjau template">
+      <div className="stage-bg relative flex min-h-[240px] items-center justify-center overflow-hidden rounded-[16px] border border-separator p-3 sm:p-5">
         <canvas
           ref={canvasRef}
           width={960}
           height={540}
-          className="checkerboard block h-auto max-h-[62vh] w-auto max-w-full rounded-xl shadow-[0_24px_70px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+          className="checkerboard block h-auto max-h-[62vh] w-auto max-w-full rounded-[12px] shadow-[0_18px_46px_-20px_rgba(0,0,0,0.45)] ring-1 ring-separator"
           data-testid="stage-canvas"
           aria-label={`Pratinjau ${template.name}`}
         />

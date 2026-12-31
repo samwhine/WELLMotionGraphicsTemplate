@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { fontOption } from "@/engine/fonts";
 import { resolveParams } from "@/engine/preset";
 import { RATIOS, type Params } from "@/engine/types";
 import { getTemplate } from "@/templates/registry";
@@ -9,6 +10,8 @@ const COALESCE_MS = 650;
 interface EditorState {
   templateId: string | null;
   params: Params;
+  /** Global font override for preview and export; "" follows each template. */
+  fontId: string;
   time: number;
   playing: boolean;
   past: Params[];
@@ -17,6 +20,7 @@ interface EditorState {
   editAt: number;
   open: (templateId: string, initial?: Params) => void;
   close: () => void;
+  setFontId: (fontId: string) => void;
   setParam: (key: string, value: unknown) => void;
   patchParams: (patch: Params) => void;
   replaceParams: (params: Params) => void;
@@ -26,6 +30,10 @@ interface EditorState {
   setTime: (t: number) => void;
   setPlaying: (playing: boolean) => void;
   togglePlaying: () => void;
+}
+
+function fontOptionExists(fontId: string): boolean {
+  return fontId === "" || fontOption(fontId) !== undefined;
 }
 
 function normalized(templateId: string, raw: unknown): Params {
@@ -42,6 +50,7 @@ function normalized(templateId: string, raw: unknown): Params {
 export const useEditorStore = create<EditorState>((set, get) => ({
   templateId: null,
   params: {},
+  fontId: "",
   time: 0,
   playing: false,
   past: [],
@@ -65,6 +74,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   close: () => set({ templateId: null, params: {}, time: 0, playing: false, past: [], future: [], editKey: null }),
+
+  setFontId: (fontId) => set({ fontId: fontOptionExists(fontId) ? fontId : "" }),
 
   setParam: (key, value) => {
     const { templateId, params, past, editKey, editAt } = get();

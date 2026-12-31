@@ -71,7 +71,7 @@ function ProbeCanvas({ frame }: { frame: HTMLCanvasElement }) {
       data-testid="export-probe-canvas"
       data-frame-width={frame.width}
       data-frame-height={frame.height}
-      className="checkerboard mt-2 w-full rounded-xl border border-white/10"
+      className="checkerboard mt-2 w-full rounded-xl border border-separator"
       style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
     />
   );
@@ -147,7 +147,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-md sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 backdrop-blur-md sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -160,7 +160,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-            {subtitle ? <p className="mt-1 text-sm text-white/55">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 text-sm text-label-2">{subtitle}</p> : null}
           </div>
           <button
             type="button"
@@ -176,14 +176,14 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
 
         {status === "done" && outcome ? (
           <div className="space-y-4" data-testid="export-done">
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-400/10 p-4">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-emerald-300" />
+            <div className="flex items-start gap-3 rounded-2xl border border-green/30 bg-green/10 p-4">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-green-text" />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-emerald-100">Export selesai dan file sudah diunduh otomatis.</div>
-                <div className="mt-1 truncate font-mono text-xs text-emerald-100/70" data-testid="export-file-name">
+                <div className="text-sm font-semibold text-green-text">Export selesai dan file sudah diunduh otomatis.</div>
+                <div className="mt-1 truncate font-mono text-xs text-green-text/80" data-testid="export-file-name">
                   {outcome.result.fileName}
                 </div>
-                <div className="mt-1 text-xs text-white/55">
+                <div className="mt-1 text-xs text-label-2">
                   {formatBytes(outcome.result.blob.size)} · {outcome.result.frames} {outcome.result.frames === 1 ? "frame" : "frame/slide"}
                 </div>
               </div>
@@ -200,22 +200,22 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
 
             {outcome.probe ? (
               <div className="panel-soft p-4">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">Verifikasi file hasil (dibaca ulang dengan Mediabunny)</div>
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-label-2">Verifikasi file hasil (dibaca ulang dengan Mediabunny)</div>
                 <div className="grid gap-2 text-sm sm:grid-cols-3">
                   <div>
-                    <div className="text-[11px] text-white/45">Durasi</div>
+                    <div className="text-[11px] text-label-2">Durasi</div>
                     <div className="font-semibold" data-testid="export-probe-duration">
                       {formatSeconds(outcome.probe.duration)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-white/45">Video</div>
+                    <div className="text-[11px] text-label-2">Video</div>
                     <div className="font-semibold" data-testid="export-probe-video">
                       {outcome.probe.width}×{outcome.probe.height} · {outcome.probe.videoCodec ?? "—"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-white/45">Audio</div>
+                    <div className="text-[11px] text-label-2">Audio</div>
                     <div className="font-semibold" data-testid="export-probe-audio">
                       {outcome.probe.hasAudio
                         ? `${outcome.probe.audioCodec ?? "audio"} · puncak ${(outcome.probe.audioPeak ?? 0).toFixed(3)}`
@@ -225,7 +225,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                 </div>
                 {outcome.frame ? (
                   <div className="mt-3">
-                    <div className="mb-1.5 text-[11px] text-white/45">
+                    <div className="mb-1.5 text-[11px] text-label-2">
                       Frame hasil decode pada {outcome.probe.frameTime != null ? formatSeconds(outcome.probe.frameTime) : "—"}
                     </div>
                     <ProbeCanvas frame={outcome.frame} />
@@ -270,15 +270,15 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                     className={cn(
                       "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition",
                       active
-                        ? "border-sky-400/60 bg-sky-400/10 shadow-[0_0_0_1px_rgba(90,200,250,0.25)]"
-                        : "border-white/8 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]",
+                        ? "border-accent bg-tint shadow-[0_0_0_1px_rgba(90,200,250,0.25)]"
+                        : "border-separator bg-fill-2 hover:border-label-3 hover:bg-fill-2",
                       disabled && "cursor-not-allowed opacity-55",
                     )}
                   >
                     <span
                       className={cn(
                         "mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-xl border",
-                        active ? "border-sky-300/50 bg-sky-400/20 text-sky-200" : "border-white/10 bg-white/5 text-white/65",
+                        active ? "border-accent bg-tint text-accent-text" : "border-separator bg-fill-2 text-label",
                       )}
                     >
                       <ChoiceIcon icon={choice.icon} />
@@ -287,15 +287,15 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold">{choice.label}</span>
                         {choice.badge ? (
-                          <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/55">
+                          <span className="rounded-full border border-separator bg-fill-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-label-2">
                             {choice.badge}
                           </span>
                         ) : null}
                       </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-white/55">{choice.description}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-label-2">{choice.description}</span>
                       {choice.disabledReason ? (
                         <span
-                          className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-amber-200/90"
+                          className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-orange-text"
                           data-testid={`export-reason-${choice.id}`}
                         >
                           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none" />
@@ -308,20 +308,20 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
               })}
             </div>
 
-            {note ? <div className="mt-3 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-xs leading-relaxed text-white/55">{note}</div> : null}
+            {note ? <div className="mt-3 rounded-xl border border-separator bg-fill-2 p-3 text-xs leading-relaxed text-label-2">{note}</div> : null}
 
             {status === "running" ? (
-              <div className="mt-4 rounded-2xl border border-sky-400/25 bg-sky-400/10 p-4" data-testid="export-progress">
+              <div className="mt-4 rounded-2xl border border-accent bg-tint p-4" data-testid="export-progress">
                 <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                  <span className="flex items-center gap-2 font-semibold text-sky-100">
+                  <span className="flex items-center gap-2 font-semibold text-accent-text">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     {progressLabel || "Memproses…"}
                   </span>
-                  <span className="font-mono text-xs text-sky-100/75">{Math.round(progress * 100)}%</span>
+                  <span className="font-mono text-xs text-accent-text">{Math.round(progress * 100)}%</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="h-2 overflow-hidden rounded-full bg-fill">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500 transition-[width] duration-150"
+                    className="h-full rounded-full bg-gradient-to-r from-accent to-accent transition-[width] duration-150"
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </div>
@@ -338,8 +338,8 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
                 className={cn(
                   "mt-4 flex items-start gap-2 rounded-xl border p-3 text-sm",
                   status === "error"
-                    ? "border-red-400/30 bg-red-400/10 text-red-100"
-                    : "border-white/10 bg-white/5 text-white/70",
+                    ? "border-red/30 bg-red/10 text-red"
+                    : "border-separator bg-fill-2 text-label",
                 )}
                 data-testid={status === "error" ? "export-error" : "export-message"}
                 role={status === "error" ? "alert" : "status"}
@@ -350,7 +350,7 @@ export function ExportDialog({ title, subtitle, choices, defaultChoiceId, onExpo
             ) : null}
 
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs text-white/45">Encoding berjalan di browser ini saja; file tidak pernah diunggah.</div>
+              <div className="text-xs text-label-2">Encoding berjalan di browser ini saja; file tidak pernah diunggah.</div>
               <div className="flex justify-end gap-2">
                 <button type="button" className="btn btn-ghost" onClick={onClose} disabled={status === "running"}>
                   Batal

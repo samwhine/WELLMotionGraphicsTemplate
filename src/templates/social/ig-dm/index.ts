@@ -59,7 +59,7 @@ export const igDm: TemplateDef = defineTemplate({
     { key: "inputPlaceholder", label: "Teks kolom pesan", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#E1306C",
     avatar: "",
     name: "Raka Mahendra",

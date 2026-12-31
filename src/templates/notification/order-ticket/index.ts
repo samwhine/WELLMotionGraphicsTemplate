@@ -30,7 +30,7 @@ export const orderTicket: TemplateDef = defineTemplate({
     { key: "eta", label: "Keterangan waktu", type: "text", group: "Konten", placeholder: "Siap dalam 8 menit" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#22c55e",
     appName: "Kopi Senja",
     glyph: "check",

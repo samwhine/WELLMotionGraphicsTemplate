@@ -16,6 +16,7 @@ interface NotifItem {
 
 export const iosNotification: TemplateDef = defineTemplate({
   id: "ios-notification",
+  omitFields: ["color"],
   name: "Notifikasi iOS",
   category: "social",
   categoryLabel: "Sosmed",
@@ -36,7 +37,16 @@ export const iosNotification: TemplateDef = defineTemplate({
           key: "app",
           label: "Aplikasi",
           type: "select",
-          options: APP_IDS.map((id) => ({ value: id, label: id })),
+          options: [
+            { value: "imessage", label: "iMessage" },
+            { value: "whatsapp", label: "WhatsApp" },
+            { value: "instagram", label: "Instagram" },
+            { value: "youtube", label: "YouTube" },
+            { value: "x", label: "X" },
+            { value: "tiktok", label: "TikTok" },
+            { value: "discord", label: "Discord" },
+            { value: "reddit", label: "Reddit" },
+          ],
         },
         { key: "title", label: "Judul", type: "text" },
         { key: "body", label: "Isi", type: "textarea" },
@@ -47,7 +57,7 @@ export const iosNotification: TemplateDef = defineTemplate({
     { key: "wallpaper", label: "Tampilan wallpaper", type: "select", group: "Gaya", options: [{ value: "gelap", label: "Gelap" }, { value: "terang", label: "Terang" }] },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#5e5ce6",
     timeLabel: "09.41",
     dateLabel: "Kamis, 25 Desember",

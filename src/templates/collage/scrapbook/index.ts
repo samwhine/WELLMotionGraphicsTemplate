@@ -9,6 +9,7 @@ import { scrapbookMetrics, scrapbookPlacements } from "../../_shared/collage-mot
 
 export const collageScrapbook: TemplateDef = defineTemplate({
   id: "scrapbook",
+  omitFields: ["color"],
   name: "Scrapbook",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -17,7 +18,7 @@ export const collageScrapbook: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 6,
   schema: [
-    ...photoFields(6, 2),
+    ...photoFields(6, 2, false, ["gap"]),
     { key: "title", label: "Judul", type: "text", group: "Konten", placeholder: "Buku harian kita" },
     { key: "captions", label: "Caption per polaroid (satu per baris)", type: "textarea", group: "Konten", placeholder: "Pagi di pantai\nKopi favorit" },
     { key: "sticker", label: "Stiker (emoji/teks pendek)", type: "text", group: "Konten", placeholder: "✨" },

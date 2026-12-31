@@ -218,7 +218,7 @@ export function StudioView() {
 
   if (!project) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-3 text-sm text-white/55" data-testid="studio-loading">
+      <div className="flex min-h-screen items-center justify-center gap-3 text-sm text-label-2" data-testid="studio-loading">
         <Loader2 className="h-4 w-4 animate-spin" />
         Menyiapkan proyek Studio…
       </div>
@@ -327,7 +327,7 @@ export function StudioView() {
 
   return (
     <div className="flex min-h-screen flex-col" data-testid="studio-view">
-      <header className="sticky top-0 z-30 border-b border-white/8 bg-[#08090d]/88 backdrop-blur-xl">
+      <header className="glass-bar sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1640px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:px-5">
           <button
             type="button"
@@ -357,13 +357,13 @@ export function StudioView() {
               placeholder="Nama proyek"
               data-testid="studio-name"
             />
-            <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-white/45 lg:inline">
+            <span className="hidden rounded-full border border-separator bg-fill-2 px-2 py-0.5 font-mono text-[10px] text-label-2 lg:inline">
               {project.width}×{project.height} · {fps} fps
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <label className="flex items-center gap-1.5 text-[11px] text-white/45">
+            <label className="flex items-center gap-1.5 text-[11px] text-label-2">
               <span className="hidden xl:inline">Rasio</span>
               <select
                 className="input input-sm !w-auto !py-1.5"
@@ -379,7 +379,7 @@ export function StudioView() {
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-white/45">
+            <label className="flex items-center gap-1.5 text-[11px] text-label-2">
               <span className="hidden xl:inline">FPS</span>
               <select
                 className="input input-sm !w-auto !py-1.5"
@@ -392,7 +392,7 @@ export function StudioView() {
                 <option value={60}>60</option>
               </select>
             </label>
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/8 bg-white/[0.03] px-2 py-1">
+            <div className="flex items-center gap-1.5 rounded-xl border border-separator bg-fill-2 px-2 py-1">
               <input
                 type="color"
                 className="swatch !h-6 !w-7"
@@ -405,7 +405,7 @@ export function StudioView() {
                   useStudioStore.getState().setProjectBg(e.target.value);
                 }}
               />
-              <span className="text-[11px] text-white/50">Transparan</span>
+              <span className="text-[11px] text-label-2">Transparan</span>
               <SwitchButton
                 checked={bgTransparent}
                 label="Background transparan (berlaku untuk export WebM alpha & ZIP PNG)"
@@ -463,7 +463,7 @@ export function StudioView() {
         </div>
 
         <aside className="panel flex max-h-[78vh] min-h-[420px] min-w-0 flex-col overflow-hidden lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-90px)]">
-          <div className="grid grid-cols-2 gap-1 border-b border-white/8 p-2" role="tablist" aria-label="Panel Studio">
+          <div className="grid grid-cols-2 gap-1 border-b border-separator p-2" role="tablist" aria-label="Panel Studio">
             <button
               type="button"
               role="tab"
@@ -471,8 +471,8 @@ export function StudioView() {
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition",
                 panelTab === "library"
-                  ? "border-sky-300/40 bg-sky-400/15 text-sky-100"
-                  : "border-transparent text-white/50 hover:bg-white/5 hover:text-white/80",
+                  ? "border-accent bg-tint text-accent-text"
+                  : "border-transparent text-label-2 hover:bg-fill-2 hover:text-label",
               )}
               onClick={() => setTab("library")}
               data-testid="studio-tab-library"
@@ -487,8 +487,8 @@ export function StudioView() {
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition",
                 panelTab === "inspector"
-                  ? "border-sky-300/40 bg-sky-400/15 text-sky-100"
-                  : "border-transparent text-white/50 hover:bg-white/5 hover:text-white/80",
+                  ? "border-accent bg-tint text-accent-text"
+                  : "border-transparent text-label-2 hover:bg-fill-2 hover:text-label",
               )}
               onClick={() => setTab("inspector")}
               data-testid="studio-tab-inspector"
@@ -508,17 +508,17 @@ export function StudioView() {
         </aside>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-4 text-[11px] leading-relaxed text-white/35">
+      <footer className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-4 text-[11px] leading-relaxed text-label-2">
         <span className="inline-flex items-center gap-1.5">
           <Info className="h-3.5 w-3.5" />
           Proyek hanya tersimpan di memori tab ini — memuat ulang halaman menghapus semuanya. Exportkan dulu sebelum
           menutup.
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px]">Space</kbd> putar/jeda
-          <kbd className="ml-2 rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px]">S</kbd> split
-          <kbd className="ml-2 rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px]">Del</kbd> hapus
-          <kbd className="ml-2 rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px]">Ctrl+Z</kbd> undo
+          <kbd className="rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Space</kbd> putar/jeda
+          <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">S</kbd> split
+          <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Del</kbd> hapus
+          <kbd className="ml-2 rounded border border-separator bg-fill-2 px-1 font-mono text-[10px]">Ctrl+Z</kbd> undo
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Settings2 className="h-3.5 w-3.5" />
@@ -540,7 +540,7 @@ export function StudioView() {
           note={
             <>
               <span className="flex items-start gap-1.5">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-200/80" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none text-orange-text" />
                 Export memakai resolusi penuh proyek ({project.width}×{project.height}) dan bisa memakan waktu untuk
                 proyek panjang. Biarkan tab ini terbuka sampai selesai; tombol Batalkan menghentikan proses tanpa
                 menghasilkan file.

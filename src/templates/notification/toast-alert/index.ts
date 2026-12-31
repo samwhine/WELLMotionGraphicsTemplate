@@ -1,5 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
-import { drawParagraph, drawText, fillRR, withAlpha, wrapLines } from "../../../engine/draw";
+import { drawParagraph, drawText, fillRR, fontString, withAlpha, wrapLines } from "../../../engine/draw";
 import { defineTemplate, fontScale, simpleDuration, str } from "../../../engine/schema";
 import { springProgress } from "../../../engine/spring";
 import { textColor } from "../../../engine/theme";
@@ -29,7 +29,7 @@ export const toastAlert: TemplateDef = defineTemplate({
     { key: "time", label: "Waktu", type: "text", group: "Konten", placeholder: "Sekarang" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#f59e0b",
     appName: "Penyimpanan",
     glyph: "bell",
@@ -172,7 +172,7 @@ export const toastAlert: TemplateDef = defineTemplate({
 
 function measureAction(ctx: CanvasRenderingContext2D, text: string, size: number, weight: number): number {
   ctx.save();
-  ctx.font = `${weight} ${size}px "Inter Variable", Inter, sans-serif`;
+  ctx.font = fontString(size, weight);
   const w = ctx.measureText(text).width;
   ctx.restore();
   return w;

@@ -1,5 +1,5 @@
 import { clamp01 } from "../../../engine/easing";
-import { drawPhotoCover, fillRR, roundRectPath, withAlpha } from "../../../engine/draw";
+import { drawPhotoCover, fillRR, fontString, roundRectPath, withAlpha } from "../../../engine/draw";
 import { bool, defineTemplate, num, photosOf, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -7,6 +7,7 @@ import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
 
 export const collageFilmstrip: TemplateDef = defineTemplate({
   id: "filmstrip",
+  omitFields: ["color", "fontSize"],
   name: "Film strip berjalan",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -14,7 +15,7 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
   minPhotos: 3,
   maxPhotos: 12,
   schema: [
-    ...photoFields(12, 3),
+    ...photoFields(12, 3, false, ["radius", "photoStagger"]),
     { key: "speed", label: "Kecepatan strip", type: "slider", group: "Gerak", min: 0.4, max: 2.5, step: 0.05 },
     {
       key: "tilt",
@@ -130,7 +131,7 @@ export const collageFilmstrip: TemplateDef = defineTemplate({
       // tiny frame number
       const numLabel = String(((slot + 1) % 100).toString().padStart(2, "0"));
       ctx.fillStyle = "rgba(255,180,90,0.75)";
-      ctx.font = `600 ${Math.max(10, frameH * 0.06)}px "Inter Variable", sans-serif`;
+      ctx.font = fontString(Math.max(10, frameH * 0.06), 600);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText(numLabel, fx + frameW * 0.03, fy + frameH * 0.035);

@@ -146,15 +146,18 @@ import { PHOTO_TRANSITION_OPTIONS } from "../../engine/schema";
 import { defaultPhotos } from "../../engine/schema";
 import type { ParamField, Params } from "../../engine/types";
 
-export function photoFields(maxPhotos: number, minPhotos: number): ParamField[] {
-  return [
+export function photoFields(maxPhotos: number, minPhotos: number, includeTransition = true, omit: string[] = []): ParamField[] {
+  const fields: ParamField[] = [
     { key: "photos", label: "Foto", type: "photos", group: "Konten", maxPhotos, minPhotos },
-    { key: "photoTransition", label: "Transisi foto", type: "select", group: "Gerak", options: PHOTO_TRANSITION_OPTIONS },
+    ...(includeTransition
+      ? ([{ key: "photoTransition", label: "Transisi foto", type: "select", group: "Gerak", options: PHOTO_TRANSITION_OPTIONS }] as ParamField[])
+      : []),
     { key: "kenBurns", label: "Ken Burns (zoom halus)", type: "boolean", group: "Gerak" },
     { key: "gap", label: "Jarak antar foto", type: "slider", group: "Gaya", min: 0, max: 80, step: 2 },
     { key: "radius", label: "Radius sudut", type: "slider", group: "Gaya", min: 0, max: 80, step: 2 },
     { key: "photoStagger", label: "Jeda antar foto (dtk)", type: "slider", group: "Gerak", min: 0.02, max: 0.4, step: 0.01 },
   ];
+  return fields.filter((f) => !omit.includes(f.key));
 }
 
 export function photoBaseDefaults(count: number, overrides: Params = {}): Params {

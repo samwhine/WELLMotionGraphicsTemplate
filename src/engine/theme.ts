@@ -11,14 +11,14 @@ export function resolveTheme(mode: StyleMode, accent: string | undefined): Theme
   if (mode === "light") {
     return {
       mode,
-      bgPreset: ["#f7f7f9", "#e6e9ef"],
+      bgPreset: ["#f2f2f7", "#e5e5ea"],
       surface: "#ffffff",
-      surface2: "#e9e9ee",
+      surface2: "#f2f2f7",
       surfaceSolid: "#ffffff",
-      text: "#1d1d1f",
-      muted: "#6e6e73",
+      text: "#1c1c1e",
+      muted: "#8e8e93",
       accent: acc,
-      border: "rgba(0,0,0,0.08)",
+      border: "rgba(60,60,67,0.18)",
       isGlass: false,
       dark: false,
     };
@@ -40,14 +40,14 @@ export function resolveTheme(mode: StyleMode, accent: string | undefined): Theme
   }
   return {
     mode: "dark",
-    bgPreset: ["#0a0b10", "#171b26"],
-    surface: "#1c1c1f",
-    surface2: "#2b2b30",
-    surfaceSolid: "#1c1c1f",
+    bgPreset: ["#000000", "#1c1c1e"],
+    surface: "#1c1c1e",
+    surface2: "#2c2c2e",
+    surfaceSolid: "#1c1c1e",
     text: "#f5f5f7",
-    muted: "#9a9aa3",
+    muted: "#8e8e93",
     accent: acc,
-    border: "rgba(255,255,255,0.10)",
+    border: "rgba(84,84,88,0.65)",
     isGlass: false,
     dark: true,
   };

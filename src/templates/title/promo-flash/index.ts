@@ -23,7 +23,7 @@ export const promoFlash: TemplateDef = defineTemplate({
     { key: "note", label: "Catatan kecil", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#facc15",
     kicker: "PROMO TERBATAS",
     value: "50%",

@@ -22,7 +22,7 @@ export const tickerTape: TemplateDef = defineTemplate({
     { key: "speed", label: "Kecepatan gulir", type: "slider", group: "Gerak", min: 0.4, max: 3, step: 0.05 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#ff3b30",
     label: "INFO TERBARU",
     items: "Template baru setiap minggu | Semua kata bisa diubah | Export MP4, WebM, GIF | Gratis dan lokal",

@@ -3,7 +3,8 @@ import { hash01, makeRng } from "./random";
 import { bool, hasEffect, num, str, strList } from "./schema";
 import { themeFor } from "./theme";
 import { contentTiming, frameTransform, neutralTransform, type ContentTiming, type FrameTransform } from "./timing";
-import { hexToRgba, withAlpha } from "./draw";
+import { hexToRgba, withActiveFont, withAlpha } from "./draw";
+import { fontStackFor } from "./fonts";
 import type { Params, RenderAssets, RenderContext, SafeRect, TemplateDef, Theme } from "./types";
 
 const scratches = new Map<string, HTMLCanvasElement>();
@@ -490,6 +491,8 @@ export interface RenderFrameOptions {
   forceTransparent?: boolean;
   /** Skip the template-level enter/exit transform (Studio composites its own layer transition). */
   skipEnterExit?: boolean;
+  /** Global font picker id; empty/undefined keeps each template's own typography. */
+  fontId?: string | null;
 }
 
 /**
@@ -497,6 +500,19 @@ export interface RenderFrameOptions {
  * Deterministic: output depends only on the inputs and canvas size.
  */
 export function renderFrame(
+  ctx: CanvasRenderingContext2D,
+  template: TemplateDef,
+  params: Params,
+  t: number,
+  W: number,
+  H: number,
+  assets: RenderAssets,
+  opts: RenderFrameOptions = {},
+): void {
+  withActiveFont(fontStackFor(opts.fontId), () => renderFrameCore(ctx, template, params, t, W, H, assets, opts));
+}
+
+function renderFrameCore(
   ctx: CanvasRenderingContext2D,
   template: TemplateDef,
   params: Params,
@@ -565,6 +581,19 @@ export function renderFrame(
 
 /** Static frame for feed slides: background + template content with position/scale, no enter/exit or animated effects. */
 export function renderStaticFrame(
+  ctx: CanvasRenderingContext2D,
+  template: TemplateDef,
+  params: Params,
+  t: number,
+  W: number,
+  H: number,
+  assets: RenderAssets,
+  opts: RenderFrameOptions = {},
+): void {
+  withActiveFont(fontStackFor(opts.fontId), () => renderStaticFrameCore(ctx, template, params, t, W, H, assets, opts));
+}
+
+function renderStaticFrameCore(
   ctx: CanvasRenderingContext2D,
   template: TemplateDef,
   params: Params,

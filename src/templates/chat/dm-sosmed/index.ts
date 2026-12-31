@@ -5,6 +5,7 @@ import { readMessages, renderChatScene } from "../../_shared/chat";
 
 export const dmSosmed: TemplateDef = defineTemplate({
   id: "dm-sosmed",
+  omitFields: ["color"],
   name: "DM sosmed",
   category: "chat",
   categoryLabel: "Chat",

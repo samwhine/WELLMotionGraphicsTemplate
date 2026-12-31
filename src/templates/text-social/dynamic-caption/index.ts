@@ -92,7 +92,7 @@ export const dynamicCaption: TemplateDef = defineTemplate({
     { key: "showProgress", label: "Bilah progres", type: "boolean", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#ffd23f",
     text: "Ini rahasia caption yang bikin orang betah nonton sampai kata terakhir. Coba tiru ritmenya!",
     emphasis: "rahasia",

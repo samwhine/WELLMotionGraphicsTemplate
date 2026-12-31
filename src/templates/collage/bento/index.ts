@@ -8,6 +8,7 @@ import { bentoLayout, photoBaseDefaults, photoFields } from "../../_shared/colla
 
 export const collageBento: TemplateDef = defineTemplate({
   id: "bento",
+  omitFields: ["color", "fontSize"],
   name: "Bento",
   category: "collage",
   categoryLabel: "Foto: kolase",

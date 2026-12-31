@@ -18,7 +18,7 @@ export const chapterCard: TemplateDef = defineTemplate({
     { key: "subtitle", label: "Subjudul", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#f97316",
     kicker: "BAB",
     number: "01",

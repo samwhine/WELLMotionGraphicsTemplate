@@ -17,6 +17,7 @@ import {
 import { assetStore } from "@/engine/assets";
 import { downloadBlob, probeExportCapabilities, runExport, type ExportCapabilities, type ExportKind } from "@/engine/export";
 import { renderFrame, renderStaticFrame } from "@/engine/engine";
+import { ensureFontLoaded } from "@/engine/fonts";
 import { inspectMediaBlob } from "@/engine/inspect";
 import { parsePreset, presetFileName, serializePreset } from "@/engine/preset";
 import { fpsOf, num, photosOf, ratioOf } from "@/engine/schema";
@@ -25,6 +26,7 @@ import { getTemplate } from "@/templates/registry";
 import { useEditorStore } from "@/state/editorStore";
 import { useStudioStore } from "@/state/studioStore";
 import { useUiStore } from "@/state/uiStore";
+import { closeToGalleryRoute, openTemplateRoute } from "@/lib/navigation";
 import { formatClock } from "@/lib/utils";
 import { ControlPanel } from "./ControlPanel";
 import { ExportDialog, type ExportChoice, type ExportOutcome } from "./ExportDialog";
@@ -135,6 +137,8 @@ export function EditorView() {
   const router = useRouter();
   const templateId = useEditorStore((s) => s.templateId);
   const params = useEditorStore((s) => s.params);
+  const fontId = useEditorStore((s) => s.fontId);
+  const setFontId = useEditorStore((s) => s.setFontId);
   const setParam = useEditorStore((s) => s.setParam);
   const pastLen = useEditorStore((s) => s.past.length);
   const futureLen = useEditorStore((s) => s.future.length);
@@ -190,9 +194,9 @@ export function EditorView() {
 
   if (!template) {
     return (
-      <div className="p-8 text-center text-sm text-white/60">
+      <div className="p-8 text-center text-sm text-label-2">
         Template tidak ditemukan.{" "}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => useEditorStore.getState().close()}>
+        <button type="button" className="btn btn-plain btn-sm" onClick={() => closeToGalleryRoute()}>
           Kembali ke galeri
         </button>
       </div>
@@ -231,6 +235,7 @@ export function EditorView() {
     signal: AbortSignal,
     onProgress: (ratioDone: number, label: string) => void,
   ): Promise<ExportOutcome> => {
+    await ensureFontLoaded(fontId);
     await document.fonts.ready.catch(() => undefined);
     const kind = choiceId as ExportKind;
     const { w: width, h: height } = dims;
@@ -246,7 +251,7 @@ export function EditorView() {
           drawFrame: () => undefined,
           slides: slideCount,
           drawSlide: (ctx, index, W, H) => {
-            renderStaticFrame(ctx, template, { ...params, activeSlide: Math.min(index, slideCount - 1) }, 0, W, H, assetStore);
+            renderStaticFrame(ctx, template, { ...params, activeSlide: Math.min(index, slideCount - 1) }, 0, W, H, assetStore, { fontId });
           },
           onProgress,
           signal,
@@ -262,7 +267,7 @@ export function EditorView() {
         fileName: `well-${template.id}-slide-${String(exportedSlide + 1).padStart(2, "0")}.${kind === "jpg" ? "jpg" : "png"}`,
         drawFrame: () => undefined,
         drawStill: (ctx, W, H) => {
-          renderStaticFrame(ctx, template, { ...params, activeSlide: exportedSlide }, 0, W, H, assetStore);
+          renderStaticFrame(ctx, template, { ...params, activeSlide: exportedSlide }, 0, W, H, assetStore, { fontId });
         },
         onProgress,
         signal,
@@ -280,10 +285,10 @@ export function EditorView() {
       duration,
       fileName: `well-${template.id}.${ext[kind] ?? kind}`,
       drawFrame: (ctx, t) =>
-        renderFrame(ctx, template, params, t, width, height, assetStore, { forceTransparent: transparent }),
+        renderFrame(ctx, template, params, t, width, height, assetStore, { forceTransparent: transparent, fontId }),
       drawStill:
         kind === "png" || kind === "jpg"
-          ? (ctx, W, H) => renderStaticFrame(ctx, template, params, duration, W, H, assetStore)
+          ? (ctx, W, H) => renderStaticFrame(ctx, template, params, duration, W, H, assetStore, { fontId })
           : undefined,
       onProgress,
       signal,
@@ -325,7 +330,7 @@ export function EditorView() {
       const parsed = parsePreset(text, getTemplate);
       const state = useEditorStore.getState();
       setExportOpen(false);
-      if (parsed.template.id !== state.templateId) state.open(parsed.template.id, parsed.params);
+      if (parsed.template.id !== state.templateId) openTemplateRoute(parsed.template.id, parsed.params);
       else state.replaceParams(parsed.params);
       setPresetError(null);
       useUiStore.getState().showToast(`Preset "${parsed.name}" dimuat untuk template ${parsed.template.name}.`, "success");
@@ -345,12 +350,12 @@ export function EditorView() {
 
   return (
     <div className="min-h-screen" data-testid="editor-view" data-template-id={template.id}>
-      <header className="sticky top-0 z-30 border-b border-white/8 bg-[#08090d]/82 backdrop-blur-xl">
+      <header className="glass-bar sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => useEditorStore.getState().close()}
+            className="btn btn-plain btn-sm"
+            onClick={() => closeToGalleryRoute()}
             data-testid="back-to-gallery"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -358,14 +363,14 @@ export function EditorView() {
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <h1 className="truncate text-sm font-bold tracking-tight sm:text-base" data-testid="editor-title">
+              <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-label" data-testid="editor-title">
                 {template.name}
               </h1>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+              <span className="rounded-full bg-fill-2 px-2 py-0.5 text-[11px] font-medium text-label-2">
                 {template.categoryLabel}
               </span>
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-white/40">
+            <div className="mt-0.5 truncate text-[12px] text-label-2">
               {dims.label} · {fps} fps · {isFeed ? `${slideCount} slide` : `${formatClock(duration, true)}`}
             </div>
           </div>
@@ -426,15 +431,15 @@ export function EditorView() {
         <div className="min-w-0 space-y-4">
           <TemplateStage template={template} params={params} />
 
-          <section className="panel p-4" aria-label="Preset dan tips">
+          <section className="panel p-4 sm:p-5" aria-label="Preset dan tips">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 text-sm font-semibold">
-                  <FileJson className="h-4 w-4 text-sky-300" />
+                <h2 className="flex items-center gap-2 text-[16px] font-semibold text-label">
+                  <FileJson className="h-4 w-4 text-accent-text" />
                   Preset JSON
                 </h2>
-                <p className="mt-1 max-w-xl text-xs leading-relaxed text-white/45">
-                  Simpan kombinasi teks, warna, dan efek sebagai file <code className="text-white/65">.wellpreset.json</code>{" "}
+                <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-label-2">
+                  Simpan kombinasi teks, warna, dan efek sebagai file <code className="rounded bg-fill-2 px-1 py-0.5 font-mono text-[12px] text-label">.wellpreset.json</code>{" "}
                   lalu buka di perangkat lain. Foto unggahan tidak ikut disimpan (diganti placeholder sampel); file
                   divalidasi saat dibuka.
                 </p>
@@ -475,32 +480,32 @@ export function EditorView() {
             </div>
             {presetError ? (
               <div
-                className="mt-3 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs leading-relaxed text-red-100"
+                className="mt-3 flex items-start gap-2 rounded-xl border border-red bg-red/10 px-3 py-2 text-[13px] leading-relaxed text-red"
                 role="alert"
                 data-testid="preset-error"
               >
                 {presetError}
               </div>
             ) : null}
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/8 pt-3 text-[11px] text-white/40">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-separator pt-3 text-[12px] text-label-2">
               <span>
-                <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/65">Space</kbd>{" "}
+                <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Space</kbd>{" "}
                 putar / jeda
               </span>
               <span>
-                <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/65">Ctrl+Z</kbd>{" "}
+                <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Ctrl+Z</kbd>{" "}
                 undo
               </span>
               <span>
-                <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/65">Ctrl+Shift+Z</kbd>{" "}
+                <kbd className="rounded-md border border-separator bg-fill-2 px-1.5 py-0.5 font-mono text-[11px] text-label">Ctrl+Shift+Z</kbd>{" "}
                 redo
               </span>
-              <span className="text-white/30">Semua proses berjalan di browser ini — tidak ada file yang diunggah.</span>
+              <span className="text-label-3">Semua proses berjalan di browser ini — tidak ada file yang diunggah.</span>
             </div>
           </section>
         </div>
 
-        <ControlPanel template={template} params={params} onChange={setParam} />
+        <ControlPanel template={template} params={params} onChange={setParam} fontId={fontId} onFontChange={setFontId} />
       </main>
 
       {exportOpen ? (

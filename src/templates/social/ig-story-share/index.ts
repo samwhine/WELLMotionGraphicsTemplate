@@ -20,6 +20,7 @@ import {
 
 export const igStoryShare: TemplateDef = defineTemplate({
   id: "ig-story-share",
+  omitFields: ["color"],
   name: "Story share Instagram",
   category: "social",
   categoryLabel: "Sosmed",
@@ -34,7 +35,7 @@ export const igStoryShare: TemplateDef = defineTemplate({
     { key: "photos", label: "Foto story (1 foto)", type: "photos", group: "Konten", maxPhotos: 1, minPhotos: 1 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#e1306c",
     avatar: "",
     username: "@andi.motion",

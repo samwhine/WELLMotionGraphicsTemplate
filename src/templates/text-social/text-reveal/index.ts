@@ -25,6 +25,30 @@ function measureText(ctx: CanvasRenderingContext2D, text: string, size: number, 
   return w;
 }
 
+export interface RevealSchedule {
+  fadeDur: number;
+  starts: number[];
+  /** Local time at which the last unit has fully landed (alpha 1, no rise/blur left). */
+  lastEnd: number;
+}
+
+/**
+ * Staggers every unit so the whole reveal finishes inside `windowEnd`, never after
+ * the available pre-exit window. No floor on the stagger step: long texts compress
+ * the cadence instead of letting trailing units animate during the exit.
+ */
+export function revealSchedule(unitCount: number, avail: number): RevealSchedule {
+  const n = Math.max(1, Math.floor(unitCount));
+  const windowEnd = Math.max(0.1, Math.min(avail * 0.58, 2.8));
+  const fadeDur = Math.max(0.08, Math.min(0.6, windowEnd * 0.55));
+  const lastStart = Math.max(0, windowEnd - fadeDur);
+  const step = n > 1 ? Math.min(0.09, lastStart / (n - 1)) : 0;
+  const starts: number[] = [];
+  for (let i = 0; i < n; i++) starts.push(0.02 + i * step);
+  const lastEnd = starts[n - 1] + fadeDur;
+  return { fadeDur, starts, lastEnd };
+}
+
 export const textReveal: TemplateDef = defineTemplate({
   id: "text-reveal",
   name: "Text reveal",
@@ -148,17 +172,14 @@ export const textReveal: TemplateDef = defineTemplate({
     }
     if (units.length === 0) return;
 
-    const fadeDur = 0.6;
-    const windowEnd = Math.max(0.35, Math.min(avail * 0.58, 2.8));
-    const lastStart = Math.max(0.05, windowEnd - fadeDur);
-    const step = units.length > 1 ? Math.max(0.016, Math.min(0.09, lastStart / (units.length - 1))) : 0;
+    const schedule = revealSchedule(units.length, avail);
 
     const blurOn = typeof ctx.filter === "string";
 
     for (let i = 0; i < units.length; i++) {
       const unit = units[i];
-      const start = 0.06 + i * step;
-      const raw = segment(local, start, start + fadeDur);
+      const start = schedule.starts[i];
+      const raw = segment(local, start, start + schedule.fadeDur);
       if (raw <= 0) continue;
       const p = ease("expo-out", raw);
       const alpha = clamp01(p * 1.8);

@@ -4,6 +4,7 @@ import { readMessages, renderChatScene } from "../../_shared/chat";
 
 export const imessageStyle: TemplateDef = defineTemplate({
   id: "imessage-style",
+  omitFields: ["color"],
   name: "iMessage-style",
   category: "chat",
   categoryLabel: "Chat",

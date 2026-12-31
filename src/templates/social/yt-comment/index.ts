@@ -49,7 +49,7 @@ export const ytComment: TemplateDef = defineTemplate({
     { key: "sortLabel", label: "Label urutan", type: "text", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FF0000",
     comments: [
       { user: "@dimas.pratama", text: "Penjelasannya runtut banget, langsung paham. Lanjut konten berikutnya!", likes: 1240, verified: false },

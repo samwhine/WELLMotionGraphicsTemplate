@@ -36,7 +36,7 @@ export const followSubscribe: TemplateDef = defineTemplate({
     { key: "avatar", label: "Foto avatar (opsional)", type: "image", group: "Konten" },
     { key: "name", label: "Nama", type: "text", group: "Konten", placeholder: "Nama" },
     { key: "handle", label: "Username", type: "text", group: "Konten", placeholder: "@username" },
-    { key: "count", label: "Jumlah", type: "number", group: "Konten", min: 0, step: 1 },
+    { key: "count", label: "Jumlah", type: "number", group: "Konten", min: 0, max: 1000000000, step: 1 },
     { key: "countLabel", label: "Label jumlah", type: "text", group: "Konten", placeholder: "pengikut" },
     { key: "followLabel", label: "Teks tombol awal", type: "text", group: "Konten", placeholder: "Ikuti" },
     { key: "followingLabel", label: "Teks tombol setelah diklik", type: "text", group: "Konten", placeholder: "Mengikuti" },

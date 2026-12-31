@@ -8,6 +8,7 @@ import { photoBaseDefaults, photoFields } from "../../_shared/collage-layout";
 
 export const collageSwipeCards: TemplateDef = defineTemplate({
   id: "swipe-cards",
+  omitFields: ["color"],
   name: "Swipe cards",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -15,7 +16,7 @@ export const collageSwipeCards: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     {
       key: "captions",
       label: "Caption per kartu (satu per baris)",

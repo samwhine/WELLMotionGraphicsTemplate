@@ -23,6 +23,7 @@ import {
 
 export const igStory: TemplateDef = defineTemplate({
   id: "ig-story",
+  omitFields: ["color"],
   name: "Instagram story",
   category: "social",
   categoryLabel: "Sosmed",
@@ -35,7 +36,7 @@ export const igStory: TemplateDef = defineTemplate({
     { key: "photos", label: "Foto story (1-4 slide)", type: "photos", group: "Konten", maxPhotos: 4, minPhotos: 1 },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#E1306C",
     username: "@nadia.motion",
     caption: "Di balik layar proyek baru minggu ini.",

@@ -22,7 +22,7 @@ export const questionReveal: TemplateDef = defineTemplate({
     { key: "note", label: "Catatan setelah jawaban", type: "text", group: "Konten", placeholder: "Penjelasan singkat" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#8b5cf6",
     question: "Planet mana yang paling dekat dengan Matahari?",
     options: "Venus\nMerkurius\nBumi\nMars",

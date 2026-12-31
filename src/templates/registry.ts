@@ -36,6 +36,23 @@ export function getTemplate(id: string): TemplateDef | undefined {
   return TEMPLATE_BY_ID.get(id);
 }
 
+/** Canonical static route for a template (always with trailing slash, matching `trailingSlash: true`). */
+export function templatePath(id: string): string {
+  return `/template/${encodeURIComponent(id)}/`;
+}
+
+/** Extracts a valid template id from a `/template/<id>/` pathname, or null for any other path. */
+export function templateIdFromPath(pathname: string): string | null {
+  const match = /^\/template\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+  try {
+    const id = decodeURIComponent(match[1]);
+    return getTemplate(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 export function listCategories(): CategoryInfo[] {
   const seen = new Map<string, string>();
   for (const t of ALL) if (!seen.has(t.category)) seen.set(t.category, t.categoryLabel);

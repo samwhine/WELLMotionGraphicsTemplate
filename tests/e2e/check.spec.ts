@@ -7,7 +7,7 @@ test.describe("Halaman /check", () => {
     await page.goto("/");
     await expect(page.getByTestId("gallery-view")).toBeVisible();
     await page.getByTestId("nav-check").click();
-    await expect(page).toHaveURL(/\/check$/);
+    await expect(page).toHaveURL(/\/check\/?$/);
     await expect(page.getByTestId("check-page")).toBeVisible();
 
     // Font: kedua font harus terdeteksi siap.

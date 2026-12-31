@@ -17,6 +17,7 @@ import { closeScene, openScene, pop, timeScale } from "../../_shared/social-kit"
 
 export const card3d: TemplateDef = defineTemplate({
   id: "card-3d",
+  omitFields: ["color"],
   name: "Kartu 3D",
   category: "mockup",
   categoryLabel: "Mockup",

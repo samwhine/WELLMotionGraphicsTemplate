@@ -114,11 +114,20 @@ export const BASE_SCHEMA: ParamField[] = [
       { value: "transparent", label: "Transparan" },
     ],
   },
-  { key: "bg1", label: "Warna background 1", type: "color", group: "Gaya" },
-  { key: "bg2", label: "Warna background 2", type: "color", group: "Gaya" },
+  { key: "bg1", label: "Warna background 1", type: "color", group: "Gaya", visibleWhen: { key: "bg", in: ["solid", "gradient"] } },
+  { key: "bg2", label: "Warna background 2", type: "color", group: "Gaya", visibleWhen: { key: "bg", in: ["gradient"] } },
   { key: "enter", label: "Animasi masuk", type: "select", group: "Gerak", options: ENTER_EXIT },
   { key: "exit", label: "Animasi keluar", type: "select", group: "Gerak", options: ENTER_EXIT },
-  { key: "enterDur", label: "Durasi masuk (dtk)", type: "slider", group: "Gerak", min: 0.1, max: 2, step: 0.05 },
+  {
+    key: "enterDur",
+    label: "Durasi masuk (dtk)",
+    type: "slider",
+    group: "Gerak",
+    min: 0.1,
+    max: 2,
+    step: 0.05,
+    visibleWhen: { key: "enter", in: ENTER_EXIT.map((o) => o.value).filter((v) => v !== "none") },
+  },
   { key: "exitDur", label: "Durasi keluar (dtk)", type: "slider", group: "Gerak", min: 0.1, max: 2, step: 0.05 },
   { key: "delay", label: "Delay (dtk)", type: "slider", group: "Gerak", min: 0, max: 3, step: 0.05 },
   { key: "duration", label: "Durasi (dtk)", type: "slider", group: "Gerak", min: 0.5, max: 20, step: 0.1 },
@@ -155,13 +164,13 @@ export const BASE_SCHEMA: ParamField[] = [
 ];
 
 export const BASE_DEFAULTS: Params = {
-  style: "dark",
+  style: "light",
   accent: "#0a84ff",
   color: "",
   fontSize: 100,
   bg: "preset",
-  bg1: "#0b0d12",
-  bg2: "#171b26",
+  bg1: "#f2f2f7",
+  bg2: "#e5e5ea",
   enter: "slide-up",
   exit: "fade",
   enterDur: 0.55,
@@ -183,12 +192,16 @@ export function defineTemplate<T extends TemplateDef>(def: Omit<T, "schema" | "d
   const baseKeys = new Set(BASE_SCHEMA.map((f) => f.key));
   const extra = def.schema.filter((f) => !baseKeys.has(f.key));
   // Template feed hanya mendukung rasio tertentu; batasi opsi select rasio umum ke daftar itu.
-  const schema = [...BASE_SCHEMA, ...extra].map((f) => {
-    if (f.key === "ratio" && def.ratios) {
-      return { ...f, options: (f.options ?? []).filter((o) => def.ratios?.includes(o.value)) };
-    }
-    return f;
-  });
+  const schema = [...BASE_SCHEMA, ...extra]
+    .filter((f) => !def.omitFields?.includes(f.key))
+    .map((f) => {
+      let next = f;
+      if (f.key === "ratio" && def.ratios) {
+        next = { ...next, options: (next.options ?? []).filter((o) => def.ratios?.includes(o.value)) };
+      }
+      const override = def.fieldOverrides?.[f.key];
+      return override ? { ...next, ...override } : next;
+    });
   return {
     ...def,
     schema,

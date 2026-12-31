@@ -4,6 +4,7 @@ import { readMessages, renderChatScene } from "../../_shared/chat";
 
 export const whatsappStyle: TemplateDef = defineTemplate({
   id: "whatsapp-style",
+  omitFields: ["color"],
   name: "WhatsApp-style",
   category: "chat",
   categoryLabel: "Chat",

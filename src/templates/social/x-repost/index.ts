@@ -52,7 +52,7 @@ export const xRepost: TemplateDef = defineTemplate({
     { key: "repostDemo", label: "Kursor menekan repost", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#00ba7c",
     avatar: "",
     name: "Raka Mahendra",

@@ -8,6 +8,7 @@ import { orbitPlacements, wrapIndex } from "../../_shared/collage-motion";
 
 export const collageOrbitRing: TemplateDef = defineTemplate({
   id: "orbit-ring",
+  omitFields: ["color"],
   name: "Orbit ring",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -16,7 +17,7 @@ export const collageOrbitRing: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Orbit kenangan" },
     { key: "speed", label: "Kecepatan orbit (putaran)", type: "slider", group: "Gerak", min: 0.3, max: 2.5, step: 0.05 },
     { key: "orbitRadius", label: "Radius orbit (%)", type: "slider", group: "Gaya", min: 60, max: 110, step: 2 },

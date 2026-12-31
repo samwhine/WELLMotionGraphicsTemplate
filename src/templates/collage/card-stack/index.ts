@@ -8,6 +8,7 @@ import { trackStep } from "../../_shared/collage-motion";
 
 export const collageCardStack: TemplateDef = defineTemplate({
   id: "card-stack",
+  omitFields: ["color"],
   name: "Card stack",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -16,7 +17,7 @@ export const collageCardStack: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["gap", "photoStagger"]),
     {
       key: "captions",
       label: "Caption per kartu (satu per baris)",

@@ -1,4 +1,5 @@
 import { clamp01, ease } from "../../../engine/easing";
+import { fontString } from "../../../engine/draw";
 import { bool, defineTemplate, num, simpleDuration, str } from "../../../engine/schema";
 import { contentTiming } from "../../../engine/timing";
 import type { TemplateDef } from "../../../engine/types";
@@ -31,7 +32,7 @@ export const greenCounter: TemplateDef = defineTemplate({
     { key: "chroma", label: "Warna chroma", type: "color", group: "Gaya", help: "Default #00B140. Latar selalu solid penuh agar mudah di-key." },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     bg: "solid",
     bg1: DEFAULT_CHROMA,
     bg2: DEFAULT_CHROMA,
@@ -52,6 +53,17 @@ export const greenCounter: TemplateDef = defineTemplate({
     spring: "lembut",
   },
   getDuration: simpleDuration,
+  omitFields: ["style", "color", "accent", "bg2"],
+  fieldOverrides: {
+    bg: {
+      label: "Latar",
+      options: [
+        { value: "solid", label: "Hijau solid (chroma)" },
+        { value: "transparent", label: "Transparan (alpha)" },
+      ],
+    },
+    bg1: { visibleWhen: { key: "bg", in: ["solid"] } },
+  },
   render(c) {
     paintGreenScreen(c);
     const { ctx, safe, u } = c;
@@ -126,7 +138,7 @@ export const greenCounter: TemplateDef = defineTemplate({
     const paintAux = (text: string, x: number, fill: string): void => {
       if (!text) return;
       ctx.save();
-      ctx.font = `800 ${lay.auxSize}px "Inter Variable", Inter, sans-serif`;
+      ctx.font = fontString(lay.auxSize, 800);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";

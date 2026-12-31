@@ -232,7 +232,7 @@ function EffectsField({
     <div className="space-y-2.5">
       {EFFECT_GROUPS.map((group) => (
         <div key={group.label}>
-          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/35">{group.label}</div>
+          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-label-3">{group.label}</div>
           <div className="flex flex-wrap gap-1.5">
             {group.items.map((item) => (
               <button
@@ -302,7 +302,7 @@ function ImageField({
   return (
     <div className="space-y-2">
       {showPreview ? (
-        <div className="h-24 w-full overflow-hidden rounded-xl border border-white/8 bg-black/30">
+        <div className="h-24 w-full overflow-hidden rounded-xl border border-separator bg-grouped">
           <PhotoThumb src={src} width={320} height={128} className="h-full w-full" />
         </div>
       ) : null}
@@ -337,12 +337,12 @@ function ImageField({
             {def ? "Pakai default" : "Hapus"}
           </button>
         ) : null}
-        <span className="min-w-0 flex-1 truncate text-[11px] text-white/40" data-testid={`${testId}-value`}>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-label-2" data-testid={`${testId}-value`}>
           {src ? (src.startsWith("sample:") ? `Sampel #${src.slice(7)}` : "Gambar unggahan (memori)") : "Belum ada gambar"}
         </span>
       </div>
       {error ? (
-        <div className="text-xs text-red-300" role="alert" data-testid={`${testId}-error`}>
+        <div className="text-xs text-red" role="alert" data-testid={`${testId}-error`}>
           {error}
         </div>
       ) : null}
@@ -462,7 +462,7 @@ function PhotosField({
     <div
       className={cn(
         "space-y-2 rounded-2xl transition",
-        dragOver && "ring-2 ring-sky-400/70 ring-offset-2 ring-offset-[#12141a]",
+        dragOver && "ring-2 ring-accent ring-offset-2 ring-offset-panel",
       )}
       data-testid={`${testId}-drop`}
       onDragOver={(e) => {
@@ -485,13 +485,13 @@ function PhotosField({
           return (
             <div key={`${photo.src}-${i}`} className="panel-soft p-2.5" data-testid={`photo-item-${i}`}>
               <div className="flex items-start gap-3">
-                <div className="h-[60px] w-[88px] flex-none overflow-hidden rounded-lg border border-white/10 bg-black/30">
+                <div className="h-[60px] w-[88px] flex-none overflow-hidden rounded-lg border border-separator bg-grouped">
                   <PhotoThumb src={photo.src} width={176} height={120} className="h-full w-full" rounded={false} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-white/85">Foto {i + 1}</span>
-                    <span className="truncate text-[10px] text-white/40">
+                    <span className="text-xs font-semibold text-label">Foto {i + 1}</span>
+                    <span className="truncate text-[10px] text-label-2">
                       {photo.src.startsWith("sample:") ? `Sampel #${photo.src.slice(7)}` : "Unggahan"}
                     </span>
                   </div>
@@ -541,7 +541,7 @@ function PhotosField({
                     </button>
                     <button
                       type="button"
-                      className="chip px-1.5 text-red-200 hover:border-red-400/50 hover:text-red-100"
+                      className="chip px-1.5 text-red hover:border-red hover:text-red"
                       aria-label={`Hapus foto ${i + 1}`}
                       disabled={disabled || atMin}
                       title={atMin ? `Minimal ${minPhotos} foto` : "Hapus foto"}
@@ -554,11 +554,11 @@ function PhotosField({
                 </div>
               </div>
               {open ? (
-                <div className="mt-2.5 grid gap-2 border-t border-white/8 pt-2.5">
+                <div className="mt-2.5 grid gap-2 border-t border-separator pt-2.5">
                   <label className="block">
-                    <span className="mb-1 flex justify-between text-[11px] font-medium text-white/55">
+                    <span className="mb-1 flex justify-between text-[11px] font-medium text-label-2">
                       <span>Zoom / crop</span>
-                      <span className="font-mono text-white/70">{(photo.zoom ?? 1).toFixed(2)}×</span>
+                      <span className="font-mono text-label">{(photo.zoom ?? 1).toFixed(2)}×</span>
                     </span>
                     <input
                       type="range"
@@ -575,9 +575,9 @@ function PhotosField({
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="block">
-                      <span className="mb-1 flex justify-between text-[11px] font-medium text-white/55">
+                      <span className="mb-1 flex justify-between text-[11px] font-medium text-label-2">
                         <span>Geser X</span>
-                        <span className="font-mono text-white/70">{(photo.panX ?? 0).toFixed(2)}</span>
+                        <span className="font-mono text-label">{(photo.panX ?? 0).toFixed(2)}</span>
                       </span>
                       <input
                         type="range"
@@ -593,9 +593,9 @@ function PhotosField({
                       />
                     </label>
                     <label className="block">
-                      <span className="mb-1 flex justify-between text-[11px] font-medium text-white/55">
+                      <span className="mb-1 flex justify-between text-[11px] font-medium text-label-2">
                         <span>Geser Y</span>
-                        <span className="font-mono text-white/70">{(photo.panY ?? 0).toFixed(2)}</span>
+                        <span className="font-mono text-label">{(photo.panY ?? 0).toFixed(2)}</span>
                       </span>
                       <input
                         type="range"
@@ -660,13 +660,13 @@ function PhotosField({
           <Plus className="h-3.5 w-3.5" />
           Tambah sampel
         </button>
-        <span className="ml-auto font-mono text-[11px] text-white/45" data-testid={`${testId}-count`}>
+        <span className="ml-auto font-mono text-[11px] text-label-2" data-testid={`${testId}-count`}>
           {photos.length}/{maxPhotos}
         </span>
       </div>
-      <div className="text-[11px] leading-relaxed text-white/40">
+      <div className="text-[11px] leading-relaxed text-label-2">
         {atMax ? (
-          <span className="font-medium text-amber-200/90" data-testid="photo-limit" role="status">
+          <span className="font-medium text-orange-text" data-testid="photo-limit" role="status">
             Batas maksimal {maxPhotos} foto tercapai. Hapus foto untuk menambah yang lain.
           </span>
         ) : (
@@ -767,7 +767,7 @@ function ListField({
         return (
           <div key={i} className="panel-soft p-3" data-testid={`${testId}-item-${i}`}>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-xs font-semibold text-white/85" title={heading}>
+              <span className="min-w-0 truncate text-xs font-semibold text-label" title={heading}>
                 {i + 1}. {heading}
               </span>
               <div className="flex flex-none gap-1">
@@ -793,7 +793,7 @@ function ListField({
                 </button>
                 <button
                   type="button"
-                  className="chip px-1.5 text-red-200 hover:border-red-400/50 hover:text-red-100"
+                  className="chip px-1.5 text-red hover:border-red hover:text-red"
                   aria-label={`Hapus item ${i + 1}`}
                   disabled={disabled || atMin}
                   title={atMin ? `Minimal ${minItems} item` : "Hapus item"}
@@ -832,7 +832,7 @@ function ListField({
         Tambah {field.label.toLowerCase()}
       </button>
       {atMax ? (
-        <div className="text-[11px] text-amber-200/85" data-testid={`${testId}-limit`}>
+        <div className="text-[11px] text-orange-text" data-testid={`${testId}-limit`}>
           Batas maksimal {maxItems} item tercapai.
         </div>
       ) : null}
@@ -854,14 +854,14 @@ export function FieldControl({
   disabled,
 }: FieldControlProps) {
   const label = field.label;
-  const help = field.help ? <div className="mt-1 text-[11px] leading-relaxed text-white/40">{field.help}</div> : null;
+  const help = field.help ? <div className="mt-1 text-[11px] leading-relaxed text-label-2">{field.help}</div> : null;
 
   if (field.type === "boolean") {
     const on = value === true;
     return (
       <div className="flex items-center justify-between gap-3 py-0.5">
         <div className="min-w-0">
-          {hideLabel ? null : <div className="text-[13px] font-medium text-white/80">{label}</div>}
+          {hideLabel ? null : <div className="text-[13px] font-medium text-label">{label}</div>}
           {help}
         </div>
         <SwitchButton checked={on} onChange={onChange} testId={testId} disabled={disabled} label={label} />
@@ -891,7 +891,7 @@ export function FieldControl({
         {hideLabel ? null : (
           <div className="field-label">
             <span>{label}</span>
-            <span className="font-mono text-[10px] font-normal text-white/35">
+            <span className="font-mono text-[10px] font-normal text-label-3">
               {field.minPhotos ?? 0}–{field.maxPhotos ?? 20} foto
             </span>
           </div>
@@ -915,7 +915,7 @@ export function FieldControl({
         {hideLabel ? null : (
           <div className="field-label">
             <span>{label}</span>
-            <span className="font-mono text-[10px] font-normal text-white/35">
+            <span className="font-mono text-[10px] font-normal text-label-3">
               {Array.isArray(value) ? value.length : 0} item
             </span>
           </div>
@@ -1006,7 +1006,7 @@ export function FieldControl({
       <div>
         <div className="field-label">
           <span>{label}</span>
-          <span className="font-mono text-[11px] font-medium text-sky-200/90" data-testid={`${testId}-value`}>
+          <span className="font-mono text-[11px] font-medium text-accent-text" data-testid={`${testId}-value`}>
             {fmt(v, step)}
             {field.key === "fontSize" || field.key === "fontScale" ? "%" : ""}
           </span>

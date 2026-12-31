@@ -118,7 +118,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
       data-y={tr.y.toFixed(1)}
       data-scale={tr.scale.toFixed(2)}
       data-rotation={tr.rotation.toFixed(1)}
-      className="absolute z-10 touch-none rounded-xl border-2 border-sky-300/90 shadow-[0_0_0_1px_rgba(0,0,0,0.45)]"
+      className="absolute z-10 touch-none rounded-xl border-2 border-accent shadow-[0_0_0_1px_rgba(0,0,0,0.45)]"
       style={{
         left: `${left}%`,
         top: `${top}%`,
@@ -130,7 +130,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
       onPointerDown={(e) => startDrag(e, "move")}
       title="Seret untuk memindahkan lapisan"
     >
-      <span className="pointer-events-none absolute inset-0 rounded-[10px] bg-sky-400/[0.06]" />
+      <span className="pointer-events-none absolute inset-0 rounded-[10px] bg-tint" />
       <span className="pointer-events-none absolute -left-1 -top-1 h-2 w-2 rounded-full bg-white shadow" />
       <span className="pointer-events-none absolute -right-1 -top-1 h-2 w-2 rounded-full bg-white shadow" />
       <span className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 rounded-full bg-white shadow" />
@@ -138,7 +138,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
         type="button"
         aria-label="Putar lapisan (rotasi)"
         data-testid="transform-rotate-handle"
-        className="absolute -top-7 left-1/2 flex h-5 w-5 -translate-x-1/2 touch-none items-center justify-center rounded-full border border-sky-200 bg-[#0b1622] text-sky-200 shadow"
+        className="absolute -top-7 left-1/2 flex h-5 w-5 -translate-x-1/2 touch-none items-center justify-center rounded-full border border-accent bg-panel text-accent-text shadow"
         onPointerDown={(e) => startDrag(e, "rotate")}
       >
         <RotateCw className="h-3 w-3" />
@@ -147,7 +147,7 @@ function TransformHandle({ project, clip }: { project: StudioProject; clip: Stud
         type="button"
         aria-label="Ubah skala lapisan"
         data-testid="transform-scale-handle"
-        className="absolute -bottom-2.5 -right-2.5 h-5 w-5 touch-none rounded-full border-2 border-sky-300 bg-white shadow"
+        className="absolute -bottom-2.5 -right-2.5 h-5 w-5 touch-none rounded-full border-2 border-accent bg-white shadow"
         onPointerDown={(e) => startDrag(e, "scale")}
       />
     </div>
@@ -209,8 +209,8 @@ function StudioTransport({ project }: { project: StudioProject }) {
           setTime(Number(e.target.value));
         }}
       />
-      <span className="flex-none font-mono text-xs tabular-nums text-white/75" data-testid="studio-time">
-        {formatClock(shown, true)} <span className="text-white/35">/ {formatClock(dur, true)}</span>
+      <span className="flex-none font-mono text-xs tabular-nums text-label" data-testid="studio-time">
+        {formatClock(shown, true)} <span className="text-label-2">/ {formatClock(dur, true)}</span>
       </span>
     </div>
   );
@@ -348,13 +348,13 @@ export function StudioCanvas({ project }: { project: StudioProject }) {
 
   return (
     <section className="panel overflow-hidden p-3.5 sm:p-4" aria-label="Pratinjau Studio" data-testid="studio-stage">
-      <div className="stage-bg flex min-h-[240px] items-center justify-center overflow-hidden rounded-2xl border border-white/8 p-3 sm:p-4">
+      <div className="stage-bg flex min-h-[240px] items-center justify-center overflow-hidden rounded-2xl border border-separator p-3 sm:p-4">
         <div className="relative inline-block max-w-full leading-none">
           <canvas
             ref={canvasRef}
             width={960}
             height={540}
-            className="checkerboard block h-auto max-h-[48vh] w-auto max-w-full rounded-xl shadow-[0_24px_70px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/10 lg:max-h-[50vh]"
+            className="checkerboard block h-auto max-h-[48vh] w-auto max-w-full rounded-xl shadow-[0_24px_70px_-25px_rgba(0,0,0,0.9)] ring-1 ring-separator lg:max-h-[50vh]"
             data-testid="studio-canvas"
             aria-label="Pratinjau komposisi Studio"
           />

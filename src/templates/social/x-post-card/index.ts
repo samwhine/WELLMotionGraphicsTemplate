@@ -46,7 +46,7 @@ export const xPostCard: TemplateDef = defineTemplate({
     { key: "likeDemo", label: "Kursor menyukai postingan", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#1d9bf0",
     avatar: "",
     name: "Raka Mahendra",

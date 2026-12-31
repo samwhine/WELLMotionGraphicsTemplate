@@ -42,7 +42,7 @@ function AssetThumb({ asset }: { asset: MediaAssetRecord }) {
   }
   const Icon = asset.kind === "audio" ? FileAudio : asset.kind === "video" ? FileVideo : ImageIcon;
   return (
-    <span className="flex h-full w-full items-center justify-center bg-white/5 text-white/50">
+    <span className="flex h-full w-full items-center justify-center bg-fill-2 text-label-2">
       <Icon className="h-4 w-4" />
     </span>
   );
@@ -115,7 +115,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
       <div
         className={cn(
           "rounded-2xl border border-dashed p-3 text-center transition",
-          dragging ? "border-sky-300/70 bg-sky-400/10" : "border-white/12 bg-white/[0.02]",
+          dragging ? "border-accent bg-tint" : "border-separator bg-fill-2",
         )}
         onDragOver={(e) => {
           e.preventDefault();
@@ -150,7 +150,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
           {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
           {importing ? "Mengimpor…" : "Impor video / gambar / audio"}
         </button>
-        <div className="mt-2 text-[11px] leading-relaxed text-white/40">
+        <div className="mt-2 text-[11px] leading-relaxed text-label-2">
           Atau seret &amp; lepas file ke sini. Video MP4 (H.264), WebM, MOV, gambar, audio MP3/WAV/M4A. File tetap di
           memori browser dan klip baru ditaruh di posisi playhead.
         </div>
@@ -158,7 +158,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
 
       {importError ? (
         <div
-          className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px] leading-relaxed text-red-100"
+          className="rounded-xl border border-red/30 bg-red/10 px-3 py-2 text-[11px] leading-relaxed text-red"
           role="alert"
           data-testid="studio-import-error"
         >
@@ -167,7 +167,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
       ) : null}
 
       {assets.length === 0 ? (
-        <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 text-center text-xs text-white/40">
+        <div className="rounded-2xl border border-separator bg-fill-2 p-4 text-center text-xs text-label-2">
           Bin media kosong. Impor file untuk mulai menggabungkan video, gambar, dan audio.
         </div>
       ) : (
@@ -178,14 +178,14 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
               className="panel-soft flex items-center gap-2.5 p-2"
               data-testid={`media-item-${asset.id}`}
             >
-              <div className="h-12 w-[72px] flex-none overflow-hidden rounded-lg border border-white/10 bg-black/30">
+              <div className="h-12 w-[72px] flex-none overflow-hidden rounded-lg border border-separator bg-grouped">
                 <AssetThumb asset={asset} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-white/85" title={asset.name}>
+                <div className="truncate text-xs font-semibold text-label" title={asset.name}>
                   {asset.name}
                 </div>
-                <div className="mt-0.5 truncate text-[10px] text-white/45">
+                <div className="mt-0.5 truncate text-[10px] text-label-2">
                   {kindLabel(asset.kind)}
                   {asset.kind !== "image" ? ` · ${formatSeconds(asset.duration, 1)}` : ""}
                   {asset.kind === "image" ? ` · ${asset.width}×${asset.height}` : ""}
@@ -195,7 +195,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
               </div>
               <button
                 type="button"
-                className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-white/10 text-white/60 transition hover:border-sky-300/40 hover:bg-sky-400/15 hover:text-sky-100"
+                className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-separator text-label transition hover:border-accent hover:bg-tint hover:text-accent-text"
                 aria-label={`Tambah lagi ${asset.name} ke timeline`}
                 title="Tambah lagi ke timeline di posisi playhead"
                 data-testid={`media-add-${asset.id}`}
@@ -205,7 +205,7 @@ function MediaSection({ onAdded }: { onAdded: () => void }) {
               </button>
               <button
                 type="button"
-                className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-white/10 text-white/50 transition hover:border-red-400/40 hover:bg-red-400/15 hover:text-red-200"
+                className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-separator text-label-2 transition hover:border-red hover:bg-red/10 hover:text-red"
                 aria-label={`Hapus ${asset.name} dari bin media`}
                 title="Hapus dari bin media (klip di timeline harus dihapus dulu)"
                 data-testid={`media-remove-${asset.id}`}
@@ -241,7 +241,7 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="studio-library">
-      <div className="grid grid-cols-3 gap-1 border-b border-white/8 p-2" role="tablist" aria-label="Sumber konten Studio">
+      <div className="grid grid-cols-3 gap-1 border-b border-separator p-2" role="tablist" aria-label="Sumber konten Studio">
         {(
           [
             { id: "templates", label: "Template", icon: Clapperboard },
@@ -260,8 +260,8 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition",
                 active
-                  ? "border-sky-300/40 bg-sky-400/15 text-sky-100"
-                  : "border-transparent text-white/50 hover:bg-white/5 hover:text-white/80",
+                  ? "border-accent bg-tint text-accent-text"
+                  : "border-transparent text-label-2 hover:bg-fill-2 hover:text-label",
               )}
               onClick={() => setTab(item.id)}
               data-testid={`studio-lib-${item.id}`}
@@ -277,7 +277,7 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
         {tab === "templates" ? (
           <div className="space-y-2.5">
             <label className="relative block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-label-2" />
               <input
                 type="search"
                 className="input input-sm pl-8"
@@ -289,7 +289,7 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
                 data-testid="studio-template-search"
               />
             </label>
-            <div className="flex items-center justify-between text-[11px] text-white/40">
+            <div className="flex items-center justify-between text-[11px] text-label-2">
               <span>{matches.length} template</span>
               <span>Klik untuk menambah di playhead</span>
             </div>
@@ -298,22 +298,22 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
                 <button
                   key={tpl.id}
                   type="button"
-                  className="panel-soft flex w-full items-center gap-2.5 p-2 text-left transition hover:border-sky-300/40 hover:bg-sky-400/10"
+                  className="panel-soft flex w-full items-center gap-2.5 p-2 text-left transition hover:border-accent hover:bg-tint"
                   onClick={() => addTemplate(tpl.id)}
                   data-testid={`studio-template-${tpl.id}`}
                   data-template-id={tpl.id}
                 >
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-sky-300/20 bg-sky-400/10 text-sky-200">
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-accent bg-tint text-accent-text">
                     <Clapperboard className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-white/85">{tpl.name}</span>
-                    <span className="block truncate text-[10px] text-white/40">
+                    <span className="block truncate text-xs font-semibold text-label">{tpl.name}</span>
+                    <span className="block truncate text-[10px] text-label-2">
                       {tpl.categoryLabel} ·{" "}
                       {tpl.exportKind === "feed" ? "carousel" : formatSeconds(tpl.getDuration(tpl.defaults), 1)}
                     </span>
                   </span>
-                  <Plus className="h-3.5 w-3.5 flex-none text-white/35" />
+                  <Plus className="h-3.5 w-3.5 flex-none text-label-2" />
                 </button>
               ))}
             </div>
@@ -325,8 +325,8 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
         {tab === "text" ? (
           <div className="space-y-3">
             <div className="panel-soft p-3">
-              <div className="text-xs font-semibold text-white/85">Klip teks</div>
-              <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+              <div className="text-xs font-semibold text-label">Klip teks</div>
+              <p className="mt-1 text-[11px] leading-relaxed text-label-2">
                 Teks polos yang bisa dianimasikan dengan transisi masuk/keluar, keyframe, effect, dan warna. Setelah
                 ditambahkan, ubah isi, ukuran, dan warna di tab Inspector.
               </p>
@@ -335,7 +335,7 @@ export function StudioLibrary({ onAdded }: { onAdded: () => void }) {
                 Tambah teks di playhead
               </button>
             </div>
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3 text-[11px] leading-relaxed text-white/40">
+            <div className="rounded-2xl border border-separator bg-fill-2 p-3 text-[11px] leading-relaxed text-label-2">
               Tips: tambah teks di atas video dengan memilih track visual paling atas (urutan track di timeline
               menentukan lapisan depan/belakang).
             </div>

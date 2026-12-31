@@ -8,6 +8,7 @@ import { photoBaseDefaults, photoFields, polaroidFan } from "../../_shared/colla
 
 export const collagePolaroid: TemplateDef = defineTemplate({
   id: "polaroid",
+  omitFields: ["color", "fontSize"],
   name: "Tumpukan Polaroid",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -15,7 +16,7 @@ export const collagePolaroid: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 8,
   schema: [
-    ...photoFields(8, 2),
+    ...photoFields(8, 2, false, ["gap", "radius", "photoStagger"]),
     {
       key: "captions",
       label: "Caption per foto (satu per baris)",
@@ -48,7 +49,6 @@ export const collagePolaroid: TemplateDef = defineTemplate({
     const captions = str(params, "captions", "")
       .split("\n")
       .map((s) => s.trim());
-    const gap = num(params, "gap", 14) * u;
 
     // Card size: landscape-ish polaroid (photo window 1:1, caption strip below).
     const areaW = safe.w * 0.86;
@@ -141,7 +141,6 @@ export const collagePolaroid: TemplateDef = defineTemplate({
       ctx.restore();
       ctx.restore();
     }
-    void gap;
     void drawText;
   },
 });

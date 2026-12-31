@@ -9,6 +9,7 @@ import { defineTemplate } from "../../../engine/schema";
 
 export const collageGrid: TemplateDef = defineTemplate({
   id: "grid",
+  omitFields: ["color", "fontSize"],
   name: "Grid rapi",
   category: "collage",
   categoryLabel: "Foto: kolase",

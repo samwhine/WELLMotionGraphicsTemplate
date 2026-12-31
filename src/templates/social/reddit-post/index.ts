@@ -37,7 +37,7 @@ export const redditPost: TemplateDef = defineTemplate({
     { key: "clickUpvote", label: "Kursor menekan upvote", type: "boolean", group: "Gerak" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FF4500",
     subreddit: "r/motiondesign",
     author: "u/nadia.motion",

@@ -18,6 +18,7 @@ import {
 
 export const ytProgressChapter: TemplateDef = defineTemplate({
   id: "yt-progress-chapter",
+  omitFields: ["color"],
   name: "Progress chapter YouTube",
   category: "social",
   categoryLabel: "Sosmed",
@@ -43,7 +44,7 @@ export const ytProgressChapter: TemplateDef = defineTemplate({
     { key: "photo", label: "Foto video", type: "image", group: "Konten" },
   ],
   defaults: {
-    style: "dark",
+    style: "light",
     accent: "#FF0000",
     videoTitle: "Cara bikin transisi halus di motion graphics",
     channel: "Studio Gerak",

@@ -20,6 +20,7 @@ function signedOffset(i: number, pos: number, n: number): number {
 
 export const collageCarousel3d: TemplateDef = defineTemplate({
   id: "carousel-3d",
+  omitFields: ["color"],
   name: "Carousel 3D",
   category: "collage",
   categoryLabel: "Foto: kolase",
@@ -27,7 +28,7 @@ export const collageCarousel3d: TemplateDef = defineTemplate({
   minPhotos: 2,
   maxPhotos: 10,
   schema: [
-    ...photoFields(10, 2),
+    ...photoFields(10, 2, false, ["kenBurns", "gap", "photoStagger"]),
     { key: "title", label: "Judul (opsional)", type: "text", group: "Konten", placeholder: "Kenangan" },
     { key: "speed", label: "Kecepatan putar", type: "slider", group: "Gerak", min: 0.3, max: 2.5, step: 0.05 },
     { key: "showReflection", label: "Pantulan lantai", type: "boolean", group: "Gaya" },
